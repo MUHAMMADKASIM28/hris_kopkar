@@ -1,0 +1,43 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+
+class UserSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        // 1. Akun Admin Sistem
+        User::create([
+            'name' => 'Admin Sistem',
+            'email' => 'admin@hris.com',
+            'password' => Hash::make('password123'), // Hash::make wajib digunakan untuk keamanan
+            'role' => 'admin',
+            'must_change_password' => false, // Admin tidak dipaksa ganti password
+        ]);
+
+        // 2. Akun HR / SDM
+        User::create([
+            'name' => 'HR Manager',
+            'email' => 'hr@hris.com',
+            'password' => Hash::make('password123'),
+            'role' => 'hr',
+            'must_change_password' => false,
+        ]);
+
+        // 3. Akun Pegawai (Skenario password default)
+        User::create([
+            'name' => 'Pegawai Kasim',
+            'email' => 'kasim@hris.com',
+            'password' => Hash::make('password123'),
+            'role' => 'karyawan',
+            'must_change_password' => true, // Pegawai akan dipaksa ganti password saat login pertama kali
+        ]);
+    }
+}

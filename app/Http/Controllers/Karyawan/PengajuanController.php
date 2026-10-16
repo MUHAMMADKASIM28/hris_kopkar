@@ -1,0 +1,195 @@
+<?php
+
+namespace App\Http\Controllers\Karyawan;
+
+use App\Http\Controllers\Controller;
+use App\Models\Pengajuan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class PengajuanController extends Controller
+{
+    /**
+     * Daftar pengajuan (riwayat) milik karyawan yang login.
+     */
+    public function index(Request $request)
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
+        }
+
+        $filterJenis  = $request->get('jenis');
+        $filterStatus = $request->get('status');
+
+        $query = Pengajuan::where('karyawan_id', $karyawan->id);
+
+        if ($filterJenis && in_array($filterJenis, ['izin', 'sakit', 'cuti'])) {
+            $query->where('jenis', $filterJenis);
+        }
+
+        if ($filterStatus && in_array($filterStatus, ['menunggu', 'disetujui', 'ditolak'])) {
+            $query->where('status', $filterStatus);
+        }
+
+        $pengajuans = $query->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $statistik = [
+            'total'     => Pengajuan::where('karyawan_id', $karyawan->id)->count(),
+            'menunggu'  => Pengajuan::where('karyawan_id', $karyawan->id)->where('status', 'menunggu')->count(),
+            'disetujui' => Pengajuan::where('karyawan_id', $karyawan->id)->where('status', 'disetujui')->count(),
+            'ditolak'   => Pengajuan::where('karyawan_id', $karyawan->id)->where('status', 'ditolak')->count(),
+        ];
+
+        return view('karyawan.pengajuan.index', compact(
+            'karyawan', 'pengajuans', 'statistik', 'filterJenis', 'filterStatus'
+        ));
+    }
+
+    /**
+     * Form pengajuan baru.
+     */
+    public function create()
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
+        }
+
+        return view('karyawan.pengajuan.create', compact('karyawan'));
+    }
+
+    /**
+     * Simpan pengajuan baru.
+     */
+    public function store(Request $request)
+    {
+        // 1. Validasi
+        $request->validate([
+            'jenis'           => 'required|in:izin,sakit,cuti',
+            'tanggal_mulai'   => 'required|date|after_or_equal:today',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            'alasan'          => 'required|string|min:10|max:1000',
+            'lampiran'        => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ], [
+            'jenis.required'                 => 'Jenis pengajuan wajib dipilih.',
+            'tanggal_mulai.required'         => 'Tanggal mulai wajib diisi.',
+            'tanggal_mulai.after_or_equal'   => 'Tanggal mulai tidak boleh sebelum hari ini.',
+            'tanggal_selesai.required'       => 'Tanggal selesai wajib diisi.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+            'alasan.required'                => 'Alasan wajib diisi.',
+            'alasan.min'                     => 'Alasan minimal 10 karakter.',
+            'lampiran.mimes'                 => 'Lampiran harus berupa JPG, PNG, atau PDF.',
+            'lampiran.max'                   => 'Ukuran lampiran maksimal 5MB.',
+        ]);
+
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return back()->with('error', 'Data karyawan tidak ditemukan.');
+        }
+
+        // 2. Validasi khusus: sakit WAJIB melampirkan surat dokter
+        if ($request->jenis === 'sakit' && !$request->hasFile('lampiran')) {
+            return back()
+                ->withInput()
+                ->withErrors(['lampiran' => 'Pengajuan sakit wajib melampirkan surat dokter.']);
+        }
+
+        // 3. Cek bentrok dengan pengajuan lain yang masih aktif
+        $bentrok = Pengajuan::where('karyawan_id', $karyawan->id)
+            ->aktif()
+            ->where(function ($q) use ($request) {
+                $q->whereBetween('tanggal_mulai', [$request->tanggal_mulai, $request->tanggal_selesai])
+                  ->orWhereBetween('tanggal_selesai', [$request->tanggal_mulai, $request->tanggal_selesai])
+                  ->orWhere(function ($sub) use ($request) {
+                      $sub->where('tanggal_mulai', '<=', $request->tanggal_mulai)
+                          ->where('tanggal_selesai', '>=', $request->tanggal_selesai);
+                  });
+            })
+            ->exists();
+
+        if ($bentrok) {
+            return back()
+                ->withInput()
+                ->with('error', 'Anda sudah memiliki pengajuan aktif yang mencakup tanggal tersebut.');
+        }
+
+        // 4. Upload lampiran (kalau ada)
+        $namaLampiran = null;
+        if ($request->hasFile('lampiran')) {
+            $ext = $request->file('lampiran')->getClientOriginalExtension();
+            $namaLampiran = 'pengajuan_' . $karyawan->nik . '_' . time() . '.' . $ext;
+            $request->file('lampiran')->storeAs('pengajuan', $namaLampiran, 'public');
+        }
+
+        // 5. Simpan
+        Pengajuan::create([
+            'karyawan_id'     => $karyawan->id,
+            'jenis'           => $request->jenis,
+            'tanggal_mulai'   => $request->tanggal_mulai,
+            'tanggal_selesai' => $request->tanggal_selesai,
+            'alasan'          => $request->alasan,
+            'lampiran'        => $namaLampiran,
+            'status'          => 'menunggu',
+        ]);
+
+        return redirect()->route('karyawan.pengajuan.index')
+            ->with('success', 'Pengajuan berhasil dikirim. Menunggu persetujuan HR.');
+    }
+
+    /**
+     * Detail pengajuan.
+     */
+    public function show($id)
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
+        }
+
+        $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)
+            ->findOrFail($id);
+
+        return view('karyawan.pengajuan.show', compact('karyawan', 'pengajuan'));
+    }
+
+    /**
+     * Batalkan pengajuan (hanya yang masih menunggu).
+     */
+    public function destroy($id)
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Data karyawan tidak ditemukan.');
+        }
+
+        $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)
+            ->findOrFail($id);
+
+        if ($pengajuan->status !== 'menunggu') {
+            return back()->with('error', 'Pengajuan yang sudah diproses HR tidak bisa dibatalkan.');
+        }
+
+        // Hapus lampiran kalau ada
+        if ($pengajuan->lampiran) {
+            Storage::disk('public')->delete('pengajuan/' . $pengajuan->lampiran);
+        }
+
+        $pengajuan->delete();
+
+        return redirect()->route('karyawan.pengajuan.index')
+            ->with('success', 'Pengajuan berhasil dibatalkan.');
+    }
+}

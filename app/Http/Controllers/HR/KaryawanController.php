@@ -1,0 +1,275 @@
+<?php
+
+namespace App\Http\Controllers\HR;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Karyawan;
+use App\Models\User;
+use App\Models\Divisi;
+use App\Models\UnitKerja;
+use App\Models\Posisi;
+use App\Models\Golongan;
+use App\Exceptions\DatabaseException;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class KaryawanController extends Controller
+{
+    public function index()
+    {
+        $karyawans = Karyawan::with(['unitKerja.divisi', 'posisi', 'golongan', 'user'])->latest()->get();
+        return view('hr.karyawan.index', compact('karyawans'));
+    }
+
+    public function create()
+    {
+        $divisis    = Divisi::orderBy('nama_divisi')->get();
+        $unitKerjas = UnitKerja::with('divisi')->orderBy('nama_unit')->get();
+        $posisis    = Posisi::with('unitKerja')->orderBy('level_hierarki', 'desc')->get();
+        $golongans  = Golongan::orderBy('nama_golongan')->get();
+
+        return view('hr.karyawan.create', compact('divisis', 'unitKerjas', 'posisis', 'golongans'));
+    }
+
+    public function store(Request $request)
+    {
+        // ==========================================
+        // 1. VALIDASI
+        // ==========================================
+        $request->validate([
+            'email' => 'required|email|unique:users,email|unique:karyawans,email',
+            'nik' => 'required|string|unique:karyawans,nik',
+            'nik_ktp' => 'required|string|unique:karyawans,nik_ktp',
+            'nama_lengkap' => 'required|string|max:255',
+            'jenis_kelamin' => 'required|in:L,P',
+
+            'status_karyawan' => 'required|in:Organik,PKWT,OS',
+            'tipe_jabatan' => 'required|in:Pengurus,Karyawan',
+
+            'golongan_id' => 'nullable|required_if:status_karyawan,Organik|exists:golongans,id',
+
+            'tmt_masuk' => 'nullable|date',
+            'tmt_organik' => 'nullable|date',
+            'tmt_pensiun' => 'nullable|date',
+            'tmt_kontrak' => 'nullable|date',
+            'tmt_habis_kontrak' => 'nullable|date',
+
+            'direktorat' => 'nullable|required_if:tipe_jabatan,Pengurus|in:Ketua,Sekretaris,Bendahara',
+            'unit_kerja_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:unit_kerjas,id',
+            'posisi_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:posisis,id',
+        ]);
+
+        // ==========================================
+        // 2. CEK DEFENSIVE (sebelum transaksi)
+        // ==========================================
+        if (User::where('email', $request->email)->exists()) {
+            return back()->withInput()->withErrors([
+                'email' => 'Email sudah terdaftar sebagai akun pengguna.',
+            ]);
+        }
+
+        // ==========================================
+        // 3. TRANSAKSI DATABASE
+        // ==========================================
+        try {
+            DB::transaction(function () use ($request) {
+                // A. Buat Akun Login
+                $user = User::create([
+                    'name' => $request->nama_lengkap,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password ?? 'password123'),
+                    'role' => 'karyawan',
+                    'must_change_password' => true,
+                ]);
+
+                // B. Siapkan Data Karyawan
+                $dataKaryawan = $request->except(['password', '_token']);
+
+                // Field lama (string) tidak dipakai lagi
+                $dataKaryawan['divisi'] = null;
+                $dataKaryawan['seksi'] = null;
+                $dataKaryawan['unit_kerja'] = null;
+
+                $dataKaryawan['user_id'] = $user->id;
+
+                // Logika Kondisional: Status Karyawan
+                if ($request->status_karyawan !== 'Organik') {
+                    $dataKaryawan['golongan_id'] = null;
+                    $dataKaryawan['tmt_masuk'] = null;
+                    $dataKaryawan['tmt_organik'] = null;
+                    $dataKaryawan['tmt_pensiun'] = null;
+                } else {
+                    $dataKaryawan['tmt_kontrak'] = null;
+                    $dataKaryawan['tmt_habis_kontrak'] = null;
+                }
+
+                // Logika Kondisional: Tipe Jabatan
+                if ($request->tipe_jabatan === 'Pengurus') {
+                    $dataKaryawan['unit_kerja_id'] = null;
+                    $dataKaryawan['posisi_id'] = null;
+                } else {
+                    $dataKaryawan['direktorat'] = null;
+                }
+
+                Karyawan::create($dataKaryawan);
+            });
+
+            return redirect()->route('hr.karyawan.index')
+                ->with('success', 'Data Karyawan dan Akun Login berhasil dibuat!');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            // ==========================================
+            // TANGKAP ERROR DATABASE
+            // ==========================================
+            $dbException = DatabaseException::fromQueryException($e);
+            return back()->withInput()->with('error', $dbException->getMessage());
+
+        } catch (\Exception $e) {
+            // ==========================================
+            // TANGKAP ERROR UMUM (NON-DATABASE)
+            // ==========================================
+            Log::error('[KaryawanController@store] ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            return back()->withInput()
+                ->with('error', 'Terjadi kesalahan tidak terduga. Silakan coba lagi atau hubungi Administrator.');
+        }
+    }
+
+    public function show($id)
+    {
+        $karyawan = Karyawan::with(['unitKerja.divisi', 'posisi', 'golongan', 'user'])->findOrFail($id);
+        return view('hr.karyawan.show', compact('karyawan'));
+    }
+
+    public function edit($id)
+    {
+        $karyawan = Karyawan::findOrFail($id);
+
+        $divisis    = Divisi::orderBy('nama_divisi')->get();
+        $unitKerjas = UnitKerja::with('divisi')->orderBy('nama_unit')->get();
+        $posisis    = Posisi::with('unitKerja')->orderBy('level_hierarki', 'desc')->get();
+        $golongans  = Golongan::orderBy('nama_golongan')->get();
+
+        return view('hr.karyawan.edit', compact('karyawan', 'divisis', 'unitKerjas', 'posisis', 'golongans'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $karyawan = Karyawan::findOrFail($id);
+
+        // ==========================================
+        // 1. VALIDASI
+        // ==========================================
+        $request->validate([
+            'nik' => 'required|string|unique:karyawans,nik,' . $karyawan->id,
+            'nik_ktp' => 'required|string|unique:karyawans,nik_ktp,' . $karyawan->id,
+            'email' => 'required|email|unique:users,email,' . $karyawan->user_id,
+            'nama_lengkap' => 'required|string|max:255',
+            'status_karyawan' => 'required|in:Organik,PKWT,OS',
+            'tipe_jabatan' => 'required|in:Pengurus,Karyawan',
+            'golongan_id' => 'nullable|required_if:status_karyawan,Organik|exists:golongans,id',
+            'direktorat' => 'nullable|required_if:tipe_jabatan,Pengurus|in:Ketua,Sekretaris,Bendahara',
+            'unit_kerja_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:unit_kerjas,id',
+            'posisi_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:posisis,id',
+        ]);
+
+        // ==========================================
+        // 2. CEK DEFENSIVE
+        // ==========================================
+        if (User::where('email', $request->email)->where('id', '!=', $karyawan->user_id)->exists()) {
+            return back()->withInput()->withErrors([
+                'email' => 'Email sudah digunakan oleh akun pengguna lain.',
+            ]);
+        }
+
+        // ==========================================
+        // 3. TRANSAKSI DATABASE
+        // ==========================================
+        try {
+            DB::transaction(function () use ($request, $karyawan) {
+                // A. Update Akun Login
+                $user = User::findOrFail($karyawan->user_id);
+                $user->name = $request->nama_lengkap;
+                $user->email = $request->email;
+
+                if ($request->filled('password')) {
+                    $user->password = Hash::make($request->password);
+                    $user->must_change_password = true;
+                }
+                $user->save();
+
+                // B. Update Data Karyawan
+                $dataKaryawan = $request->except(['password', '_token', '_method']);
+
+                $dataKaryawan['divisi'] = null;
+                $dataKaryawan['seksi'] = null;
+                $dataKaryawan['unit_kerja'] = null;
+
+                // Logika Kondisional
+                if ($request->status_karyawan !== 'Organik') {
+                    $dataKaryawan['golongan_id'] = null;
+                    $dataKaryawan['tmt_masuk'] = null;
+                    $dataKaryawan['tmt_organik'] = null;
+                    $dataKaryawan['tmt_pensiun'] = null;
+                } else {
+                    $dataKaryawan['tmt_kontrak'] = null;
+                    $dataKaryawan['tmt_habis_kontrak'] = null;
+                }
+
+                if ($request->tipe_jabatan === 'Pengurus') {
+                    $dataKaryawan['unit_kerja_id'] = null;
+                    $dataKaryawan['posisi_id'] = null;
+                } else {
+                    $dataKaryawan['direktorat'] = null;
+                }
+
+                $karyawan->update($dataKaryawan);
+            });
+
+            return redirect()->route('hr.karyawan.index')
+                ->with('success', 'Data Karyawan berhasil diperbarui!');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            $dbException = DatabaseException::fromQueryException($e);
+            return back()->withInput()->with('error', $dbException->getMessage());
+
+        } catch (\Exception $e) {
+            Log::error('[KaryawanController@update] ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            return back()->withInput()
+                ->with('error', 'Terjadi kesalahan tidak terduga. Silakan coba lagi atau hubungi Administrator.');
+        }
+    }
+
+    public function destroy($id)
+    {
+        try {
+            $karyawan = Karyawan::findOrFail($id);
+            $userId = $karyawan->user_id;
+
+            DB::transaction(function () use ($karyawan, $userId) {
+                $karyawan->delete();
+                if ($userId) {
+                    User::destroy($userId);
+                }
+            });
+
+            return redirect()->route('hr.karyawan.index')
+                ->with('success', 'Data Karyawan dan Akun berhasil dihapus.');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            $dbException = DatabaseException::fromQueryException($e);
+            return back()->with('error', $dbException->getMessage());
+
+        } catch (\Exception $e) {
+            Log::error('[KaryawanController@destroy] ' . $e->getMessage());
+            return back()->with('error', 'Gagal menghapus data. Silakan coba lagi.');
+        }
+    }
+}

@@ -1,0 +1,455 @@
+<?php
+
+namespace App\Http\Controllers\Karyawan;
+
+use App\Http\Controllers\Controller;
+use App\Models\Absensi;
+use App\Models\Shift;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+
+class AbsensiController extends Controller
+{
+    /**
+     * Form absen masuk.
+     */
+    public function create()
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
+        }
+
+        // Cek kalau sudah absen masuk hari ini
+        $sudahAbsen = Absensi::where('karyawan_id', $karyawan->id)
+            ->where('tanggal', now()->toDateString())
+            ->whereNotNull('jam_masuk')
+            ->exists();
+
+        if ($sudahAbsen) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sudah absen masuk hari ini.');
+        }
+
+        $kantor = $karyawan->unitKerja;
+
+        // Ambil shift dari grup karyawan + grup kantor
+        $grupShift = $karyawan->grup_shift;
+
+        $shifts = Shift::where(function($q) use ($grupShift) {
+                $q->where('grup_shift', $grupShift);
+
+                // Kalau bukan kantor, tambahkan shift kantor juga
+                if ($grupShift !== 'kantor') {
+                    $q->orWhere('grup_shift', 'kantor');
+                }
+            })
+            ->where('is_active', true)
+            ->orderByRaw("
+                CASE grup_shift
+                    WHEN 'kantor' THEN 1
+                    WHEN 'pabrik' THEN 2
+                    WHEN 'swalayan' THEN 3
+                    WHEN 'kolam' THEN 4
+                    WHEN 'k3' THEN 5
+                    WHEN 'phoenam' THEN 6
+                    ELSE 7
+                END
+            ")
+            ->orderBy('jam_masuk')
+            ->get();
+
+        $mode = 'masuk';
+
+        return view('karyawan.absensi.create', compact('karyawan', 'kantor', 'mode', 'shifts'));
+    }
+
+    /**
+     * Form absen pulang.
+     */
+    public function createPulang()
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
+        }
+
+        // Cari absen yang belum pulang (termasuk shift lintas hari)
+        $absenHariIni = Absensi::with('shift')
+            ->where('karyawan_id', $karyawan->id)
+            ->whereNotNull('jam_masuk')
+            ->whereNull('jam_pulang')
+            ->where(function($query) {
+                $query->where('tanggal', now()->toDateString())
+                    ->orWhere(function($sub) {
+                        $sub->where('tanggal', now()->subDay()->toDateString())
+                            ->whereHas('shift', function($q) {
+                                $q->where('lintas_hari', true);
+                            });
+                    });
+            })
+            ->latest('jam_masuk')
+            ->first();
+
+        if (!$absenHariIni) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Anda belum absen masuk hari ini.');
+        }
+
+        if ($absenHariIni->jam_pulang) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sudah absen pulang hari ini.');
+        }
+
+        $kantor = $karyawan->unitKerja;
+        $mode = 'pulang';
+
+        return view('karyawan.absensi.create', compact('karyawan', 'kantor', 'mode', 'absenHariIni'));
+    }
+
+    /**
+     * Hitung jarak antara 2 titik GPS (Haversine Formula).
+     */
+    private function hitungJarak($lat1, $lon1, $lat2, $lon2)
+    {
+        $earth_radius = 6371000;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) * sin($dLat / 2)
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2))
+            * sin($dLon / 2) * sin($dLon / 2);
+        $c = 2 * asin(sqrt($a));
+        return $earth_radius * $c;
+    }
+
+    /**
+     * Simpan absen masuk.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'shift_id'  => 'required|exists:shifts,id',
+            'foto'      => 'required|image|mimes:jpeg,jpg,png|max:5120',
+            'latitude'  => 'required|numeric',
+            'longitude' => 'required|numeric',
+        ], [
+            'shift_id.required' => 'Shift wajib dipilih.',
+            'shift_id.exists'   => 'Shift yang dipilih tidak valid.',
+            'foto.required'     => 'Foto wajib diambil terlebih dahulu.',
+            'foto.image'        => 'File yang dikirim bukan gambar.',
+            'foto.max'          => 'Ukuran foto maksimal 5MB.',
+        ]);
+
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return back()->with('error', 'Data karyawan tidak ditemukan.');
+        }
+
+        // Cek sudah absen atau belum
+        $sudahAbsen = Absensi::where('karyawan_id', $karyawan->id)
+            ->where('tanggal', now()->toDateString())
+            ->whereNotNull('jam_masuk')
+            ->exists();
+
+        if ($sudahAbsen) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sudah absen masuk hari ini.');
+        }
+
+        // Ambil shift
+        $shift = Shift::findOrFail($request->shift_id);
+
+        // Validasi: shift harus dari grup karyawan ATAU grup kantor
+        $allowedGroups = [$karyawan->grup_shift];
+        if ($karyawan->grup_shift !== 'kantor') {
+            $allowedGroups[] = 'kantor';
+        }
+
+        if (!in_array($shift->grup_shift, $allowedGroups)) {
+            return back()->with('error', 'Shift yang Anda pilih tidak valid untuk unit kerja Anda.');
+        }
+
+        // ==========================================
+        // HITUNG KETERLAMBATAN
+        // ==========================================
+        $jamMasukStr    = Carbon::parse($shift->jam_masuk)->format('H:i:s');
+        $jamSekarangStr = Carbon::now()->format('H:i:s');
+
+        $jamMasukShift = Carbon::createFromFormat('H:i:s', $jamMasukStr);
+        $jamAbsenMasuk = Carbon::createFromFormat('H:i:s', $jamSekarangStr);
+
+        $menitTerlambat = (int) round($jamMasukShift->diffInMinutes($jamAbsenMasuk, false));
+
+        if ($menitTerlambat < 0) {
+            $statusMasuk = 'awal';
+        } elseif ($menitTerlambat === 0) {
+            $statusMasuk = 'tepat';
+        } else {
+            $statusMasuk = 'telat';
+        }
+
+        // ==========================================
+        // HITUNG JARAK GPS
+        // ==========================================
+        $kantor = $karyawan->unitKerja;
+        $jarak           = null;
+        $statusLokasi    = null;
+        $radiusToleransi = null;
+
+        if ($kantor && $kantor->latitude && $kantor->longitude) {
+            $radiusToleransi = $kantor->radius_toleransi ?? 50;
+            $jarak = round($this->hitungJarak(
+                $request->latitude, $request->longitude,
+                $kantor->latitude, $kantor->longitude
+            ));
+            $statusLokasi = $jarak <= $radiusToleransi ? 'valid' : 'luar_radius';
+        }
+
+        // ==========================================
+        // SIMPAN FOTO
+        // ==========================================
+        $nama_foto = 'absen_' . $karyawan->nik . '_' . time() . '.jpg';
+        $request->file('foto')->storeAs('absensi', $nama_foto, 'public');
+
+        // ==========================================
+        // SIMPAN ABSENSI
+        // ==========================================
+        Absensi::create([
+            'karyawan_id'         => $karyawan->id,
+            'shift_id'            => $shift->id,
+            'shift_nama'          => $shift->nama_shift,
+            'tanggal'             => now()->toDateString(),
+            'jam_masuk'           => now()->toTimeString(),
+            'foto_masuk'          => $nama_foto,
+            'lat_masuk'           => $request->latitude,
+            'lng_masuk'           => $request->longitude,
+            'jarak_masuk'         => $jarak,
+            'status_lokasi_masuk' => $statusLokasi,
+            'status'              => 'Hadir',
+            'menit_terlambat'     => $menitTerlambat,
+            'status_masuk'        => $statusMasuk,
+        ]);
+
+        // ==========================================
+        // PESAN SUKSES
+        // ==========================================
+        $pesan = 'Absensi Masuk berhasil direkam.';
+
+        if ($statusMasuk === 'telat') {
+            $pesan = "Absensi Masuk direkam. Anda TELAT {$menitTerlambat} menit dari jadwal.";
+        } elseif ($statusMasuk === 'awal') {
+            $pesan = 'Absensi Masuk direkam. Anda datang ' . abs($menitTerlambat) . ' menit lebih awal.';
+        }
+
+        if ($statusLokasi === 'luar_radius') {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', $pesan . ' Namun Anda berada di luar radius kantor. ' .
+                    'Jarak: ' . number_format($jarak, 0, ',', '.') . ' meter ' .
+                    '(maksimal ' . $radiusToleransi . ' meter).');
+        }
+
+        return redirect()->route('karyawan.dashboard')->with('success', $pesan);
+    }
+
+    /**
+     * Simpan absen pulang.
+     */
+    public function storePulang(Request $request)
+    {
+        $request->validate([
+            'foto'      => 'required|image|mimes:jpeg,jpg,png|max:5120',
+            'latitude'  => 'required|numeric',
+            'longitude' => 'required|numeric',
+        ], [
+            'foto.required' => 'Foto wajib diambil terlebih dahulu.',
+            'foto.image'    => 'File yang dikirim bukan gambar.',
+            'foto.max'      => 'Ukuran foto maksimal 5MB.',
+        ]);
+
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return back()->with('error', 'Data karyawan tidak ditemukan.');
+        }
+
+        // Cari absen yang belum pulang (termasuk shift lintas hari)
+        $absenHariIni = Absensi::with('shift')
+            ->where('karyawan_id', $karyawan->id)
+            ->whereNotNull('jam_masuk')
+            ->whereNull('jam_pulang')
+            ->where(function($query) {
+                $query->where('tanggal', now()->toDateString())
+                    ->orWhere(function($sub) {
+                        $sub->where('tanggal', now()->subDay()->toDateString())
+                            ->whereHas('shift', function($q) {
+                                $q->where('lintas_hari', true);
+                            });
+                    });
+            })
+            ->latest('jam_masuk')
+            ->first();
+
+        if (!$absenHariIni) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Anda belum absen masuk hari ini.');
+        }
+
+        if ($absenHariIni->jam_pulang) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sudah absen pulang hari ini.');
+        }
+
+        // ==========================================
+        // HITUNG SELISIH PULANG
+        // ==========================================
+        $shift = $absenHariIni->shift;
+        $menitPulangSelisih = 0;
+        $statusPulang = 'tepat';
+
+        if ($shift) {
+            $jamPulangStr   = Carbon::parse($shift->jam_pulang)->format('H:i:s');
+            $jamSekarangStr = Carbon::now()->format('H:i:s');
+
+            $jamPulangShift = Carbon::createFromFormat('H:i:s', $jamPulangStr);
+            $jamAbsenPulang = Carbon::createFromFormat('H:i:s', $jamSekarangStr);
+
+            $menitPulangSelisih = (int) round($jamPulangShift->diffInMinutes($jamAbsenPulang, false));
+
+            if ($menitPulangSelisih < 0) {
+                $statusPulang = 'pulang_awal';
+            } elseif ($menitPulangSelisih === 0) {
+                $statusPulang = 'tepat';
+            } else {
+                $statusPulang = 'lembur';
+            }
+        }
+
+        // ==========================================
+        // HITUNG JARAK GPS
+        // ==========================================
+        $kantor             = $karyawan->unitKerja;
+        $jarakPulang        = null;
+        $statusLokasiPulang = null;
+        $radiusToleransi    = null;
+
+        if ($kantor && $kantor->latitude && $kantor->longitude) {
+            $radiusToleransi = $kantor->radius_toleransi ?? 50;
+            $jarakPulang = round($this->hitungJarak(
+                $request->latitude, $request->longitude,
+                $kantor->latitude, $kantor->longitude
+            ));
+            $statusLokasiPulang = $jarakPulang <= $radiusToleransi ? 'valid' : 'luar_radius';
+        }
+
+        // ==========================================
+        // SIMPAN FOTO
+        // ==========================================
+        $nama_foto = 'pulang_' . $karyawan->nik . '_' . time() . '.jpg';
+        $request->file('foto')->storeAs('absensi', $nama_foto, 'public');
+
+        // ==========================================
+        // UPDATE ABSENSI
+        // ==========================================
+        $absenHariIni->update([
+            'jam_pulang'           => now()->toTimeString(),
+            'foto_pulang'          => $nama_foto,
+            'lat_pulang'           => $request->latitude,
+            'lng_pulang'           => $request->longitude,
+            'jarak_pulang'         => $jarakPulang,
+            'status_lokasi_pulang' => $statusLokasiPulang,
+            'menit_pulang_selisih' => $menitPulangSelisih,
+            'status_pulang'        => $statusPulang,
+        ]);
+
+        // ==========================================
+        // PESAN SUKSES
+        // ==========================================
+        $pesan = 'Absen Pulang berhasil direkam.';
+
+        if ($statusPulang === 'lembur') {
+            $pesan = "Absen Pulang direkam. Anda LEMBUR {$menitPulangSelisih} menit dari jadwal.";
+        } elseif ($statusPulang === 'pulang_awal') {
+            $pesan = 'Absen Pulang direkam. Anda pulang ' . abs($menitPulangSelisih) . ' menit lebih awal.';
+        }
+
+        if ($statusLokasiPulang === 'luar_radius') {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', $pesan . ' Namun Anda berada di luar radius kantor.');
+        }
+
+        return redirect()->route('karyawan.dashboard')->with('success', $pesan);
+    }
+
+    /**
+     * Halaman riwayat absensi.
+     */
+    public function riwayat(Request $request)
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
+        }
+
+        $bulan = $request->get('bulan', now()->format('Y-m'));
+
+        try {
+            $tanggalMulai = Carbon::createFromFormat('Y-m', $bulan)->startOfMonth();
+            $tanggalAkhir = $tanggalMulai->copy()->endOfMonth();
+        } catch (\Exception $e) {
+            $bulan        = now()->format('Y-m');
+            $tanggalMulai = now()->startOfMonth();
+            $tanggalAkhir = now()->endOfMonth();
+        }
+
+        $riwayat = Absensi::with('shift')
+            ->where('karyawan_id', $karyawan->id)
+            ->whereBetween('tanggal', [$tanggalMulai->toDateString(), $tanggalAkhir->toDateString()])
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('jam_masuk', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $baseQuery = Absensi::where('karyawan_id', $karyawan->id)
+            ->whereBetween('tanggal', [$tanggalMulai->toDateString(), $tanggalAkhir->toDateString()]);
+
+        $statistik = [
+            'total'       => (clone $baseQuery)->count(),
+            'valid'       => (clone $baseQuery)->where('status_lokasi_masuk', 'valid')->count(),
+            'luar_radius' => (clone $baseQuery)->where('status_lokasi_masuk', 'luar_radius')->count(),
+            'telat'       => (clone $baseQuery)->where('status_masuk', 'telat')->count(),
+            'lembur'      => (clone $baseQuery)->where('status_pulang', 'lembur')->count(),
+        ];
+
+        return view('karyawan.absensi.riwayat', compact(
+            'karyawan', 'riwayat', 'bulan', 'statistik'
+        ));
+    }
+
+    /**
+     * Detail absensi (karyawan).
+     * Karyawan hanya bisa lihat absennya sendiri.
+     */
+    public function show($id)
+    {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
+        }
+
+        $absensi = Absensi::with(['shift'])
+            ->where('karyawan_id', $karyawan->id)
+            ->findOrFail($id);
+
+        return view('karyawan.absensi.show', compact('absensi'));
+    }
+}
