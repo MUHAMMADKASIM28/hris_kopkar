@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;   // ← Tambah
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Pengajuan extends Model
 {
-    use HasFactory, HasUuids;   // ← Tambah HasUuids
+    use HasFactory, HasUuids, SoftDeletes;   // ← Tambah HasUuids
 
     protected $fillable = [
         'karyawan_id', 'jenis', 'tanggal_mulai', 'tanggal_selesai',

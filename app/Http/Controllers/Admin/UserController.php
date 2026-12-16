@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\Karyawan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+
+class UserController extends Controller
+{
+    public function index()
+    {
+        $karyawans = Karyawan::with('user')
+            ->orderBy('nama_lengkap', 'asc')
+            ->get();
+
+        return view('admin.user', compact('karyawans'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'karyawan_id' => 'required|exists:karyawans,id',
+            'email'       => 'required|email|unique:users,email',
+            'password'    => 'required|min:6',
+        ]);
+
+        try {
+            DB::transaction(function () use ($request) {
+                $karyawan = Karyawan::findOrFail($request->karyawan_id);
+
+                $user = User::create([
+                    'name'                 => $karyawan->nama_lengkap,
+                    'email'                => $request->email,
+                    'password'             => Hash::make($request->password),
+                    'role'                 => 'karyawan',
+                    'must_change_password' => true,
+                ]);
+
+                $karyawan->update(['user_id' => $user->id]);
+            });
+
+            return redirect()->route('admin.user.index')->with('success', 'Akun berhasil dibuat dan ditautkan ke Karyawan!');
+
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal membuat akun: ' . $e->getMessage());
+        }
+    }
+
+    public function resetPassword(Request $request, $id)
+    {
+        $request->validate([
+            'password' => 'required|min:6',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->update([
+            'password'             => Hash::make($request->password),
+            'must_change_password' => true,
+        ]);
+
+        return redirect()->route('admin.user.index')->with('success', 'Password untuk akun ' . $user->email . ' berhasil direset.');
+    }
+
+        // Hapus method updateRole() dari file ini
+
+    /**
+     * Menampilkan daftar Akun Fungsional (HR & Admin).
+     */
+    public function systemUsers()
+    {
+        // Hanya ambil user yang role-nya hr atau admin
+        $users = User::whereIn('role', ['admin', 'hr'])
+            ->orderBy('role', 'asc')
+            ->get();
+
+        return view('admin.user-system', compact('users'));
+    }
+
+    /**
+     * Menyimpan Akun Fungsional baru.
+     */
+    public function storeSystemUser(Request $request)
+    {
+        $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'password' => 'required|min:6',
+            'role'     => 'required|in:admin,hr',
+        ]);
+
+        User::create([
+            'name'                 => $request->name,
+            'email'                => $request->email,
+            'password'             => Hash::make($request->password),
+            'role'                 => $request->role,
+            'must_change_password' => false,
+        ]);
+
+        return back()->with('success', 'Akun fungsional berhasil dibuat.');
+    }
+
+    /**
+     * Hapus Akun Fungsional.
+     */
+    public function destroySystemUser($id)
+    {
+        $user = User::findOrFail($id);
+
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        $user->delete();
+        return back()->with('success', 'Akun fungsional berhasil dihapus.');
+    }
+}

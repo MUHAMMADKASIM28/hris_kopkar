@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\UnitKerja;
+use App\Models\Divisi;
+use Illuminate\Http\Request;
+
+class UnitKerjaController extends Controller
+{
+    public function index()
+    {
+        $units   = UnitKerja::with('divisi')->orderBy('nama_unit', 'asc')->get();
+        $divisis = Divisi::orderBy('nama_divisi', 'asc')->get();
+
+        return view('admin.unit-kerja', compact('units', 'divisis'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'divisi_id'        => 'required|exists:divisis,id',
+            'nama_unit'        => 'required|string|max:255',
+            'latitude'         => 'nullable|string',
+            'longitude'        => 'nullable|string',
+            'radius_toleransi' => 'required|integer|min:10',
+        ]);
+
+        UnitKerja::create([
+            'divisi_id'        => $request->divisi_id,
+            'nama_unit'        => $request->nama_unit,
+            'keterangan'       => $request->keterangan,
+            'latitude'         => $request->latitude,
+            'longitude'        => $request->longitude,
+            'radius_toleransi' => $request->radius_toleransi,
+            'is_active'        => true,
+        ]);
+
+        return back()->with('success', 'Unit Kerja berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'divisi_id'        => 'required|exists:divisis,id',
+            'nama_unit'        => 'required|string|max:255',
+            'latitude'         => 'nullable|string',
+            'longitude'        => 'nullable|string',
+            'radius_toleransi' => 'required|integer|min:10',
+        ]);
+
+        $unit = UnitKerja::findOrFail($id);
+        $unit->update([
+            'divisi_id'        => $request->divisi_id,
+            'nama_unit'        => $request->nama_unit,
+            'keterangan'       => $request->keterangan,
+            'latitude'         => $request->latitude,
+            'longitude'        => $request->longitude,
+            'radius_toleransi' => $request->radius_toleransi,
+            'is_active'        => $request->has('is_active'),
+        ]);
+
+        return back()->with('success', 'Data Unit Kerja berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        $unit = UnitKerja::findOrFail($id);
+
+        if ($unit->posisis()->count() > 0) {
+            return back()->with('error', 'Unit Kerja tidak bisa dihapus karena masih memiliki ' . $unit->posisis()->count() . ' posisi.');
+        }
+
+        $unit->delete();
+        return back()->with('success', 'Unit Kerja berhasil dihapus.');
+    }
+}

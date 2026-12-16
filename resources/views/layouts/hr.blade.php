@@ -7,101 +7,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
   @stack('styles')
+
   <style>
     .modal { transition: opacity 0.25s ease; }
     body.modal-active { overflow: hidden !important; }
 
-    /* ==========================================
-       CUSTOM DROPDOWN STYLE
-       ========================================== */
-    .select-modern {
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 12px center;
-        background-size: 14px;
-        padding-right: 36px !important;
-        transition: all 0.2s ease;
+    input[type="date"]:focus { outline: none; }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
         cursor: pointer;
-        color: #1e293b;
+        background-color: #dcfce7;
+        border-radius: 6px;
+        padding: 4px;
+        transition: all 0.2s;
     }
-
-    .select-modern:hover {
-        border-color: #0b5e35 !important;
-        background-color: #f8fafc;
-    }
-
-    .select-modern:focus {
-        border-color: #0b5e35 !important;
-        box-shadow: 0 0 0 3px rgba(11, 94, 53, 0.15);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230b5e35' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-        background-color: #ffffff;
-        outline: none;
-    }
-
-    .select-modern:disabled {
-        background-color: #f1f5f9;
-        cursor: not-allowed;
-        opacity: 0.6;
-    }
-    
-    /* ==========================================
-       MODERN SELECT DROPDOWN
-       ========================================== */
-    .select-modern {
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 12px center;
-        background-size: 14px;
-        padding-right: 36px !important;
-        transition: all 0.2s ease;
-        cursor: pointer;
-        color: #1e293b;
-        font-weight: 500;
-    }
-
-    .select-modern:hover {
-        border-color: #0b5e35 !important;
-        background-color: #f8fafc;
-    }
-
-    .select-modern:focus {
-        border-color: #0b5e35 !important;
-        box-shadow: 0 0 0 3px rgba(11, 94, 53, 0.15);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230b5e35' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-        background-color: #ffffff;
-        outline: none;
-    }
-
-    .select-modern:disabled {
-        background-color: #f1f5f9;
-        cursor: not-allowed;
-        opacity: 0.6;
-    }
-
-    /* Option styling */
-    .select-modern option {
-        padding: 10px;
-        background: #ffffff;
-        color: #1e293b;
-    }
-
-    .select-modern option:checked {
-        background: linear-gradient(0deg, #0b5e35 0%, #0b5e35 100%);
-        color: #ffffff;
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+        background-color: #bbf7d0;
     }
   </style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen">
+  <x-page-skeleton />
 
   @php
-      // Badge jumlah pengajuan menunggu — hanya query kalau user HR
       $menungguCount = 0;
       if (Auth::check() && Auth::user()->role === 'hr') {
           $menungguCount = \App\Models\Pengajuan::where('status', 'menunggu')->count();
@@ -154,6 +85,31 @@
           @endif
         </a>
 
+        {{-- MENU KPI DENGAN SUBMENU --}}
+        <div x-data="{ kpiOpen: {{ request()->routeIs('hr.kpi.*') ? 'true' : 'false' }} }">
+            <button type="button" @click="kpiOpen = !kpiOpen"
+                class="w-full flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.kpi.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+                <span class="material-symbols-outlined text-[20px]">leaderboard</span>
+                <span class="text-sm flex-1 text-left">Kinerja (KPI)</span>
+                <span class="material-symbols-outlined text-[16px] transition-transform duration-200"
+                      :class="kpiOpen ? 'rotate-180' : ''">expand_more</span>
+            </button>
+
+            <div x-show="kpiOpen" x-transition.opacity.duration.150ms
+                 class="ml-3 mt-1 space-y-0.5 border-l border-emerald-800/50 pl-2">
+                <a href="{{ route('hr.kpi.index') }}"
+                   class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('hr.kpi.index') ? 'bg-[#0b5e35]/70 text-white font-semibold' : 'text-emerald-100/70 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">list_alt</span>
+                    Indikator KPI
+                </a>
+                <a href="{{ route('hr.kpi.evaluasi.index') }}"
+                   class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('hr.kpi.evaluasi.*') ? 'bg-[#0b5e35]/70 text-white font-semibold' : 'text-emerald-100/70 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">grading</span>
+                    Penilaian KPI
+                </a>
+            </div>
+        </div>
+
       </nav>
     </div>
 
@@ -189,7 +145,7 @@
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="relative pt-24 min-h-screen w-full px-6 py-6 flex flex-col gap-6">
+    <main class="relative pt-20 min-h-screen w-full px-6 py-6 flex flex-col gap-4">
       @yield('content')
     </main>
   </div>
@@ -197,18 +153,67 @@
   @stack('modals')
   @stack('scripts')
 
-  {{-- TOAST COMPONENT --}}
+  {{-- COMPONENT --}}
   @include('components.toast')
+  @include('components.confirm-dialog')
 
   <script>
     function toggleModal(modalID) {
         const modal = document.getElementById(modalID);
-        if(modal) {
+        if (modal) {
             modal.classList.toggle('opacity-0');
             modal.classList.toggle('pointer-events-none');
             document.body.classList.toggle('modal-active');
         }
     }
+
+    // Loading state untuk form submit (SATU handler saja, anti double-submit)
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (form.action.includes('logout')) return;
+
+        // Gunakan tombol yang BENAR-BENAR diklik
+        const submitBtn = e.submitter || form.querySelector('button[type="submit"]');
+        if (!submitBtn || submitBtn.classList.contains('is-loading')) return;
+
+        // Salin name/value tombol ke hidden input SEBELUM disable
+        // (button yang disabled tidak ikut terkirim sebagai form data)
+        if (submitBtn.name && submitBtn.value) {
+            let hidden = form.querySelector(`input[type="hidden"][data-shadow="${submitBtn.name}"]`);
+            if (!hidden) {
+                hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = submitBtn.name;
+                hidden.dataset.shadow = submitBtn.name;
+                form.appendChild(hidden);
+            }
+            hidden.value = submitBtn.value;
+        }
+
+        const originalText = submitBtn.innerHTML;
+        submitBtn.classList.add('is-loading', 'opacity-75', 'cursor-not-allowed');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+            <div class="flex items-center justify-center gap-2">
+                <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <span>Memproses...</span>
+            </div>`;
+
+        setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('is-loading', 'opacity-75', 'cursor-not-allowed');
+            submitBtn.innerHTML = originalText;
+        }, 5000);
+    });
+
+    // Fade-out skeleton setelah halaman load
+    window.addEventListener('load', function () {
+        const skeleton = document.getElementById('global-skeleton');
+        if (!skeleton) return;
+        skeleton.style.transition = 'opacity 0.4s ease';
+        skeleton.style.opacity = '0';
+        setTimeout(() => skeleton.remove(), 400);
+    });
   </script>
 </body>
 </html>

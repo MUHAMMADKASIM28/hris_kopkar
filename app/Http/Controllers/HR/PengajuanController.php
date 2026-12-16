@@ -6,16 +6,35 @@ use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+use App\Exports\PengajuanExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PengajuanController extends Controller
 {
     public function index(Request $request)
     {
+        // Default: Awal bulan ini sampai hari ini
+        $startDate    = $request->get('start_date', now()->startOfMonth()->toDateString());
+        $endDate      = $request->get('end_date', now()->toDateString());
         $filterStatus = $request->get('status', 'menunggu');
         $filterJenis  = $request->get('jenis');
         $search       = $request->get('q');
 
-        $query = Pengajuan::with('karyawan');
+        try {
+            $tanggalMulaiObj = Carbon::parse($startDate);
+            $tanggalAkhirObj = Carbon::parse($endDate);
+        } catch (\Exception $e) {
+            $startDate = now()->startOfMonth()->toDateString();
+            $endDate   = now()->toDateString();
+            $tanggalMulaiObj = Carbon::parse($startDate);
+            $tanggalAkhirObj = Carbon::parse($endDate);
+        }
+
+        $query = Pengajuan::with('karyawan')
+            ->where('tanggal_mulai', '<=', $endDate)
+            ->where('tanggal_selesai', '>=', $startDate);
 
         if ($filterStatus && in_array($filterStatus, ['menunggu', 'disetujui', 'ditolak', 'semua'])) {
             if ($filterStatus !== 'semua') {
@@ -38,16 +57,66 @@ class PengajuanController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        // Statistik dihitung berdasarkan rentang tanggal yang difilter
+        $baseQuery = Pengajuan::where('tanggal_mulai', '<=', $endDate)
+            ->where('tanggal_selesai', '>=', $startDate);
+
         $statistik = [
-            'menunggu'  => Pengajuan::where('status', 'menunggu')->count(),
-            'disetujui' => Pengajuan::where('status', 'disetujui')->count(),
-            'ditolak'   => Pengajuan::where('status', 'ditolak')->count(),
-            'total'     => Pengajuan::count(),
+            'menunggu'  => (clone $baseQuery)->where('status', 'menunggu')->count(),
+            'disetujui' => (clone $baseQuery)->where('status', 'disetujui')->count(),
+            'ditolak'   => (clone $baseQuery)->where('status', 'ditolak')->count(),
+            'total'     => (clone $baseQuery)->count(),
         ];
 
         return view('hr.pengajuan.index', compact(
-            'pengajuans', 'statistik', 'filterStatus', 'filterJenis', 'search'
+            'pengajuans', 'statistik', 'startDate', 'endDate', 'tanggalMulaiObj', 'tanggalAkhirObj',
+            'filterStatus', 'filterJenis', 'search'
         ));
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $query = $this->buildExportQuery($request);
+        $filename = 'Pengajuan_' . $request->start_date . '_sd_' . $request->end_date . '.xlsx';
+        return Excel::download(new PengajuanExport($query), $filename);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $query = $this->buildExportQuery($request);
+        $pengajuans = $query->get();
+        $startDate = $request->start_date;
+        $endDate = $request->end_date;
+
+        $pdf = Pdf::loadView('hr.pengajuan.pdf', compact('pengajuans', 'startDate', 'endDate'))->setPaper('a4', 'landscape');
+        return $pdf->download('Pengajuan_' . $startDate . '_sd_' . $endDate . '.pdf');
+    }
+
+    private function buildExportQuery(Request $request)
+    {
+        $startDate    = $request->get('start_date', now()->startOfMonth()->toDateString());
+        $endDate      = $request->get('end_date', now()->toDateString());
+        $filterStatus = $request->get('status', 'semua');
+        $filterJenis  = $request->get('jenis');
+        $search       = $request->get('q');
+
+        $query = Pengajuan::with('karyawan')
+            ->where('tanggal_mulai', '<=', $endDate)
+            ->where('tanggal_selesai', '>=', $startDate);
+
+        if ($filterStatus && in_array($filterStatus, ['menunggu', 'disetujui', 'ditolak'])) {
+            $query->where('status', $filterStatus);
+        }
+        if ($filterJenis && in_array($filterJenis, ['izin', 'sakit', 'cuti'])) {
+            $query->where('jenis', $filterJenis);
+        }
+        if ($search) {
+            $query->whereHas('karyawan', function ($q) use ($search) {
+                $q->where('nama_lengkap', 'like', "%{$search}%")
+                  ->orWhere('nik', 'like', "%{$search}%");
+            });
+        }
+        return $query->orderBy('created_at', 'desc');
     }
 
     public function show($id)
@@ -60,10 +129,7 @@ class PengajuanController extends Controller
 
     public function approve(Request $request, $id)
     {
-        $request->validate([
-            'catatan_hr' => 'nullable|string|max:500',
-        ]);
-
+        $request->validate(['catatan_hr' => 'nullable|string|max:500']);
         $pengajuan = Pengajuan::findOrFail($id);
 
         if ($pengajuan->status !== 'menunggu') {

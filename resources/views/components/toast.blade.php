@@ -13,18 +13,34 @@
         if (!container) return;
 
         // ==========================================
-        // CONFIG: Tipe Toast
+        // CONFIG: Tipe Toast (Ditambah edit & delete)
         // ==========================================
         const toastConfig = {
-            success: {
+            success: { // Untuk Tambah Data / Berhasil Umum
                 icon: 'check_circle',
                 borderColor: 'border-emerald-200',
                 iconBg: 'bg-emerald-100',
                 iconColor: 'text-emerald-600',
                 titleColor: 'text-emerald-800',
-                title: 'Berhasil'
+                title: 'Berhasil Ditambahkan'
             },
-            error: {
+            edit: { // Untuk Edit / Update Data
+                icon: 'edit_square',
+                borderColor: 'border-amber-200',
+                iconBg: 'bg-amber-100',
+                iconColor: 'text-amber-600',
+                titleColor: 'text-amber-800',
+                title: 'Berhasil Diperbarui'
+            },
+            delete: { // Untuk Hapus Data
+                icon: 'delete_forever',
+                borderColor: 'border-red-200',
+                iconBg: 'bg-red-100',
+                iconColor: 'text-red-600',
+                titleColor: 'text-red-800',
+                title: 'Berhasil Dihapus'
+            },
+            error: { // Error Sistem
                 icon: 'error',
                 borderColor: 'border-red-200',
                 iconBg: 'bg-red-100',
@@ -108,10 +124,23 @@
         window.showToast = createToast;
 
         // ==========================================
-        // AUTO-SHOW DARI SESSION FLASH
+        // AUTO-SHOW DARI SESSION FLASH (DENGAN DETEKSI OTOMATIS)
         // ==========================================
         @if(session('success'))
-            createToast('success', 'Berhasil', @json(session('success')));
+            (function() {
+                const msg = @json(session('success'));
+                let type = 'success'; // Default: Hijau (Tambah)
+                
+                // Deteksi otomatis kata kunci di dalam pesan controller
+                if (/dihapus/i.test(msg)) {
+                    type = 'delete'; // Merah
+                } else if (/diperbarui|direset|diubah/i.test(msg)) {
+                    type = 'edit'; // Oranye
+                }
+                
+                // Karena title-nya null, dia akan otomatis mengambil dari config
+                createToast(type, null, msg);
+            })();
         @endif
 
         @if(session('error'))

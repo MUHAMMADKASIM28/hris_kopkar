@@ -3,46 +3,49 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Shift extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, SoftDeletes;
+
+    protected $keyType = 'string';
+    public $incrementing = false;
 
     protected $fillable = [
         'nama_shift',
+        'unit_kerja_id', // Relasi baru
         'jam_masuk',
         'jam_pulang',
         'lintas_hari',
-        'grup_shift',
         'is_active',
     ];
 
-    protected $casts = [
-        'lintas_hari' => 'boolean',
-        'is_active'   => 'boolean',
-    ];
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            if (empty($model->id)) {
+                $model->id = Str::uuid()->toString();
+            }
+        });
+    }
 
-    // ==========================================
-    // RELASI
-    // ==========================================
+    public function unitKerja()
+    {
+        return $this->belongsTo(UnitKerja::class);
+    }
+
     public function absensis()
     {
         return $this->hasMany(Absensi::class);
     }
 
-    // ==========================================
-    // ACCESSOR: Label untuk Dropdown
-    // Format: "SHIFT 1 TOKO (07:30 - 15:30)"
-    // ==========================================
+    // Accessor untuk label shift (opsional)
     public function getLabelAttribute()
     {
-        return sprintf(
-            '%s (%s - %s)',
-            $this->nama_shift,
-            substr($this->jam_masuk, 0, 5),
-            substr($this->jam_pulang, 0, 5)
-        );
+        return $this->nama_shift . ' (' . substr($this->jam_masuk, 0, 5) . ' - ' . substr($this->jam_pulang, 0, 5) . ')';
     }
 }

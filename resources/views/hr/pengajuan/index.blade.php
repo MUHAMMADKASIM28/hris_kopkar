@@ -4,80 +4,127 @@
 @section('header_title', 'Pengajuan')
 @section('header_subtitle', 'Approval Izin / Sakit / Cuti')
 
+@push('styles')
+<style>
+    /* Highlight hijau pada ikon kalender bawaan browser */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        background-color: #dcfce7; 
+        border-radius: 4px;
+        padding: 3px;
+        transition: all 0.2s;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+        background-color: #bbf7d0; 
+    }
+</style>
+@endpush
+
 @section('content')
 
-  {{-- Header --}}
-  <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  {{-- Header & Filter Tanggal Rentang (Desain Lama) --}}
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
     <div>
       <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold">Approval Pengajuan</h1>
-      <p class="text-sm text-slate-500 mt-1">Proses pengajuan izin, sakit, dan cuti karyawan.</p>
+      <p class="text-sm text-slate-500 mt-1">
+        Periode: <span class="font-bold text-slate-700">{{ $tanggalMulaiObj->translatedFormat('d M Y') }}</span> s/d <span class="font-bold text-slate-700">{{ $tanggalAkhirObj->translatedFormat('d M Y') }}</span>
+      </p>
     </div>
+
+    <form method="GET" class="flex flex-wrap items-center gap-2">
+      {{-- Menyimpan filter lain agar tidak hilang --}}
+      <input type="hidden" name="status" value="{{ $filterStatus }}">
+      @if(request('jenis')) <input type="hidden" name="jenis" value="{{ request('jenis') }}"> @endif
+      @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
+
+      <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-slate-200 shadow-sm">
+          <input type="date" name="start_date" value="{{ $startDate }}" 
+            class="h-8 px-1.5 rounded-md border-none focus:ring-0 outline-none text-sm font-bold text-slate-700 cursor-pointer">
+          <span class="text-slate-400 text-[11px] font-bold px-1">s/d</span>
+          <input type="date" name="end_date" value="{{ $endDate }}" 
+            onchange="this.form.submit()"
+            class="h-8 px-1.5 rounded-md border-none focus:ring-0 outline-none text-sm font-bold text-slate-700 cursor-pointer">
+      </div>
+    </form>
   </div>
 
-  {{-- Statistik / Filter Tabs --}}
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-    <a href="{{ route('hr.pengajuan.index', ['status' => 'menunggu']) }}"
-       class="block rounded-xl p-4 border-2 {{ $filterStatus == 'menunggu' ? 'bg-amber-100 border-amber-400' : 'bg-amber-50 border-amber-200 hover:border-amber-300' }} transition-colors">
-      <div class="text-xs font-bold text-amber-700 uppercase tracking-wider">Menunggu</div>
+  {{-- Statistik (4 Kartu Ringkas) --}}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+    <a href="{{ route('hr.pengajuan.index', array_merge(request()->all(), ['status' => 'menunggu'])) }}"
+       class="rounded-xl p-3 border-2 transition-all shadow-sm {{ $filterStatus == 'menunggu' ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/20' : 'bg-white border-slate-200 hover:border-amber-300' }}">
+      <div class="text-[10px] text-amber-700 font-bold uppercase tracking-wider">Menunggu</div>
       <div class="text-2xl font-bold text-amber-800 mt-1">{{ $statistik['menunggu'] }}</div>
     </a>
-    <a href="{{ route('hr.pengajuan.index', ['status' => 'disetujui']) }}"
-       class="block rounded-xl p-4 border-2 {{ $filterStatus == 'disetujui' ? 'bg-emerald-100 border-emerald-400' : 'bg-emerald-50 border-emerald-200 hover:border-emerald-300' }} transition-colors">
-      <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Disetujui</div>
+    <a href="{{ route('hr.pengajuan.index', array_merge(request()->all(), ['status' => 'disetujui'])) }}"
+       class="rounded-xl p-3 border-2 transition-all shadow-sm {{ $filterStatus == 'disetujui' ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-400/20' : 'bg-white border-slate-200 hover:border-emerald-300' }}">
+      <div class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Disetujui</div>
       <div class="text-2xl font-bold text-emerald-800 mt-1">{{ $statistik['disetujui'] }}</div>
     </a>
-    <a href="{{ route('hr.pengajuan.index', ['status' => 'ditolak']) }}"
-       class="block rounded-xl p-4 border-2 {{ $filterStatus == 'ditolak' ? 'bg-red-100 border-red-400' : 'bg-red-50 border-red-200 hover:border-red-300' }} transition-colors">
-      <div class="text-xs font-bold text-red-700 uppercase tracking-wider">Ditolak</div>
+    <a href="{{ route('hr.pengajuan.index', array_merge(request()->all(), ['status' => 'ditolak'])) }}"
+       class="rounded-xl p-3 border-2 transition-all shadow-sm {{ $filterStatus == 'ditolak' ? 'bg-red-50 border-red-400 ring-2 ring-red-400/20' : 'bg-white border-slate-200 hover:border-red-300' }}">
+      <div class="text-[10px] text-red-700 font-bold uppercase tracking-wider">Ditolak</div>
       <div class="text-2xl font-bold text-red-800 mt-1">{{ $statistik['ditolak'] }}</div>
     </a>
-    <a href="{{ route('hr.pengajuan.index', ['status' => 'semua']) }}"
-       class="block rounded-xl p-4 border-2 {{ $filterStatus == 'semua' ? 'bg-slate-100 border-slate-400' : 'bg-slate-50 border-slate-200 hover:border-slate-300' }} transition-colors">
-      <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">Semua</div>
+    <a href="{{ route('hr.pengajuan.index', array_merge(request()->all(), ['status' => 'semua'])) }}"
+       class="rounded-xl p-3 border-2 transition-all shadow-sm {{ $filterStatus == 'semua' ? 'bg-slate-100 border-slate-400 ring-2 ring-slate-400/20' : 'bg-white border-slate-200 hover:border-slate-400' }}">
+      <div class="text-[10px] text-slate-600 font-bold uppercase tracking-wider">Semua</div>
       <div class="text-2xl font-bold text-slate-800 mt-1">{{ $statistik['total'] }}</div>
     </a>
   </div>
 
-  {{-- Filter --}}
-  <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+  {{-- Filter Pencarian & Export --}}
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mt-4">
     <form method="GET" class="flex flex-wrap items-end gap-3">
       <input type="hidden" name="status" value="{{ $filterStatus }}">
+      <input type="hidden" name="start_date" value="{{ $startDate }}">
+      <input type="hidden" name="end_date" value="{{ $endDate }}">
 
       <div class="flex-1 min-w-[200px]">
-        <label class="block text-xs font-bold text-slate-600 mb-1">Cari Karyawan</label>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase tracking-wider">Cari Karyawan</label>
         <input type="text" name="q" value="{{ $search }}" placeholder="Nama atau NIK..."
           class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Jenis</label>
-        <select name="jenis" class="h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm bg-white">
-          <option value="">Semua Jenis</option>
-          <option value="izin"  {{ $filterJenis == 'izin' ? 'selected' : '' }}>Izin</option>
-          <option value="sakit" {{ $filterJenis == 'sakit' ? 'selected' : '' }}>Sakit</option>
-          <option value="cuti"  {{ $filterJenis == 'cuti' ? 'selected' : '' }}>Cuti</option>
-        </select>
+      <div class="flex-1 min-w-[200px]">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase tracking-wider">Jenis Pengajuan</label>
+        <x-select 
+            name="jenis" 
+            placeholder="Semua Jenis" 
+            :value="$filterJenis" 
+            :options="['izin' => 'Izin', 'sakit' => 'Sakit', 'cuti' => 'Cuti']" 
+        />
       </div>
 
-      <button type="submit" class="h-10 px-4 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white text-sm font-bold transition-colors">
-        Filter
-      </button>
+      <button type="submit" class="h-10 px-5 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white text-sm font-bold transition-colors shadow-sm">Filter</button>
 
       @if($search || $filterJenis)
-        <a href="{{ route('hr.pengajuan.index', ['status' => $filterStatus]) }}"
-           class="h-10 px-3 inline-flex items-center text-sm font-bold text-slate-500 hover:text-slate-800">
-          Reset
+        <a href="{{ route('hr.pengajuan.index', ['status' => $filterStatus, 'start_date' => $startDate, 'end_date' => $endDate]) }}"
+           class="h-10 px-4 inline-flex items-center gap-1.5 rounded-lg text-sm font-bold text-white bg-red-500 hover:bg-red-600 shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]">close</span> Reset
         </a>
       @endif
+
+      {{-- Tombol Export --}}
+      <div class="ml-auto">
+          <x-export-buttons 
+              :excelRoute="route('hr.pengajuan.export-excel', request()->all())"
+              :pdfRoute="route('hr.pengajuan.export-pdf', request()->all())"
+          />
+      </div>
     </form>
   </div>
 
-  {{-- Daftar --}}
-  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+  {{-- Daftar Pengajuan --}}
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mt-4">
     @if($pengajuans->count() === 0)
-      <div class="p-12 text-center">
-        <span class="material-symbols-outlined text-5xl text-slate-300">inbox</span>
-        <p class="mt-3 text-slate-500 font-medium">Tidak ada pengajuan dengan filter ini.</p>
+      <div class="py-16 text-center">
+          <div class="flex flex-col items-center justify-center text-slate-400">
+              <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-3 border border-slate-200">
+                  <span class="material-symbols-outlined text-3xl text-slate-300">search_off</span>
+              </div>
+              <p class="text-sm font-bold text-slate-700">Tidak ada pengajuan</p>
+              <p class="text-xs mt-1 text-slate-500">Belum ada data pengajuan dengan filter ini.</p>
+          </div>
       </div>
     @else
       <div class="divide-y divide-slate-100">
@@ -85,48 +132,58 @@
           @php
             $badgeJenis  = $p->badge_jenis;
             $badgeStatus = $p->badge_status;
+            $borderColor = 'border-l-amber-400'; 
+            if($p->status === 'disetujui') $borderColor = 'border-l-emerald-500';
+            if($p->status === 'ditolak') $borderColor = 'border-l-red-500';
           @endphp
-          <a href="{{ route('hr.pengajuan.show', $p->id) }}" class="block p-5 hover:bg-slate-50 transition-colors">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-              {{-- Avatar --}}
-              <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 font-bold text-[#0b5e35] border border-emerald-200">
-                {{ strtoupper(substr($p->karyawan->nama_lengkap ?? '?', 0, 1)) }}
+          <a href="{{ route('hr.pengajuan.show', $p->id) }}" 
+             class="block p-4 sm:p-5 hover:bg-slate-50 transition-colors group border-l-4 {{ $borderColor }}">
+            <div class="flex flex-col gap-3">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0 font-bold text-slate-600 border border-slate-200">
+                    {{ strtoupper(substr($p->karyawan->nama_lengkap ?? '?', 0, 1)) }}
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-800 text-sm leading-tight">{{ $p->karyawan->nama_lengkap ?? '-' }}</div>
+                    <div class="text-[11px] text-slate-500 font-mono mt-0.5">{{ $p->karyawan->nik ?? '-' }}</div>
+                  </div>
+                </div>
+                <div class="text-left sm:text-right">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Diajukan</div>
+                  <div class="text-xs text-slate-600 font-medium">{{ $p->created_at->translatedFormat('d M Y, H:i') }}</div>
+                </div>
               </div>
 
-              {{-- Info --}}
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2 mb-1">
-                  <span class="font-bold text-slate-800">{{ $p->karyawan->nama_lengkap ?? '-' }}</span>
-                  <span class="text-xs font-mono text-slate-500">{{ $p->karyawan->nik ?? '-' }}</span>
+              <div class="mt-1 pl-[52px]">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded border {{ $badgeJenis['class'] }}">{{ $badgeJenis['label'] }}</span>
+                  <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded border {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span>
+                  <span class="text-slate-300">|</span>
+                  <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">{{ $p->durasi_hari }} hari</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span class="px-2 py-0.5 text-xs font-bold rounded {{ $badgeJenis['class'] }}">{{ $badgeJenis['label'] }}</span>
-                  <span class="px-2 py-0.5 text-xs font-bold rounded {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span>
-                  <span class="text-xs text-slate-400">·</span>
-                  <span class="text-xs text-slate-600 font-medium">{{ $p->durasi_hari }} hari</span>
-                </div>
-                <div class="text-sm font-bold text-slate-700">
-                  {{ $p->tanggal_mulai->translatedFormat('d M Y') }}
-                  @if(!$p->tanggal_mulai->equalTo($p->tanggal_selesai))
-                    — {{ $p->tanggal_selesai->translatedFormat('d M Y') }}
-                  @endif
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5 line-clamp-1">{{ $p->alasan }}</div>
-              </div>
 
-              {{-- Tanggal diajukan --}}
-              <div class="text-right shrink-0">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Diajukan</div>
-                <div class="text-xs text-slate-600 font-medium">{{ $p->created_at->translatedFormat('d M Y H:i') }}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="material-symbols-outlined text-[16px] text-slate-400">calendar_month</span>
+                    <span class="font-bold text-slate-800">
+                      {{ $p->tanggal_mulai->translatedFormat('d M Y') }}
+                      @if(!$p->tanggal_mulai->equalTo($p->tanggal_selesai))
+                        <span class="text-slate-400 mx-1">—</span> {{ $p->tanggal_selesai->translatedFormat('d M Y') }}
+                      @endif
+                    </span>
+                  </div>
+                  <div class="flex items-start gap-2 text-sm">
+                    <span class="material-symbols-outlined text-[16px] text-slate-400 mt-0.5">chat</span>
+                    <span class="text-slate-600 italic line-clamp-1">"{{ $p->alasan }}"</span>
+                  </div>
+                </div>
               </div>
-
-              <span class="material-symbols-outlined text-slate-400 shrink-0">chevron_right</span>
             </div>
           </a>
         @endforeach
       </div>
-
-      <div class="p-4 border-t border-slate-100">
+      <div class="p-4 border-t border-slate-100 bg-slate-50/50">
         {{ $pengajuans->links() }}
       </div>
     @endif

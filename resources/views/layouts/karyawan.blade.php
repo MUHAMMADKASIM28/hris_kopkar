@@ -7,16 +7,40 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  @stack('styles')
-</head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen">
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   
-  <!-- SIDEBAR KARYAWAN -->
-  <aside class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl">
+  @stack('styles')
+  
+  <style>
+    .modal { transition: opacity 0.25s ease; }
+    body.modal-active { overflow: hidden !important; }
+  </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen" x-data="{ sidebarOpen: false }">
+  <x-page-skeleton />
+
+  @php
+    $karyawanLayout = Auth::user()->karyawan;
+    $sedangCuti = $karyawanLayout ? \App\Models\Pengajuan::where('karyawan_id', $karyawanLayout->id)
+        ->where('status', 'disetujui')
+        ->where('tanggal_mulai', '<=', now()->toDateString())
+        ->where('tanggal_selesai', '>=', now()->toDateString())
+        ->exists() : false;
+  @endphp
+
+  <!-- Overlay Gelap di HP saat Sidebar terbuka -->
+  <div x-show="sidebarOpen" 
+       x-transition.opacity 
+       @click="sidebarOpen = false" 
+       class="fixed inset-0 bg-black/50 z-40 lg:hidden" 
+       style="display: none;"></div>
+
+  <!-- SIDEBAR KARYAWAN (Responsive Drawer) -->
+  <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
+         class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
     <div class="flex flex-col">
-      <!-- HEADER SIDEBAR -->
-      <div class="h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
-        <div class="h-11 w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+      <div class="h-16 lg:h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
+        <div class="h-10 w-10 lg:h-11 lg:w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
             <img src="{{ asset('images/logo_kopkar.png') }}" alt="Logo" class="h-full w-full object-contain">
         </div>
         <div class="flex flex-col min-w-0">
@@ -27,39 +51,37 @@
       
       <div class="px-4 py-3"><span class="text-[11px] text-emerald-300/60 uppercase px-1 tracking-wider font-semibold">Menu Utama</span></div>
       
-      <!-- NAVIGASI KARYAWAN -->
       <nav class="flex flex-col gap-1.5 px-3">
-        <a href="{{ route('karyawan.dashboard') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.dashboard') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('karyawan.dashboard') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.dashboard') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">space_dashboard</span>
           <span class="text-sm">Dashboard</span>
         </a>
-
-        {{-- Absensi Kehadiran (form input absen) --}}
-        <a href="{{ route('karyawan.absen.create') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.absen.create') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
-          <span class="material-symbols-outlined text-[20px]">co_present</span>
-          <span class="text-sm">Absensi Kehadiran</span>
-        </a>
-
-        {{-- Riwayat Absensi --}}
-        <a href="{{ route('karyawan.absen.riwayat') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.absen.riwayat') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        @if(!$sedangCuti)
+            <a href="{{ route('karyawan.absen.create') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.absen.create') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+              <span class="material-symbols-outlined text-[20px]">co_present</span>
+              <span class="text-sm">Absensi Kehadiran</span>
+            </a>
+        @endif
+        <a href="{{ route('karyawan.absen.riwayat') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.absen.riwayat') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">history</span>
           <span class="text-sm">Riwayat Absensi</span>
         </a>
-
-        {{-- UTJ --}}
-        <a href="{{ route('karyawan.utj.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.utj.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('karyawan.utj.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.utj.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
           <span class="text-sm">Uraian Tugas (UTJ)</span>
         </a>
-
-        <a href="{{ route('karyawan.pengajuan.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.pengajuan.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('karyawan.pengajuan.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.pengajuan.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">description</span>
           <span class="text-sm">Pengajuan</span>
         </a>
+        <a href="{{ route('karyawan.kpi.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.kpi.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+          <span class="material-symbols-outlined text-[20px]">leaderboard</span>
+          <span class="text-sm">Penilaian KPI</span>
+        </a>
       </nav>
     </div>
+    
 
-    <!-- LOGOUT -->
     <div class="p-4 border-t border-emerald-950/60">
         <form action="{{ route('logout') }}" method="POST">
             @csrf
@@ -71,27 +93,32 @@
     </div>
   </aside>
 
-  <div class="pl-64">
-    <!-- HEADER KANAN ATAS -->
-    <header class="fixed top-0 left-64 right-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-40 flex items-center justify-between px-6">
-      <div class="flex items-center gap-4">
+  <div class="lg:pl-64 flex flex-col min-h-screen">
+    <!-- HEADER ATAS (Responsive) -->
+    <header class="sticky top-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-30 flex items-center justify-between px-4 lg:px-6">
+      <div class="flex items-center gap-3">
+        <!-- Tombol Hamburger (Hanya di HP) -->
+        <button @click="sidebarOpen = true" class="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+
         <div class="flex items-center gap-2 text-sm text-slate-500">
-          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-lg">@yield('header_title')</span>
+          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg truncate">@yield('header_title')</span>
           <span class="hidden sm:inline-block">/</span>
-          <span class="hidden sm:inline-block">@yield('header_subtitle')</span>
+          <span class="hidden sm:inline-block text-xs lg:text-sm">@yield('header_subtitle')</span>
         </div>
       </div>
       
-      <div class="flex items-center gap-3">
-        <span class="text-sm text-slate-800 font-semibold">{{ Auth::user()->name ?? 'Karyawan' }}</span>
-        <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-[#0b5e35] font-bold border border-emerald-200">
+      <div class="flex items-center gap-2 lg:gap-3">
+        <span class="text-xs lg:text-sm text-slate-800 font-semibold hidden sm:block">{{ Auth::user()->name ?? 'Karyawan' }}</span>
+        <div class="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-emerald-100 flex items-center justify-center text-[#0b5e35] font-bold border border-emerald-200 text-sm">
           {{ strtoupper(substr(Auth::user()->name ?? 'K', 0, 1)) }}
         </div>
       </div>
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="relative pt-24 min-h-screen w-full px-6 py-6 flex flex-col gap-6">
+    <main class="flex-1 w-full px-4 lg:px-6 py-4 lg:py-6 flex flex-col gap-4 relative">
       @yield('content')
     </main>
   </div>
@@ -99,7 +126,76 @@
   @stack('modals')
   @stack('scripts')
 
-  {{-- TOAST COMPONENT --}}
+  {{-- TOAST & CONFIRM COMPONENTS --}}
   @include('components.toast')
+  @include('components.confirm-dialog')
+
+  <script>
+    function toggleModal(modalID) {
+        const modal = document.getElementById(modalID);
+        if(modal) {
+            modal.classList.toggle('opacity-0');
+            modal.classList.toggle('pointer-events-none');
+            document.body.classList.toggle('modal-active');
+        }
+    }
+
+    // Loading state untuk semua form submit
+    document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if(form.action.includes('logout')) return;
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        
+        if (submitBtn && !submitBtn.classList.contains('is-loading')) {
+            const originalText = submitBtn.innerHTML;
+            submitBtn.classList.add('is-loading', 'opacity-75', 'cursor-not-allowed');
+            submitBtn.disabled = true;
+            
+            submitBtn.innerHTML = `
+                <div class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span>Memproses...</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('is-loading', 'opacity-75', 'cursor-not-allowed');
+                submitBtn.innerHTML = originalText;
+            }, 5000);
+        }
+    });
+
+        // Skeleton Loading Logic
+    window.addEventListener('load', function() {
+        const skeleton = document.getElementById('global-skeleton');
+        if (skeleton) {
+            // Tambahkan efek fade out
+            skeleton.style.transition = 'opacity 0.4s ease';
+            skeleton.style.opacity = '0';
+            
+            // Hapus elemen setelah transisi selesai
+            setTimeout(() => {
+                skeleton.remove();
+            }, 400);
+        }
+    });
+
+        // Tampilkan Skeleton saat pindah halaman / submit form
+    document.addEventListener('submit', function(e) {
+        // Jangan tampilkan jika form logout
+        if(e.target.action.includes('logout')) return;
+
+        const skeletonHtml = document.getElementById('global-skeleton-template').innerHTML;
+        const div = document.createElement('div');
+        div.id = 'global-skeleton';
+        div.className = 'fixed inset-0 z-[99999] bg-slate-50 flex';
+        div.innerHTML = skeletonHtml;
+        
+        // Kita hanya menampilkan versi kontennya saja (tanpa sidebar) agar tidak berat
+        // (Bisa disesuaikan dengan menambahkan template lain)
+    });
+  </script>
 </body>
 </html>

@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             PosisiSeeder::class,
             GolonganSeeder::class,
             ShiftSeeder::class,
+            KaryawanSeeder::class,
+            KpiAkuntansiSeeder::class,
             // Tambahkan seeder lain di sini nanti, misalnya: DepartemenSeeder::class
         ]);
     }

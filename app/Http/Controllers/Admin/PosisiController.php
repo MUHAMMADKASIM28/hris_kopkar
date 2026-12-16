@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Posisi;
+use App\Models\UnitKerja;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class PosisiController extends Controller
+{
+    public function index()
+    {
+        $posisis    = Posisi::with('unitKerja.divisi')->orderBy('nama_posisi', 'asc')->get();
+        $unitKerjas = UnitKerja::with('divisi')->orderBy('nama_unit', 'asc')->get();
+
+        return view('admin.posisi', compact('posisis', 'unitKerjas'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'unit_kerja_id'  => 'required|exists:unit_kerjas,id',
+            'nama_posisi'    => 'required|string|max:255',
+            'utj_file'       => 'nullable|file|mimes:pdf|max:10240',
+        ], [
+            'utj_file.mimes' => 'File UTJ harus berformat PDF.',
+            'utj_file.max'   => 'Ukuran file UTJ maksimal 10MB.',
+        ]);
+
+        $utjData = [
+            'utj_file'        => null,
+            'utj_file_name'   => null,
+            'utj_file_size'   => null,
+            'utj_uploaded_at' => null,
+        ];
+
+        if ($request->hasFile('utj_file')) {
+            $file     = $request->file('utj_file');
+            $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
+            $file->storeAs('utj', $namaFile, 'public');
+
+            $utjData = [
+                'utj_file'        => $namaFile,
+                'utj_file_name'   => $file->getClientOriginalName(),
+                'utj_file_size'   => $file->getSize(),
+                'utj_uploaded_at' => now(),
+            ];
+        }
+
+        Posisi::create(array_merge([
+            'unit_kerja_id'  => $request->unit_kerja_id,
+            'nama_posisi'    => $request->nama_posisi,
+            'keterangan'     => $request->keterangan,
+            'is_active'      => true,
+        ], $utjData));
+
+        return back()->with('success', 'Posisi / Jabatan berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'unit_kerja_id'  => 'required|exists:unit_kerjas,id',
+            'nama_posisi'    => 'required|string|max:255',
+            'utj_file'       => 'nullable|file|mimes:pdf|max:10240',
+        ], [
+            'utj_file.mimes' => 'File UTJ harus berformat PDF.',
+            'utj_file.max'   => 'Ukuran file UTJ maksimal 10MB.',
+        ]);
+
+        $posisi = Posisi::findOrFail($id);
+
+        $dataUpdate = [
+            'unit_kerja_id'  => $request->unit_kerja_id,
+            'nama_posisi'    => $request->nama_posisi,
+            'keterangan'     => $request->keterangan,
+            'is_active'      => $request->has('is_active'),
+        ];
+
+        if ($request->hasFile('utj_file')) {
+            if ($posisi->utj_file && Storage::disk('public')->exists('utj/' . $posisi->utj_file)) {
+                Storage::disk('public')->delete('utj/' . $posisi->utj_file);
+            }
+
+            $file     = $request->file('utj_file');
+            $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
+            $file->storeAs('utj', $namaFile, 'public');
+
+            $dataUpdate['utj_file']        = $namaFile;
+            $dataUpdate['utj_file_name']   = $file->getClientOriginalName();
+            $dataUpdate['utj_file_size']   = $file->getSize();
+            $dataUpdate['utj_uploaded_at'] = now();
+        }
+
+        $posisi->update($dataUpdate);
+
+        return back()->with('success', 'Data Posisi berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        $posisi = Posisi::findOrFail($id);
+
+        if ($posisi->karyawans()->count() > 0) {
+            return back()->with('error', 'Posisi tidak bisa dihapus karena masih digunakan oleh ' . $posisi->karyawans()->count() . ' karyawan.');
+        }
+
+        if ($posisi->utj_file && Storage::disk('public')->exists('utj/' . $posisi->utj_file)) {
+            Storage::disk('public')->delete('utj/' . $posisi->utj_file);
+        }
+
+        $posisi->delete();
+        return back()->with('success', 'Posisi berhasil dihapus.');
+    }
+}

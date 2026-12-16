@@ -68,7 +68,7 @@
                     </div>
                     <div>
                         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</div>
-                        <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-100">
+                        <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             {{ $absensi->status ?? '-' }}
                         </span>
@@ -88,12 +88,18 @@
                             <span class="material-symbols-outlined text-emerald-600 text-[18px]">login</span>
                             Absen Masuk
                         </h3>
+                        
+                        {{-- Badge Lokasi Masuk --}}
                         @if($absensi->status_lokasi_masuk === 'valid')
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 whitespace-nowrap">✓ Valid · {{ number_format($absensi->jarak_masuk ?? 0, 0, ',', '.') }} m</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-md bg-emerald-100 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[14px]">my_location</span> Valid · {{ number_format($absensi->jarak_masuk ?? 0, 0, ',', '.') }} m
+                            </span>
                         @elseif($absensi->status_lokasi_masuk === 'luar_radius')
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-700 border border-amber-200 whitespace-nowrap">⚠ Luar · {{ number_format($absensi->jarak_masuk ?? 0, 0, ',', '.') }} m</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[14px]">wrong_location</span> Luar · {{ number_format($absensi->jarak_masuk ?? 0, 0, ',', '.') }} m
+                            </span>
                         @else
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Tanpa Validasi</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Tanpa Validasi</span>
                         @endif
                     </div>
 
@@ -130,19 +136,19 @@
                                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Jam Masuk</div>
                                 <div class="text-3xl font-bold text-emerald-700 font-['Plus_Jakarta_Sans'] leading-none mt-1">{{ $absensi->jam_masuk }}</div>
 
-                                {{-- Flag keterlambatan --}}
+                                {{-- Badge Status Waktu Masuk --}}
                                 <div class="mt-2">
                                     @if($absensi->status_masuk === 'telat')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-orange-100 text-orange-700 text-[11px] font-bold border border-orange-200">
-                                            ⚠️ TELAT {{ $absensi->menit_terlambat }} menit
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 text-[10px] font-bold border border-orange-200">
+                                            <span class="material-symbols-outlined text-[14px]">schedule</span> TELAT {{ $absensi->menit_terlambat }} menit
                                         </span>
                                     @elseif($absensi->status_masuk === 'awal')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold border border-blue-200">
-                                            ⚡ Datang Awal {{ abs($absensi->menit_terlambat) }} menit
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-200">
+                                            <span class="material-symbols-outlined text-[14px]">bolt</span> AWAL {{ abs($absensi->menit_terlambat) }} menit
                                         </span>
                                     @elseif($absensi->status_masuk === 'tepat')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200">
-                                            ✅ Tepat Waktu
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
+                                            <span class="material-symbols-outlined text-[14px]">check_circle</span> TEPAT WAKTU
                                         </span>
                                     @endif
                                 </div>
@@ -185,12 +191,18 @@
                             <span class="material-symbols-outlined text-red-500 text-[18px]">logout</span>
                             Absen Pulang
                         </h3>
+                        
+                        {{-- Badge Lokasi Pulang --}}
                         @if($absensi->status_lokasi_pulang === 'valid')
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 whitespace-nowrap">✓ Valid · {{ number_format($absensi->jarak_pulang ?? 0, 0, ',', '.') }} m</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-md bg-emerald-100 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[14px]">my_location</span> Valid · {{ number_format($absensi->jarak_pulang ?? 0, 0, ',', '.') }} m
+                            </span>
                         @elseif($absensi->status_lokasi_pulang === 'luar_radius')
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-700 border border-amber-200 whitespace-nowrap">⚠ Luar · {{ number_format($absensi->jarak_pulang ?? 0, 0, ',', '.') }} m</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[14px]">wrong_location</span> Luar · {{ number_format($absensi->jarak_pulang ?? 0, 0, ',', '.') }} m
+                            </span>
                         @else
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Tanpa Validasi</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Tanpa Validasi</span>
                         @endif
                     </div>
 
@@ -227,19 +239,19 @@
                                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Jam Pulang</div>
                                 <div class="text-3xl font-bold text-red-700 font-['Plus_Jakarta_Sans'] leading-none mt-1">{{ $absensi->jam_pulang }}</div>
 
-                                {{-- Flag pulang --}}
+                                {{-- Badge Status Waktu Pulang --}}
                                 <div class="mt-2">
                                     @if($absensi->status_pulang === 'lembur')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-purple-100 text-purple-700 text-[11px] font-bold border border-purple-200">
-                                            🟢 LEMBUR {{ $absensi->menit_pulang_selisih }} menit
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 text-[10px] font-bold border border-orange-200">
+                                            <span class="material-symbols-outlined text-[14px]">more_time</span> LEMBUR {{ $absensi->menit_pulang_selisih }} menit
                                         </span>
                                     @elseif($absensi->status_pulang === 'pulang_awal')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-orange-100 text-orange-700 text-[11px] font-bold border border-orange-200">
-                                            🟡 Pulang Awal {{ abs($absensi->menit_pulang_selisih) }} menit
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 text-[10px] font-bold border border-orange-200">
+                                            <span class="material-symbols-outlined text-[14px]">logout</span> Pulang Awal {{ abs($absensi->menit_pulang_selisih) }} menit
                                         </span>
                                     @elseif($absensi->status_pulang === 'tepat')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200">
-                                            ✅ Tepat Waktu
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
+                                            <span class="material-symbols-outlined text-[14px]">check_circle</span> TEPAT WAKTU
                                         </span>
                                     @endif
                                 </div>

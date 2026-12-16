@@ -7,19 +7,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  
   @stack('styles')
+  
   <style>
     .modal { transition: opacity 0.25s ease; }
     body.modal-active { overflow: hidden !important; }
   </style>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen">
-  
-  <!-- SIDEBAR -->
-  <aside class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl">
-    <div class="flex flex-col">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen" x-data="{ sidebarOpen: false }">
+  <x-page-skeleton />
+  <!-- Overlay Gelap di HP saat Sidebar terbuka -->
+  <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="display: none;"></div>
+
+  <!-- SIDEBAR ADMIN -->
+  <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
+         class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col h-full overflow-y-auto custom-scrollbar">
       <!-- HEADER SIDEBAR -->
-      <div class="h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
+      <div class="h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e] shrink-0">
         <div class="h-11 w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
             <img src="{{ asset('images/logo_kopkar.png') }}" alt="Logo Koperasi" class="h-full w-full object-contain">
         </div>
@@ -32,48 +39,67 @@
       <div class="px-4 py-3"><span class="text-[11px] text-emerald-300/60 uppercase px-1 tracking-wider font-semibold">Menu Utama</span></div>
       
       <!-- NAVIGASI DINAMIS -->
-      <nav class="flex flex-col gap-1.5 px-3">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.dashboard') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+      <nav class="flex flex-col gap-1.5 px-3 pb-4">
+        <a href="{{ route('admin.dashboard') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.dashboard') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">dashboard</span>
           <span class="text-sm">Dashboard</span>
         </a>
         
         {{-- MENU DIVISI --}}
-        <a href="{{ route('admin.divisi.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.divisi*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('admin.divisi.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.divisi*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">account_tree</span>
           <span class="text-sm">Divisi</span>
         </a>
         
-        <a href="{{ route('admin.unit-kerja.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.unit-kerja*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('admin.unit-kerja.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.unit-kerja*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">corporate_fare</span>
           <span class="text-sm">Unit Kerja</span>
         </a>
         
-        <a href="{{ route('admin.posisi.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.posisi*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('admin.posisi.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.posisi*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">work</span>
           <span class="text-sm">Posisi Jabatan</span>
         </a>
         
-        <a href="{{ route('admin.golongan.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.golongan*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('admin.golongan.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.golongan*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">military_tech</span>
           <span class="text-sm">Golongan</span>
         </a>
 
         {{-- MENU SHIFT --}}
-        <a href="{{ route('admin.shift.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.shift*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('admin.shift.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.shift*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">schedule</span>
-          <span class="text-sm">Master Shift</span>
+          <span class="text-sm">Shift</span>
         </a>
         
-        <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.users*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
-          <span class="material-symbols-outlined text-[22px]">manage_accounts</span>
-          <span class="text-[14px]">Manajemen Akun</span>
+        {{-- PEMISAH MENU AKSES --}}
+        <div class="px-1 py-2 mt-2">
+            <div class="border-t border-emerald-800/50"></div>
+            <span class="text-[11px] text-emerald-300/60 uppercase tracking-wider font-semibold mt-2 block">Sistem Akses</span>
+        </div>
+
+        {{-- MENU AKUN KARYAWAN --}}
+        <a href="{{ route('admin.user.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.user.index') || request()->routeIs('admin.users.index') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+          <span class="material-symbols-outlined text-[22px]">group</span>
+          <span class="text-[14px]">Akun Karyawan</span>
+        </a>
+
+        {{-- MENU AKUN SISTEM (ADMIN & HR) --}}
+        <a href="{{ route('admin.users.system') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.users.system') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+          <span class="material-symbols-outlined text-[22px]">admin_panel_settings</span>
+          <span class="text-[14px]">Akun Sistem</span>
+        </a>
+
+        {{-- MENU TEMPAT SAMPAH --}}
+        <a href="{{ route('admin.recycle-bin.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('admin.recycle-bin*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+          <span class="material-symbols-outlined text-[22px]">delete_sweep</span>
+          <span class="text-[14px]">Tempat Sampah</span>
         </a>
       </nav>
     </div>
 
     <!-- LOGOUT -->
-    <div class="p-4 border-t border-emerald-950/60">
+    <div class="p-4 border-t border-emerald-950/60 shrink-0">
         <form action="{{ route('logout') }}" method="POST">
             @csrf
             <button type="submit" class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors shadow-sm text-sm font-semibold">
@@ -84,27 +110,34 @@
     </div>
   </aside>
 
-  <div class="pl-64">
+  {{-- WRAPPER UTAMA --}}
+  <div class="lg:pl-64 flex flex-col min-h-screen">
+    
     <!-- HEADER ATAS -->
-    <header class="fixed top-0 left-64 right-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-40 flex items-center justify-between px-6">
-      <div class="flex items-center gap-4">
+    <header class="sticky top-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-30 flex items-center justify-between px-4 lg:px-6">
+      <div class="flex items-center gap-3">
+        <!-- Tombol Hamburger (Hanya di HP) -->
+        <button @click="sidebarOpen = true" class="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+
         <div class="flex items-center gap-2 text-sm text-slate-500">
-          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-lg">@yield('header_title')</span>
-          <span>/</span>
-          <span>@yield('header_subtitle')</span>
+          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg truncate">@yield('header_title')</span>
+          <span class="hidden sm:inline-block">/</span>
+          <span class="hidden sm:inline-block text-xs lg:text-sm">@yield('header_subtitle')</span>
         </div>
       </div>
       
-      <div class="flex items-center gap-3">
-        <span class="text-sm text-slate-800 font-semibold">{{ Auth::user()->name ?? 'Admin Sistem' }}</span>
-        <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-[#0b5e35] font-bold border border-emerald-200">
+      <div class="flex items-center gap-2 lg:gap-3">
+        <span class="text-xs lg:text-sm text-slate-800 font-semibold hidden sm:block">{{ Auth::user()->name ?? 'Admin Sistem' }}</span>
+        <div class="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-emerald-100 flex items-center justify-center text-[#0b5e35] font-bold border border-emerald-200 text-sm">
           {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
         </div>
       </div>
     </header>
 
     <!-- AREA KONTEN UTAMA -->
-    <main class="relative pt-24 min-h-screen w-full px-6 py-6 flex flex-col gap-6">
+    <main class="flex-1 w-full px-4 lg:px-6 py-4 lg:py-6 flex flex-col gap-4 relative">
       @yield('content')
     </main>
   </div>
@@ -114,6 +147,9 @@
 
   {{-- TOAST COMPONENT --}}
   @include('components.toast')
+  
+  {{-- CONFIRM DIALOG COMPONENT --}}
+  @include('components.confirm-dialog')
 
   <script>
     function toggleModal(modalID) {
@@ -124,6 +160,63 @@
             document.body.classList.toggle('modal-active');
         }
     }
+
+    // Loading state untuk semua form submit
+    document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if(form.action.includes('logout')) return;
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        
+        if (submitBtn && !submitBtn.classList.contains('is-loading')) {
+            const originalText = submitBtn.innerHTML;
+            submitBtn.classList.add('is-loading', 'opacity-75', 'cursor-not-allowed');
+            submitBtn.disabled = true;
+            
+            submitBtn.innerHTML = `
+                <div class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span>Memproses...</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('is-loading', 'opacity-75', 'cursor-not-allowed');
+                submitBtn.innerHTML = originalText;
+            }, 5000);
+        }
+    });
+
+        // Skeleton Loading Logic
+    window.addEventListener('load', function() {
+        const skeleton = document.getElementById('global-skeleton');
+        if (skeleton) {
+            // Tambahkan efek fade out
+            skeleton.style.transition = 'opacity 0.4s ease';
+            skeleton.style.opacity = '0';
+            
+            // Hapus elemen setelah transisi selesai
+            setTimeout(() => {
+                skeleton.remove();
+            }, 400);
+        }
+    });
+
+        // Tampilkan Skeleton saat pindah halaman / submit form
+    document.addEventListener('submit', function(e) {
+        // Jangan tampilkan jika form logout
+        if(e.target.action.includes('logout')) return;
+
+        const skeletonHtml = document.getElementById('global-skeleton-template').innerHTML;
+        const div = document.createElement('div');
+        div.id = 'global-skeleton';
+        div.className = 'fixed inset-0 z-[99999] bg-slate-50 flex';
+        div.innerHTML = skeletonHtml;
+        
+        // Kita hanya menampilkan versi kontennya saja (tanpa sidebar) agar tidak berat
+        // (Bisa disesuaikan dengan menambahkan template lain)
+    });
   </script>
 </body>
 </html>

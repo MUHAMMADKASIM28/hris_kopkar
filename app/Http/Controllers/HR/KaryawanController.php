@@ -14,6 +14,9 @@ use App\Exceptions\DatabaseException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Exports\KaryawanExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class KaryawanController extends Controller
 {
@@ -27,7 +30,7 @@ class KaryawanController extends Controller
     {
         $divisis    = Divisi::orderBy('nama_divisi')->get();
         $unitKerjas = UnitKerja::with('divisi')->orderBy('nama_unit')->get();
-        $posisis    = Posisi::with('unitKerja')->orderBy('level_hierarki', 'desc')->get();
+        $posisis    = Posisi::with('unitKerja')->orderBy('nama_posisi', 'asc')->get(); 
         $golongans  = Golongan::orderBy('nama_golongan')->get();
 
         return view('hr.karyawan.create', compact('divisis', 'unitKerjas', 'posisis', 'golongans'));
@@ -151,7 +154,7 @@ class KaryawanController extends Controller
 
         $divisis    = Divisi::orderBy('nama_divisi')->get();
         $unitKerjas = UnitKerja::with('divisi')->orderBy('nama_unit')->get();
-        $posisis    = Posisi::with('unitKerja')->orderBy('level_hierarki', 'desc')->get();
+        $posisis    = Posisi::with('unitKerja')->orderBy('nama_posisi', 'asc')->get();
         $golongans  = Golongan::orderBy('nama_golongan')->get();
 
         return view('hr.karyawan.edit', compact('karyawan', 'divisis', 'unitKerjas', 'posisis', 'golongans'));
@@ -271,5 +274,22 @@ class KaryawanController extends Controller
             Log::error('[KaryawanController@destroy] ' . $e->getMessage());
             return back()->with('error', 'Gagal menghapus data. Silakan coba lagi.');
         }
+    }
+
+        public function exportExcel()
+    {
+        // Langsung unduh semua data tanpa filter
+        return Excel::download(new KaryawanExport(), 'Data_Semua_Karyawan_' . date('Ymd') . '.xlsx');
+    }
+
+    public function exportPdf()
+    {
+        // Ambil semua data lengkap
+        $karyawans = Karyawan::with(['unitKerja', 'posisi', 'golongan'])
+            ->orderBy('nama_lengkap', 'asc')
+            ->get();
+            
+        $pdf = Pdf::loadView('hr.karyawan.pdf', compact('karyawans'))->setPaper('a4', 'landscape');
+        return $pdf->download('Data_Semua_Karyawan_' . date('Ymd') . '.pdf');
     }
 }

@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class UnitKerja extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'divisi_id',
@@ -26,6 +27,19 @@ class UnitKerja extends Model
         'longitude'         => 'float',
         'radius_toleransi'  => 'integer',
     ];
+
+
+    public static function getGrupShiftOptions()
+    {
+        return [
+            'kantor'   => 'Kantor Pusat',
+            'pabrik'   => 'Pabrik',
+            'swalayan' => 'Swalayan (Mart/Toko)',
+            'kolam'    => 'Kolam Renang',
+            'k3'       => 'Keamanan (K3)',
+            'phoenam'  => 'Warkop Phoenam',
+        ];
+    }
 
     public function divisi()
     {

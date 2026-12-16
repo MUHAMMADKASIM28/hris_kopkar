@@ -2,108 +2,148 @@
 
 @section('title', 'Ajukan Izin/Sakit/Cuti - Portal Karyawan')
 @section('header_title', 'Pengajuan')
-@section('header_subtitle', 'Ajukan Izin / Sakit / Cuti')
+@section('header_subtitle', 'Buat Pengajuan Baru')
+
+@push('styles')
+<style>
+    /* Menghilangkan scrollbar pada halaman ini */
+    body.form-page { overflow: hidden; }
+    /* Memastikan textarea tidak bisa di-resize manual agar layout tidak rusak */
+    textarea { resize: none; }
+</style>
+@endpush
 
 @section('content')
-<div class="w-full flex flex-col gap-6 pb-10">
+<script>document.body.classList.add('form-page');</script>
+
+{{-- Container Utama --}}
+<div class="w-full max-w-[1400px] mx-auto h-[calc(100vh-7rem)] flex flex-col gap-3">
 
     {{-- Header --}}
-    <div class="bg-[#0b5e35] rounded-2xl p-6 text-white shadow-sm">
-        <h1 class="font-['Plus_Jakarta_Sans'] text-2xl font-bold">Form Pengajuan</h1>
-        <p class="text-emerald-100 text-sm mt-1">Isi data dengan benar. HR akan memverifikasi pengajuan Anda.</p>
+    <div class="flex items-center gap-3 shrink-0">
+        <a href="{{ route('karyawan.pengajuan.index') }}" class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#0b5e35] hover:border-[#0b5e35] shadow-sm transition-all">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        </a>
+        <div>
+            <h1 class="font-['Plus_Jakarta_Sans'] text-lg font-bold text-slate-900 leading-tight">Form Pengajuan Baru</h1>
+            <p class="text-[11px] text-slate-500">Lengkapi data di bawah ini dengan benar.</p>
+        </div>
     </div>
 
-    <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data"
-        class="w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col gap-6">
+    {{-- Form Utama --}}
+    <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data" 
+          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-0 overflow-hidden">
         @csrf
 
-        {{-- Jenis --}}
-        <div>
-            <label class="block text-sm font-bold text-slate-700 mb-3">Jenis Pengajuan <span class="text-red-500">*</span></label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label class="cursor-pointer">
-                    <input type="radio" name="jenis" value="izin" class="peer sr-only" {{ old('jenis') == 'izin' ? 'checked' : '' }} required>
-                    <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-500 peer-checked:bg-blue-50 text-center transition-all hover:border-blue-300">
-                        <span class="material-symbols-outlined text-blue-600 text-3xl">event_available</span>
-                        <div class="text-sm font-bold text-slate-700 mt-2">Izin</div>
+        {{-- Area Grid Utama (Kiri & Kanan) --}}
+        <div class="p-5 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 overflow-hidden">
+            
+            {{-- KOLOM KIRI (5 Kolom) --}}
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                {{-- 1. Pilih Jenis Pengajuan --}}
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Jenis Pengajuan <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="jenis" value="izin" class="peer sr-only" {{ old('jenis') == 'izin' ? 'checked' : '' }} required>
+                            <div class="px-2 py-3 rounded-lg border-2 border-slate-200 peer-checked:border-blue-500 peer-checked:bg-blue-50 hover:border-blue-300 transition-all flex flex-col items-center justify-center text-center gap-1">
+                                <span class="material-symbols-outlined text-blue-600 text-[22px]">event_available</span>
+                                <div class="text-[12px] font-bold text-slate-700 peer-checked:text-blue-700">Izin</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="jenis" value="sakit" class="peer sr-only" {{ old('jenis') == 'sakit' ? 'checked' : '' }}>
+                            <div class="px-2 py-3 rounded-lg border-2 border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50 hover:border-red-300 transition-all flex flex-col items-center justify-center text-center gap-1">
+                                <span class="material-symbols-outlined text-red-600 text-[22px]">sick</span>
+                                <div class="text-[12px] font-bold text-slate-700 peer-checked:text-red-700">Sakit</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="jenis" value="cuti" class="peer sr-only" {{ old('jenis') == 'cuti' ? 'checked' : '' }}>
+                            <div class="px-2 py-3 rounded-lg border-2 border-slate-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 hover:border-purple-300 transition-all flex flex-col items-center justify-center text-center gap-1">
+                                <span class="material-symbols-outlined text-purple-600 text-[22px]">beach_access</span>
+                                <div class="text-[12px] font-bold text-slate-700 peer-checked:text-purple-700">Cuti</div>
+                            </div>
+                        </label>
                     </div>
-                </label>
-                <label class="cursor-pointer">
-                    <input type="radio" name="jenis" value="sakit" class="peer sr-only" {{ old('jenis') == 'sakit' ? 'checked' : '' }}>
-                    <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50 text-center transition-all hover:border-red-300">
-                        <span class="material-symbols-outlined text-red-600 text-3xl">sick</span>
-                        <div class="text-sm font-bold text-slate-700 mt-2">Sakit</div>
+                    @error('jenis')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
+                </div>
+
+                {{-- 2. Tanggal --}}
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1 uppercase tracking-wider">Tanggal Mulai <span class="text-red-500">*</span></label>
+                        <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required min="{{ now()->toDateString() }}"
+                            class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-xs">
+                        @error('tanggal_mulai')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
-                </label>
-                <label class="cursor-pointer">
-                    <input type="radio" name="jenis" value="cuti" class="peer sr-only" {{ old('jenis') == 'cuti' ? 'checked' : '' }}>
-                    <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center transition-all hover:border-purple-300">
-                        <span class="material-symbols-outlined text-purple-600 text-3xl">beach_access</span>
-                        <div class="text-sm font-bold text-slate-700 mt-2">Cuti</div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1 uppercase tracking-wider">Tanggal Selesai <span class="text-red-500">*</span></label>
+                        <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required min="{{ now()->toDateString() }}"
+                            class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-xs">
+                        @error('tanggal_selesai')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
-                </label>
+                </div>
+
+                {{-- Info Box --}}
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-auto hidden lg:block">
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-blue-500 text-[18px]">info</span>
+                        <div>
+                            <p class="text-[11px] text-blue-800 font-bold mb-0.5">Informasi</p>
+                            <p class="text-[10px] text-blue-600 leading-relaxed">Pastikan tanggal yang Anda pilih tidak bertabrakan dengan jadwal shift atau pengajuan aktif lainnya.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            @error('jenis')
-                <p class="text-red-600 text-xs mt-2 font-medium">{{ $message }}</p>
-            @enderror
-        </div>
 
-        {{-- Tanggal --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Mulai <span class="text-red-500">*</span></label>
-                <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required min="{{ now()->toDateString() }}"
-                    class="w-full h-12 px-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800">
-                @error('tanggal_mulai')
-                    <p class="text-red-600 text-xs mt-1 font-medium">{{ $message }}</p>
-                @enderror
+            {{-- KOLOM KANAN (7 Kolom) - Dibagi 2 (Alasan & Bukti) --}}
+            <div class="lg:col-span-7 flex flex-col min-h-0">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+                    
+                    {{-- Bagian Alasan --}}
+                    <div class="flex flex-col h-full">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Alasan Pengajuan <span class="text-red-500">*</span></label>
+                        <textarea name="alasan" required minlength="10" maxlength="1000"
+                            class="w-full flex-1 px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
+                            placeholder="Jelaskan alasan pengajuan Anda secara detail (min. 10 karakter)...">{{ old('alasan') }}</textarea>
+                        @error('alasan')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
+                    </div>
+
+                    {{-- Bagian Bukti Lampiran & Preview --}}
+                    <div class="flex flex-col h-full">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                            Bukti Lampiran <span id="lampiran-required" class="text-red-500 hidden">*</span>
+                        </label>
+                        
+                        {{-- Input File --}}
+                        <input type="file" name="lampiran" id="lampiran-input" accept=".jpg,.jpeg,.png,.pdf"
+                            class="w-full h-9 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer mb-2 shrink-0">
+                        
+                        {{-- Kotak Preview (Mengisi sisa ruang) --}}
+                        <div id="preview-container" class="flex-1 w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
+                            {{-- Default Placeholder --}}
+                            <div class="text-slate-400 text-center flex flex-col items-center gap-1 p-4">
+                                <span class="material-symbols-outlined text-4xl">upload_file</span>
+                                <span class="text-[11px] font-medium">Belum ada file dipilih</span>
+                            </div>
+                        </div>
+                        <p id="lampiran-hint" class="text-[10px] text-slate-500 mt-1 shrink-0">Format: JPG, PNG, PDF (Maks 5MB).</p>
+                        @error('lampiran')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
+                    </div>
+
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Selesai <span class="text-red-500">*</span></label>
-                <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required min="{{ now()->toDateString() }}"
-                    class="w-full h-12 px-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800">
-                @error('tanggal_selesai')
-                    <p class="text-red-600 text-xs mt-1 font-medium">{{ $message }}</p>
-                @enderror
-            </div>
+
         </div>
 
-        {{-- Alasan --}}
-        <div>
-            <label class="block text-sm font-bold text-slate-700 mb-2">Alasan <span class="text-red-500">*</span></label>
-            <textarea name="alasan" rows="5" required minlength="10" maxlength="1000"
-                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 resize-none"
-                placeholder="Jelaskan alasan pengajuan Anda (min. 10 karakter)...">{{ old('alasan') }}</textarea>
-            <p class="text-xs text-slate-500 mt-1">Min. 10 karakter, maks. 1000 karakter.</p>
-            @error('alasan')
-                <p class="text-red-600 text-xs mt-1 font-medium">{{ $message }}</p>
-            @enderror
-        </div>
-
-        {{-- Lampiran --}}
-        <div>
-            <label class="block text-sm font-bold text-slate-700 mb-2">
-                Lampiran <span id="lampiran-required" class="text-red-500 hidden">*</span>
-                <span class="text-slate-400 font-normal text-xs">(JPG/PNG/PDF, maks 5MB)</span>
-            </label>
-            <input type="file" name="lampiran" id="lampiran-input" accept=".jpg,.jpeg,.png,.pdf"
-                class="w-full h-12 px-4 pt-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm text-slate-700 bg-white file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-xs hover:file:bg-[#063826] cursor-pointer">
-            <p id="lampiran-hint" class="text-xs text-slate-500 mt-1">Untuk <strong>izin</strong> tidak perlu lampiran. Untuk <strong>sakit</strong> wajib melampirkan surat dokter.</p>
-            @error('lampiran')
-                <p class="text-red-600 text-xs mt-1 font-medium">{{ $message }}</p>
-            @enderror
-        </div>
-
-        {{-- Tombol --}}
-        <div class="flex flex-col sm:flex-row gap-3 pt-3 border-t border-slate-100">
-            <a href="{{ route('karyawan.pengajuan.index') }}"
-                class="flex-1 h-12 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors">
+        {{-- FOOTER: Tombol Aksi --}}
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+            <a href="{{ route('karyawan.pengajuan.index') }}" class="px-5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[12px] hover:bg-slate-100 transition-colors">
                 Batal
             </a>
-            <button type="submit"
-                class="flex-1 h-12 flex items-center justify-center gap-2 rounded-xl bg-[#0b5e35] hover:bg-[#063826] text-white font-bold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[20px]">send</span>
-                Kirim Pengajuan
+            <button type="submit" class="px-6 py-2 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-[12px] shadow-sm transition-colors flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">send</span> Kirim Pengajuan
             </button>
         </div>
     </form>
@@ -116,7 +156,9 @@
     const lampiranInput = document.getElementById('lampiran-input');
     const reqMark       = document.getElementById('lampiran-required');
     const hint          = document.getElementById('lampiran-hint');
+    const previewBox    = document.getElementById('preview-container');
 
+    // 1. Update UI Form berdasarkan jenis yang dipilih
     function updateLampiranUI() {
         const jenis = document.querySelector('input[name="jenis"]:checked')?.value;
 
@@ -129,14 +171,53 @@
             lampiranInput.required = false;
 
             if (jenis === 'cuti') {
-                hint.innerHTML = 'Untuk <strong>cuti</strong> lampiran opsional (form cuti masih dalam pengembangan).';
+                hint.innerHTML = 'Untuk <strong>cuti</strong> lampiran opsional.';
             } else {
-                hint.innerHTML = 'Untuk <strong>izin</strong> tidak perlu lampiran. Untuk <strong>sakit</strong> wajib melampirkan surat dokter.';
+                hint.innerHTML = 'Untuk <strong>izin</strong> tidak perlu lampiran.';
             }
         }
     }
 
     radios.forEach(r => r.addEventListener('change', updateLampiranUI));
     updateLampiranUI();
+
+    // 2. Tampilkan Preview File
+    lampiranInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        previewBox.innerHTML = ''; // Kosongkan preview sebelumnya
+
+        if (!file) {
+            // Kembalikan ke placeholder default jika user membatalkan pilihan
+            previewBox.innerHTML = `
+                <div class="text-slate-400 text-center flex flex-col items-center gap-1 p-4">
+                    <span class="material-symbols-outlined text-4xl">upload_file</span>
+                    <span class="text-[11px] font-medium">Belum ada file dipilih</span>
+                </div>
+            `;
+            return;
+        }
+
+        const fileType = file.type;
+        const reader = new FileReader();
+
+        if (fileType.startsWith('image/')) {
+            // Jika Gambar
+            reader.onload = function(e) {
+                previewBox.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-contain bg-slate-800 p-1">`;
+            }
+            reader.readAsDataURL(file);
+        } else if (fileType === 'application/pdf') {
+            // Jika PDF
+            previewBox.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full w-full bg-red-50 text-red-600 p-4">
+                    <span class="material-symbols-outlined text-5xl mb-2">picture_as_pdf</span>
+                    <span class="text-[11px] font-bold text-center w-full truncate px-2">${file.name}</span>
+                    <span class="text-[9px] text-slate-500 mt-1">Dokumen PDF Terpilih</span>
+                </div>
+            `;
+        } else {
+            previewBox.innerHTML = `<div class="text-slate-500 text-xs text-center">File tidak didukung.</div>`;
+        }
+    });
 </script>
 @endpush

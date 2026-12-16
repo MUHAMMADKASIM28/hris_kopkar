@@ -11,8 +11,6 @@
         <a href="{{ route('hr.karyawan.index') }}" class="px-4 py-2 rounded-md bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors text-sm">Kembali</a>
     </div>
 
-    
-
     @if ($errors->any())
     <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-lg text-sm w-full mb-4 flex items-start gap-3">
         <span class="material-symbols-outlined text-red-500">warning</span>
@@ -31,199 +29,147 @@
         @csrf
         @method('PUT')
 
-        {{-- TAB NAVIGASI STICKY --}}
         <div class="sticky top-16 z-30 flex border-b border-slate-200 bg-white/95 backdrop-blur-sm w-full overflow-x-auto shadow-sm rounded-t-lg">
             <button type="button" onclick="scrollToSection('sec-identitas', this)" class="tab-btn active px-6 py-4 text-sm font-bold text-[#0b5e35] border-b-2 border-[#0b5e35] whitespace-nowrap transition-colors flex items-center gap-2">
-                <span class="material-symbols-outlined text-[18px]">person</span>
-                Identitas & Kontak
+                <span class="material-symbols-outlined text-[18px]">person</span> Identitas & Kontak
             </button>
             <button type="button" onclick="scrollToSection('sec-legalitas', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
-                <span class="material-symbols-outlined text-[18px]">account_balance</span>
-                Asuransi & Bank
+                <span class="material-symbols-outlined text-[18px]">account_balance</span> Asuransi & Bank
             </button>
             <button type="button" onclick="scrollToSection('sec-kepegawaian', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
-                <span class="material-symbols-outlined text-[18px]">corporate_fare</span>
-                Data Kepegawaian
+                <span class="material-symbols-outlined text-[18px]">corporate_fare</span> Data Kepegawaian
             </button>
         </div>
 
         <div class="p-6 md:p-8 space-y-10">
-
-            <!-- ============================================= -->
-            <!-- SECTION 1: DATA PRIBADI & KONTAK -->
-            <!-- ============================================= -->
+            <!-- SECTION 1 -->
             <div id="sec-identitas" class="w-full scroll-mt-32">
                 <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
                     <span class="material-symbols-outlined text-[#0b5e35]">person</span> 1. Identitas & Kontak
                 </h2>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
-
-                    {{-- Row 1: Nama (6) + NIK KTP (6) --}}
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
-                        <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', $karyawan->nama_lengkap) }}" required class="w-full h-10 px-3 rounded-md border @error('nama_lengkap') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', $karyawan->nama_lengkap) }}" required class="w-full h-10 px-3 rounded-lg border @error('nama_lengkap') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                         @error('nama_lengkap')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">NIK KTP <span class="text-red-500">*</span></label>
-                        <input type="text" name="nik_ktp" value="{{ old('nik_ktp', $karyawan->nik_ktp) }}" required class="w-full h-10 px-3 rounded-md border @error('nik_ktp') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="nik_ktp" value="{{ old('nik_ktp', $karyawan->nik_ktp) }}" required class="w-full h-10 px-3 rounded-lg border @error('nik_ktp') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                         @error('nik_ktp')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
 
-                    {{-- Row 2: Tempat (4) + Tanggal (4) + Umur (4) --}}
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Tempat Lahir</label>
-                        <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $karyawan->tempat_lahir) }}" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $karyawan->tempat_lahir) }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Tanggal Lahir</label>
-                        <input type="date" name="tanggal_lahir" id="tgl_lahir" value="{{ old('tanggal_lahir', optional($karyawan->tanggal_lahir)->format('Y-m-d')) }}" onchange="hitungUmur()" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="date" name="tanggal_lahir" id="tgl_lahir" value="{{ old('tanggal_lahir', optional($karyawan->tanggal_lahir)->format('Y-m-d')) }}" onchange="hitungUmur()" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Umur (Otomatis)</label>
-                        <input type="text" id="umur_display" readonly class="w-full h-10 px-3 rounded-md border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600">
+                        <input type="text" id="umur_display" readonly class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600 outline-none">
                     </div>
 
-                    {{-- Row 3: JK (4) + Agama (4) + Status Pernikahan (4) --}}
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
-                        <select name="jenis_kelamin" required class="select-modern w-full h-10 px-3 rounded-lg border @error('jenis_kelamin') border-red-400 bg-red-50/30 @else border-slate-300 @enderror text-sm bg-white">
-                            <option value="">-- Pilih Jenis Kelamin --</option>
-                            <option value="L" {{ old('jenis_kelamin', $karyawan->jenis_kelamin) == 'L' ? 'selected' : '' }}>Laki-laki</option>
-                            <option value="P" {{ old('jenis_kelamin', $karyawan->jenis_kelamin) == 'P' ? 'selected' : '' }}>Perempuan</option>
-                        </select>
+                        <x-select name="jenis_kelamin" required placeholder="-- Pilih Jenis Kelamin --" :value="old('jenis_kelamin', $karyawan->jenis_kelamin)" :options="['L' => 'Laki-laki', 'P' => 'Perempuan']" />
                         @error('jenis_kelamin')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Agama</label>
-                        <select name="agama" class="select-modern w-full h-10 px-3 rounded-lg border @error('agama') border-red-400 bg-red-50/30 @else border-slate-300 @enderror text-sm bg-white">
-                            <option value="">-- Pilih Agama --</option>
-                            <option value="Islam" {{ old('agama', $karyawan->agama) == 'Islam' ? 'selected' : '' }}>Islam</option>
-                            <option value="Kristen" {{ old('agama', $karyawan->agama) == 'Kristen' ? 'selected' : '' }}>Kristen</option>
-                            <option value="Katolik" {{ old('agama', $karyawan->agama) == 'Katolik' ? 'selected' : '' }}>Katolik</option>
-                            <option value="Hindu" {{ old('agama', $karyawan->agama) == 'Hindu' ? 'selected' : '' }}>Hindu</option>
-                            <option value="Buddha" {{ old('agama', $karyawan->agama) == 'Buddha' ? 'selected' : '' }}>Buddha</option>
-                            <option value="Konghucu" {{ old('agama', $karyawan->agama) == 'Konghucu' ? 'selected' : '' }}>Konghucu</option>
-                        </select>
+                        <x-select name="agama" placeholder="-- Pilih Agama --" :value="old('agama', $karyawan->agama)" :options="['Islam' => 'Islam','Kristen' => 'Kristen','Katolik' => 'Katolik','Hindu' => 'Hindu','Buddha' => 'Buddha','Konghucu' => 'Konghucu']" />
                         @error('agama')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Status Pernikahan</label>
-                        <select name="status_pernikahan" class="select-modern w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white">
-                            <option value="">-- Pilih Status --</option>
-                            <option value="Belum Menikah" {{ old('status_pernikahan', $karyawan->status_pernikahan) == 'Belum Menikah' ? 'selected' : '' }}>Belum Menikah</option>
-                            <option value="Menikah" {{ old('status_pernikahan', $karyawan->status_pernikahan) == 'Menikah' ? 'selected' : '' }}>Menikah</option>
-                            <option value="Janda/Duda" {{ old('status_pernikahan', $karyawan->status_pernikahan) == 'Janda/Duda' ? 'selected' : '' }}>Janda/Duda</option>
-                        </select>
+                        <x-select name="status_pernikahan" placeholder="-- Pilih Status --" :value="old('status_pernikahan', $karyawan->status_pernikahan)" :options="['Belum Menikah' => 'Belum Menikah','Menikah' => 'Menikah','Janda/Duda' => 'Janda/Duda']" />
                     </div>
 
-                    {{-- Row 4: Nama Ibu (6) + Jenjang (3) + Jurusan (3) --}}
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Nama Ibu Kandung</label>
-                        <input type="text" name="nama_ibu_kandung" value="{{ old('nama_ibu_kandung', $karyawan->nama_ibu_kandung) }}" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="nama_ibu_kandung" value="{{ old('nama_ibu_kandung', $karyawan->nama_ibu_kandung) }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
                     <div class="lg:col-span-3">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Jenjang Pendidikan</label>
-                        <select name="jenjang_pendidikan" class="select-modern w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white">
-                            <option value="">-- Pilih --</option>
-                            <option value="SMA/SMK" {{ old('jenjang_pendidikan', $karyawan->jenjang_pendidikan) == 'SMA/SMK' ? 'selected' : '' }}>SMA/SMK</option>
-                            <option value="D3" {{ old('jenjang_pendidikan', $karyawan->jenjang_pendidikan) == 'D3' ? 'selected' : '' }}>D3</option>
-                            <option value="S1" {{ old('jenjang_pendidikan', $karyawan->jenjang_pendidikan) == 'S1' ? 'selected' : '' }}>S1</option>
-                            <option value="S2" {{ old('jenjang_pendidikan', $karyawan->jenjang_pendidikan) == 'S2' ? 'selected' : '' }}>S2</option>
-                        </select>
+                        <x-select 
+                            name="jenjang_pendidikan" 
+                            placeholder="-- Pilih --"
+                            :value="old('jenjang_pendidikan', $karyawan->jenjang_pendidikan)"
+                            :options="[
+                                'SD' => 'SD',
+                                'SMP' => 'SMP',
+                                'SMA/SMK' => 'SMA/SMK',
+                                'D1' => 'D1',
+                                'D2' => 'D2',
+                                'D3' => 'D3',
+                                'D4' => 'D4',
+                                'S1' => 'S1',
+                                'S2' => 'S2',
+                                'S3' => 'S3'
+                            ]" 
+                        />
                     </div>
                     <div class="lg:col-span-3">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Jurusan</label>
-                        <input type="text" name="jurusan" value="{{ old('jurusan', $karyawan->jurusan) }}" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="jurusan" value="{{ old('jurusan', $karyawan->jurusan) }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
 
-                    {{-- Row 5: Email (6) + No Telp (6) --}}
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Email Karyawan <span class="text-red-500">*</span></label>
-                        <input type="email" name="email" value="{{ old('email', $karyawan->email) }}" required class="w-full h-10 px-3 rounded-md border @error('email') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="email" name="email" value="{{ old('email', $karyawan->email) }}" required class="w-full h-10 px-3 rounded-lg border @error('email') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                         @error('email')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Nomor Handphone (WhatsApp)</label>
-                        <input type="text" name="no_telp" value="{{ old('no_telp', $karyawan->no_telp) }}" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="no_telp" value="{{ old('no_telp', $karyawan->no_telp) }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
 
-                    {{-- Row 6: Alamat (12) --}}
                     <div class="md:col-span-2 lg:col-span-12">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Alamat Lengkap</label>
-                        <textarea name="alamat" rows="2" class="w-full p-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">{{ old('alamat', $karyawan->alamat) }}</textarea>
+                        <textarea name="alamat" rows="2" class="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">{{ old('alamat', $karyawan->alamat) }}</textarea>
                     </div>
-
                 </div>
             </div>
 
-            <!-- ============================================= -->
-            <!-- SECTION 2: LEGALITAS & REKENING -->
-            <!-- ============================================= -->
+            <!-- SECTION 2 -->
             <div id="sec-legalitas" class="w-full scroll-mt-32">
                 <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
                     <span class="material-symbols-outlined text-blue-600">account_balance</span> 2. Asuransi & Rekening Bank
                 </h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
-
-                    {{-- Row 1: BPJS TK (6) + BPJS Kes (6) --}}
                     <div class="md:col-span-1 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">No. BPJS Ketenagakerjaan</label>
-                        <input type="text" name="no_bpjs_tk" value="{{ old('no_bpjs_tk', $karyawan->no_bpjs_tk) }}" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="no_bpjs_tk" value="{{ old('no_bpjs_tk', $karyawan->no_bpjs_tk) }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
                     <div class="md:col-span-1 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">No. BPJS Kesehatan</label>
-                        <input type="text" name="no_bpjs_kesehatan" value="{{ old('no_bpjs_kesehatan', $karyawan->no_bpjs_kesehatan) }}" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="no_bpjs_kesehatan" value="{{ old('no_bpjs_kesehatan', $karyawan->no_bpjs_kesehatan) }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
-
-                    {{-- Row 2: Bank (6) + No Rekening (6) --}}
                     <div class="md:col-span-1 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Nama Bank</label>
-                        <select name="nama_bank" class="select-modern w-full h-10 px-3 rounded-lg border @error('nama_bank') border-red-400 bg-red-50/30 @else border-slate-300 @enderror text-sm bg-white">
-                            <option value="">-- Pilih Bank --</option>
-                            <option value="BCA" {{ old('nama_bank', $karyawan->nama_bank) == 'BCA' ? 'selected' : '' }}>BCA</option>
-                            <option value="Mandiri" {{ old('nama_bank', $karyawan->nama_bank) == 'Mandiri' ? 'selected' : '' }}>Mandiri</option>
-                            <option value="BNI" {{ old('nama_bank', $karyawan->nama_bank) == 'BNI' ? 'selected' : '' }}>BNI</option>
-                            <option value="BRI" {{ old('nama_bank', $karyawan->nama_bank) == 'BRI' ? 'selected' : '' }}>BRI</option>
-                            <option value="BSI" {{ old('nama_bank', $karyawan->nama_bank) == 'BSI' ? 'selected' : '' }}>BSI (Bank Syariah Indonesia)</option>
-                            <option value="BTN" {{ old('nama_bank', $karyawan->nama_bank) == 'BTN' ? 'selected' : '' }}>BTN</option>
-                            <option value="CIMB Niaga" {{ old('nama_bank', $karyawan->nama_bank) == 'CIMB Niaga' ? 'selected' : '' }}>CIMB Niaga</option>
-                            <option value="Permata" {{ old('nama_bank', $karyawan->nama_bank) == 'Permata' ? 'selected' : '' }}>Permata</option>
-                            <option value="Danamon" {{ old('nama_bank', $karyawan->nama_bank) == 'Danamon' ? 'selected' : '' }}>Danamon</option>
-                            <option value="Panin" {{ old('nama_bank', $karyawan->nama_bank) == 'Panin' ? 'selected' : '' }}>Panin</option>
-                            <option value="Maybank" {{ old('nama_bank', $karyawan->nama_bank) == 'Maybank' ? 'selected' : '' }}>Maybank</option>
-                            <option value="Bank Sulselbar" {{ old('nama_bank', $karyawan->nama_bank) == 'Bank Sulselbar' ? 'selected' : '' }}>Bank Sulselbar</option>
-                            <option value="Lainnya" {{ old('nama_bank', $karyawan->nama_bank) == 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
-                        </select>
+                        <x-select name="nama_bank" placeholder="-- Pilih Bank --" :value="old('nama_bank', $karyawan->nama_bank)" :options="['BCA' => 'BCA', 'Mandiri' => 'Mandiri', 'BNI' => 'BNI', 'BRI' => 'BRI','BSI' => 'BSI (Bank Syariah Indonesia)', 'BTN' => 'BTN', 'CIMB Niaga' => 'CIMB Niaga','Permata' => 'Permata', 'Danamon' => 'Danamon', 'Panin' => 'Panin','Maybank' => 'Maybank', 'Bank Sulselbar' => 'Bank Sulselbar', 'Lainnya' => 'Lainnya']" />
                     </div>
                     <div class="md:col-span-1 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Nomor Rekening</label>
-                        <input type="text" name="nomor_rekening" value="{{ old('nomor_rekening', $karyawan->nomor_rekening) }}" class="w-full h-10 px-3 rounded-md border border-slate-300 focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="nomor_rekening" value="{{ old('nomor_rekening', $karyawan->nomor_rekening) }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                     </div>
-
                 </div>
             </div>
 
-            <!-- ============================================= -->
-            <!-- SECTION 3: STATUS & JABATAN -->
-            <!-- ============================================= -->
+            <!-- SECTION 3 -->
             <div id="sec-kepegawaian" class="w-full bg-slate-50 p-6 rounded-xl border border-slate-200 scroll-mt-32">
                 <h2 class="text-lg font-bold text-slate-800 border-b border-slate-300 pb-2 mb-5 flex items-center gap-2">
                     <span class="material-symbols-outlined text-amber-600">corporate_fare</span> 3. Data Kepegawaian
                 </h2>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-                    <!-- Kiri: Status Kerja -->
                     <div>
                         <label class="block text-[14px] font-bold text-slate-800 mb-2">Status Karyawan <span class="text-red-500">*</span></label>
-                        <select name="status_karyawan" id="pilih_status" required onchange="toggleStatusDates()" class="select-modern w-full h-12 px-4 rounded-lg border @error('status_karyawan') border-red-400 @else border-amber-300 @enderror bg-amber-50 font-bold text-slate-800">
-                            <option value="">-- Pilih Status --</option>
-                            <option value="Organik" {{ old('status_karyawan', $karyawan->status_karyawan) == 'Organik' ? 'selected' : '' }}>Organik</option>
-                            <option value="PKWT" {{ old('status_karyawan', $karyawan->status_karyawan) == 'PKWT' ? 'selected' : '' }}>PKWT</option>
-                            <option value="OS" {{ old('status_karyawan', $karyawan->status_karyawan) == 'OS' ? 'selected' : '' }}>Outsourcing (OS)</option>
-                        </select>
+                        <x-select name="status_karyawan" id="pilih_status" required onchange="toggleStatusDates()" placeholder="-- Pilih Status --" :value="old('status_karyawan', $karyawan->status_karyawan)" :options="['Organik' => 'Organik', 'PKWT' => 'PKWT', 'OS' => 'Outsourcing (OS)']" class="font-bold" />
                         @error('status_karyawan')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
 
                         <div id="wrap_organik" class="hidden mt-4 p-4 border border-emerald-200 bg-emerald-50 rounded-lg space-y-3">
@@ -238,49 +184,30 @@
                         </div>
                     </div>
 
-                    <!-- Kanan: Penempatan -->
                     <div>
                         <label class="block text-[14px] font-bold text-slate-800 mb-2">Tipe Jabatan <span class="text-red-500">*</span></label>
-                        <select name="tipe_jabatan" id="pilih_jabatan" required onchange="toggleStruktur()" class="select-modern w-full h-12 px-4 rounded-lg border @error('tipe_jabatan') border-red-400 @else border-blue-300 @enderror bg-blue-50 font-bold text-slate-800">
-                            <option value="">-- Pilih Tipe --</option>
-                            <option value="Karyawan" {{ old('tipe_jabatan', $karyawan->tipe_jabatan) == 'Karyawan' ? 'selected' : '' }}>Karyawan / Staf</option>
-                            <option value="Pengurus" {{ old('tipe_jabatan', $karyawan->tipe_jabatan) == 'Pengurus' ? 'selected' : '' }}>Pengurus (Hanya Direktorat)</option>
-                        </select>
+                        <x-select name="tipe_jabatan" id="pilih_jabatan" required onchange="toggleStruktur()" placeholder="-- Pilih Tipe --" :value="old('tipe_jabatan', $karyawan->tipe_jabatan)" :options="['Karyawan' => 'Karyawan / Staf', 'Pengurus' => 'Pengurus (Hanya Direktorat)']" class="font-bold" />
                         @error('tipe_jabatan')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
 
                         <div id="wrap_pengurus" class="hidden mt-4 space-y-3">
                             <label class="block text-[13px] font-bold text-slate-700 mb-1">Posisi Pengurus (Direktorat)</label>
-                            <select name="direktorat" class="select-modern w-full h-10 px-3 rounded-lg border @error('direktorat') border-red-400 @else border-slate-300 @enderror text-sm bg-white">
-                                <option value="">-- Pilih Direktorat --</option>
-                                <option value="Ketua" {{ old('direktorat', $karyawan->direktorat) == 'Ketua' ? 'selected' : '' }}>Ketua</option>
-                                <option value="Sekretaris" {{ old('direktorat', $karyawan->direktorat) == 'Sekretaris' ? 'selected' : '' }}>Sekretaris</option>
-                                <option value="Bendahara" {{ old('direktorat', $karyawan->direktorat) == 'Bendahara' ? 'selected' : '' }}>Bendahara</option>
-                            </select>
+                            <x-select name="direktorat" placeholder="-- Pilih Direktorat --" :value="old('direktorat', $karyawan->direktorat)" :options="['Ketua' => 'Ketua', 'Sekretaris' => 'Sekretaris', 'Bendahara' => 'Bendahara']" />
                             @error('direktorat')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         <div id="wrap_karyawan" class="hidden mt-4 p-4 border border-slate-200 bg-white rounded-lg space-y-4 shadow-sm">
                             <div>
                                 <label class="block text-[12px] font-bold text-slate-700 mb-1">Divisi <span class="text-red-500">*</span></label>
-                                <select id="select-divisi" name="divisi_id" onchange="loadUnitKerja()" class="select-modern w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white">
-                                    <option value="">-- Pilih Divisi --</option>
-                                    @foreach($divisis as $d)
-                                        <option value="{{ $d->id }}" {{ old('divisi_id', optional($karyawan->unitKerja)->divisi_id) == $d->id ? 'selected' : '' }}>{{ $d->nama_divisi }}</option>
-                                    @endforeach
-                                </select>
+                                <x-select name="divisi_id" id="select-divisi" onchange="loadUnitKerja()" placeholder="-- Pilih Divisi --" :value="old('divisi_id', optional($karyawan->unitKerja)->divisi_id)" :options="$divisis->pluck('nama_divisi', 'id')->toArray()" />
                             </div>
                             <div>
                                 <label class="block text-[12px] font-bold text-slate-700 mb-1">Unit Kerja / Lokasi <span class="text-red-500">*</span></label>
-                                <select id="select-unit-kerja" name="unit_kerja_id" onchange="loadPosisi()" disabled class="select-modern w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white disabled:bg-slate-100 disabled:cursor-not-allowed">
-                                    <option value="">-- Pilih Divisi Dulu --</option>
-                                </select>
+                                <x-select name="unit_kerja_id" id="select-unit-kerja" onchange="loadPosisi()" disabled placeholder="-- Pilih Divisi Dulu --" :value="old('unit_kerja_id', $karyawan->unit_kerja_id)" :options="[]" />
                                 @error('unit_kerja_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label class="block text-[12px] font-bold text-slate-700 mb-1">Posisi / Jabatan <span class="text-red-500">*</span></label>
-                                <select id="select-posisi" name="posisi_id" disabled class="select-modern w-full h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white disabled:bg-slate-100 disabled:cursor-not-allowed">
-                                    <option value="">-- Pilih Unit Kerja Dulu --</option>
-                                </select>
+                                <x-select name="posisi_id" id="select-posisi" disabled placeholder="-- Pilih Unit Kerja Dulu --" :value="old('posisi_id', $karyawan->posisi_id)" :options="[]" />
                                 @error('posisi_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                         </div>
@@ -290,23 +217,16 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-200">
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">NIK Karyawan (Internal) <span class="text-red-500">*</span></label>
-                        <input type="text" name="nik" value="{{ old('nik', $karyawan->nik) }}" required class="w-full h-10 px-3 rounded-md border @error('nik') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-1 focus:ring-[#0b5e35] text-sm">
+                        <input type="text" name="nik" value="{{ old('nik', $karyawan->nik) }}" required class="w-full h-10 px-3 rounded-lg border @error('nik') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                         @error('nik')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
-                    
                     <div id="wrap_golongan" class="hidden">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Golongan Karyawan <span class="text-red-500">*</span></label>
-                        <select name="golongan_id" id="pilih_golongan" class="select-modern w-full h-10 px-3 rounded-lg border @error('golongan_id') border-red-400 @else border-slate-300 @enderror text-sm bg-white">
-                            <option value="">-- Pilih Golongan --</option>
-                            @foreach($golongans as $golongan)
-                                <option value="{{ $golongan->id }}" {{ old('golongan_id', $karyawan->golongan_id) == $golongan->id ? 'selected' : '' }}>{{ $golongan->nama_golongan }}</option>
-                            @endforeach
-                        </select>
+                        <x-select name="golongan_id" id="pilih_golongan" placeholder="-- Pilih Golongan --" :value="old('golongan_id', $karyawan->golongan_id)" :options="$golongans->pluck('nama_golongan', 'id')->toArray()" />
                         @error('golongan_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
             </div>
-
         </div>
 
         <div class="px-6 py-5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 w-full mt-4 rounded-b-lg">
@@ -322,34 +242,21 @@
 
 @push('scripts')
 <script>
-    // ==========================================
-    // DATA DARI DATABASE
-    // ==========================================
     const allUnitKerja = @json($unitKerjas);
     const allPosisi    = @json($posisis);
-
-    // Prioritas restore: old() dulu (jika ada error), lalu nilai dari DB
     const oldUnitKerjaId = "{{ old('unit_kerja_id', $karyawan->unit_kerja_id) }}";
     const oldPosisiId    = "{{ old('posisi_id', $karyawan->posisi_id) }}";
 
-    // ==========================================
-    // SMOOTH SCROLL KE SECTION
-    // ==========================================
     function scrollToSection(sectionId, element) {
         document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth', block: 'start' });
-
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.classList.remove('font-bold', 'text-[#0b5e35]', 'border-[#0b5e35]');
             btn.classList.add('font-medium', 'text-slate-500', 'border-transparent');
         });
-        
         element.classList.remove('font-medium', 'text-slate-500', 'border-transparent');
         element.classList.add('font-bold', 'text-[#0b5e35]', 'border-[#0b5e35]');
     }
 
-    // ==========================================
-    // HITUNG UMUR OTOMATIS
-    // ==========================================
     function hitungUmur() {
         const tglLahir = document.getElementById('tgl_lahir').value;
         if(tglLahir) {
@@ -364,9 +271,6 @@
         }
     }
 
-    // ==========================================
-    // TOGGLE STATUS & TMT
-    // ==========================================
     function toggleStatusDates() {
         const status = document.getElementById('pilih_status').value;
         const divOrganik = document.getElementById('wrap_organik');
@@ -389,9 +293,6 @@
         }
     }
 
-    // ==========================================
-    // TOGGLE STRUKTUR (Pengurus / Karyawan)
-    // ==========================================
     function toggleStruktur() {
         const jabatan = document.getElementById('pilih_jabatan').value;
         const divPengurus = document.getElementById('wrap_pengurus');
@@ -399,7 +300,6 @@
 
         divPengurus.classList.add('hidden');
         divKaryawan.classList.add('hidden');
-
         const karyawanInputs = divKaryawan.querySelectorAll('select, input');
         
         if (jabatan === 'Pengurus') {
@@ -413,11 +313,9 @@
             if (unitKerjaSel.value) unitKerjaSel.disabled = false;
             if (posisiSel.value)    posisiSel.disabled = false;
         }
+        if (window.initCustomSelects) window.initCustomSelects();
     }
 
-    // ==========================================
-    // CASCADING: Divisi → Unit Kerja
-    // ==========================================
     function loadUnitKerja() {
         const divisiId   = document.getElementById('select-divisi').value;
         const selectUnit = document.getElementById('select-unit-kerja');
@@ -428,30 +326,25 @@
         selectUnit.disabled  = true;
         selectPos.disabled   = true;
 
-        if (!divisiId) {
+        if (divisiId) {
+            const filtered = allUnitKerja.filter(uk => String(uk.divisi_id) === String(divisiId));
+            if (filtered.length > 0) {
+                filtered.forEach(uk => {
+                    const opt = document.createElement('option');
+                    opt.value = uk.id;
+                    opt.textContent = uk.nama_unit;
+                    selectUnit.appendChild(opt);
+                });
+                selectUnit.disabled = false;
+            } else {
+                selectUnit.innerHTML = '<option value="">-- Tidak ada unit kerja --</option>';
+            }
+        } else {
             selectUnit.innerHTML = '<option value="">-- Pilih Divisi Dulu --</option>';
-            return;
         }
-
-        const filtered = allUnitKerja.filter(uk => String(uk.divisi_id) === String(divisiId));
-        if (filtered.length === 0) {
-            selectUnit.innerHTML = '<option value="">-- Tidak ada unit kerja --</option>';
-            return;
-        }
-
-        filtered.forEach(uk => {
-            const opt = document.createElement('option');
-            opt.value = uk.id;
-            opt.textContent = uk.nama_unit;
-            selectUnit.appendChild(opt);
-        });
-
-        selectUnit.disabled = false;
+        if (window.initCustomSelects) window.initCustomSelects();
     }
 
-    // ==========================================
-    // CASCADING: Unit Kerja → Posisi
-    // ==========================================
     function loadPosisi() {
         const unitKerjaId = document.getElementById('select-unit-kerja').value;
         const selectPos   = document.getElementById('select-posisi');
@@ -459,35 +352,29 @@
         selectPos.innerHTML = '<option value="">-- Pilih Posisi --</option>';
         selectPos.disabled  = true;
 
-        if (!unitKerjaId) {
+        if (unitKerjaId) {
+            const filtered = allPosisi.filter(p => String(p.unit_kerja_id) === String(unitKerjaId));
+            if (filtered.length > 0) {
+                filtered.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.nama_posisi;
+                    selectPos.appendChild(opt);
+                });
+                selectPos.disabled = false;
+            } else {
+                selectPos.innerHTML = '<option value="">-- Tidak ada posisi --</option>';
+            }
+        } else {
             selectPos.innerHTML = '<option value="">-- Pilih Unit Kerja Dulu --</option>';
-            return;
         }
-
-        const filtered = allPosisi.filter(p => String(p.unit_kerja_id) === String(unitKerjaId));
-        if (filtered.length === 0) {
-            selectPos.innerHTML = '<option value="">-- Tidak ada posisi --</option>';
-            return;
-        }
-
-        filtered.forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p.id;
-            opt.textContent = p.nama_posisi;
-            selectPos.appendChild(opt);
-        });
-
-        selectPos.disabled = false;
+        if (window.initCustomSelects) window.initCustomSelects();
     }
 
-    // ==========================================
-    // ANTI DOUBLE-SUBMIT
-    // ==========================================
     document.getElementById('form-karyawan').addEventListener('submit', function(e) {
         const btn = document.getElementById('btn-submit');
         const icon = document.getElementById('btn-icon');
         const text = document.getElementById('btn-text');
-
         setTimeout(function() {
             btn.disabled = true;
             btn.classList.add('cursor-not-allowed');
@@ -497,9 +384,6 @@
         }, 50);
     });
 
-    // ==========================================
-    // RESTORE STATE SAAT HALAMAN DIMUAT
-    // ==========================================
     document.addEventListener('DOMContentLoaded', function() {
         toggleStatusDates();
         toggleStruktur();
@@ -508,17 +392,19 @@
         // Restore cascading dropdown dari nilai database / old()
         const selectedDivisi = document.getElementById('select-divisi').value;
         if (selectedDivisi) {
-            const savedUnitKerjaId = oldUnitKerjaId;
-            const savedPosisiId    = oldPosisiId;
-
+            // 1. Isi Unit Kerja berdasarkan Divisi
             loadUnitKerja();
 
-            if (savedUnitKerjaId) {
-                document.getElementById('select-unit-kerja').value = savedUnitKerjaId;
+            // 2. Set Nilai Unit Kerja
+            if (oldUnitKerjaId) {
+                document.getElementById('select-unit-kerja').value = oldUnitKerjaId;
+                
+                // 3. Isi Posisi berdasarkan Unit Kerja
                 loadPosisi();
 
-                if (savedPosisiId) {
-                    document.getElementById('select-posisi').value = savedPosisiId;
+                // 4. Set Nilai Posisi
+                if (oldPosisiId) {
+                    document.getElementById('select-posisi').value = oldPosisiId;
                 }
             }
         }

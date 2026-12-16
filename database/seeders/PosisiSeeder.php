@@ -11,72 +11,72 @@ class PosisiSeeder extends Seeder
 {
     public function run(): void
     {
-        // Mapping: Nama Unit Kerja => [daftar posisi dengan level hierarki]
+        // Mapping: Nama Unit Kerja => [daftar posisi]
         $mapping = [
             // ==========================================
             // DIVISI BISNIS
             // ==========================================
             'Tonasa Mart' => [
-                ['nama' => 'Koordinator Tonasa Mart', 'level' => 8],
-                ['nama' => 'Pelaksana Kasir Tonasa Mart', 'level' => 3],
-                ['nama' => 'Pelaksana Gudang Tonasa Mart', 'level' => 3],
+                'Koordinator Tonasa Mart',
+                'Pelaksana Kasir Tonasa Mart',
+                'Pelaksana Gudang Tonasa Mart',
             ],
             'Kopmart' => [
-                ['nama' => 'Koordinator Kopmart', 'level' => 8],
-                ['nama' => 'Pelaksana Kasir Kopmart', 'level' => 3],
-                ['nama' => 'Pelaksana Gudang Kopmart', 'level' => 3],
+                'Koordinator Kopmart',
+                'Pelaksana Kasir Kopmart',
+                'Pelaksana Gudang Kopmart',
             ],
             'Perdagangan Jasa II & Expeditur' => [
-                ['nama' => 'Kaur Perdagangan Jasa II & Expeditur', 'level' => 7],
-                ['nama' => 'Pelaksana Administrasi', 'level' => 3],
-                ['nama' => 'Pelaksana Jasa OGS', 'level' => 3],
-                ['nama' => 'Pelaksana Jasa Forklift', 'level' => 3],
-                ['nama' => 'Pelaksana Expeditur', 'level' => 3],
-                ['nama' => 'Pelaksana Bengkel', 'level' => 3],
+                'Kaur Perdagangan Jasa II & Expeditur',
+                'Pelaksana Administrasi',
+                'Pelaksana Jasa OGS',
+                'Pelaksana Jasa Forklift',
+                'Pelaksana Expeditur',
+                'Pelaksana Bengkel',
             ],
             'Perdagangan Barang & Jasa I' => [
-                ['nama' => 'Kaur Perdagangan Barang & Jasa I', 'level' => 7],
-                ['nama' => 'Pelaksana Administrasi Barang', 'level' => 3],
-                ['nama' => 'Pelaksana Lapangan Barang', 'level' => 3],
-                ['nama' => 'Pelaksana Administrasi Jasa I', 'level' => 3],
-                ['nama' => 'Pelaksana Lapangan Jasa I', 'level' => 3],
+                'Kaur Perdagangan Barang & Jasa I',
+                'Pelaksana Administrasi Barang',
+                'Pelaksana Lapangan Barang',
+                'Pelaksana Administrasi Jasa I',
+                'Pelaksana Lapangan Jasa I',
             ],
             'Simpan Pinjam' => [
-                ['nama' => 'Kaur Simpan Pinjam', 'level' => 7],
-                ['nama' => 'Pelaksana Simpan Pinjam', 'level' => 3],
+                'Kaur Simpan Pinjam',
+                'Pelaksana Simpan Pinjam',
             ],
             'Warkop Phoenam' => [
-                ['nama' => 'Pelaksana Warkop Phoenam', 'level' => 3],
+                'Pelaksana Warkop Phoenam',
             ],
             'Kolam Renang Semen Tonasa' => [
-                ['nama' => 'Pelaksana Jasa Kolam', 'level' => 3],
+                'Pelaksana Jasa Kolam',
             ],
 
             // ==========================================
             // DIVISI NON BISNIS
             // ==========================================
             'SDM & TU' => [
-                ['nama' => 'Kaur SDM & TU', 'level' => 7],
-                ['nama' => 'Pelaksana Supir', 'level' => 3],
-                ['nama' => 'Pelaksana Sekretaris', 'level' => 3],
-                ['nama' => 'Administrasi Pembelian', 'level' => 3],
-                ['nama' => 'Pelaksana Logistik Asuransi & Aset', 'level' => 3],
+                'Kaur SDM & TU',
+                'Pelaksana Supir',
+                'Pelaksana Sekretaris',
+                'Administrasi Pembelian',
+                'Pelaksana Logistik Asuransi & Aset',
             ],
             'K3' => [
-                ['nama' => 'Kaur K3', 'level' => 7],
-                ['nama' => 'Pelaksana K3 Pabrik', 'level' => 3],
-                ['nama' => 'Pelaksana K3 B. Kassi', 'level' => 3],
+                'Kaur K3',
+                'Pelaksana K3 Pabrik',
+                'Pelaksana K3 B. Kassi',
             ],
             'Audit Internal' => [
-                ['nama' => 'Kaur Audit Internal', 'level' => 7],
-                ['nama' => 'Pelaksana Auditur', 'level' => 3],
+                'Kaur Audit Internal',
+                'Pelaksana Auditur',
             ],
             'Akuntansi & Keuangan' => [
-                ['nama' => 'Kaur Akuntansi & Keuangan', 'level' => 7],
-                ['nama' => 'Pelaksana Pembukuan', 'level' => 3],
-                ['nama' => 'Pelaksana Penagihan', 'level' => 3],
-                ['nama' => 'Pelaksana Pajak', 'level' => 3],
-                ['nama' => 'Pelaksana Verifikasi', 'level' => 3],
+                'Kaur Akuntansi & Keuangan',
+                'Pelaksana Pembukuan',
+                'Pelaksana Penagihan',
+                'Pelaksana Pajak',
+                'Pelaksana Verifikasi',
             ],
         ];
 
@@ -88,18 +88,26 @@ class PosisiSeeder extends Seeder
                 continue;
             }
 
-            foreach ($posisis as $p) {
-                Posisi::updateOrCreate(
-                    [
+            foreach ($posisis as $namaPosisi) {
+                // Cek apakah posisi ini sudah ada di database
+                $existing = Posisi::where('unit_kerja_id', $unit->id)
+                                  ->where('nama_posisi', $namaPosisi)
+                                  ->first();
+
+                if ($existing) {
+                    // Jika sudah ada, HANYA update status aktifnya. JANGAN ubah ID.
+                    $existing->update([
+                        'is_active' => true,
+                    ]);
+                } else {
+                    // Jika belum ada, baru buat data baru dengan UUID baru
+                    Posisi::create([
+                        'id'            => Str::uuid(),
                         'unit_kerja_id' => $unit->id,
-                        'nama_posisi'   => $p['nama'],
-                    ],
-                    [
-                        'id'             => Str::uuid(),
-                        'level_hierarki' => $p['level'],
-                        'is_active'      => true,
-                    ]
-                );
+                        'nama_posisi'   => $namaPosisi,
+                        'is_active'     => true,
+                    ]);
+                }
             }
         }
     }

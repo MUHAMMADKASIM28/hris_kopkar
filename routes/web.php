@@ -3,7 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DivisiController;
+use App\Http\Controllers\Admin\GolonganController;
+use App\Http\Controllers\Admin\PosisiController;
+use App\Http\Controllers\Admin\ShiftController;
+use App\Http\Controllers\Admin\UnitKerjaController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\HR\HRController;
 use App\Http\Controllers\HR\KaryawanController;
 use App\Http\Controllers\HR\PengajuanController as HRPengajuanController;
@@ -51,10 +58,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/wajib-ganti-sandi', [AuthController::class, 'processGantiPassword'])->name('password.update');
 
     // ==========================================
-    // PREVIEW UTJ (inline PDF — biar tidak kena IDM)
+    // PREVIEW UTJ (inline PDF)
     // ==========================================
     Route::get('/utj/preview/{filename}', function ($filename, \Illuminate\Http\Request $request) {
-    // File di storage selalu .pdf
         $baseName = pathinfo($filename, PATHINFO_FILENAME);
         $fullName = $baseName . '.pdf';
         $path = storage_path('app/public/utj/' . $fullName);
@@ -63,14 +69,10 @@ Route::middleware('auth')->group(function () {
             abort(404, 'File tidak ditemukan.');
         }
 
-        // Nama tampilan: dari query param, fallback ke nama file
         $displayName = $request->get('name', $baseName);
-
-        // Sanitize: hanya izinkan karakter aman untuk header
         $displayName = preg_replace('/[^\w\s\-\.\(\)\[\]]/', '', $displayName);
         $displayName = trim($displayName) ?: $baseName;
 
-        // Pastikan diakhiri .pdf
         if (!str_ends_with(strtolower($displayName), '.pdf')) {
             $displayName .= '.pdf';
         }
@@ -85,59 +87,57 @@ Route::middleware('auth')->group(function () {
     // ==========================================
     // ADMIN — hanya role:admin
     // ==========================================
-    Route::prefix('admin')->name('admin.')
-        ->middleware('role:admin')
-        ->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    
+        // DASHBOARD
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-            Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        // MASTER DIVISI
+        Route::get('/divisi', [DivisiController::class, 'index'])->name('divisi.index');
+        Route::post('/divisi', [DivisiController::class, 'store'])->name('divisi.store');
+        Route::put('/divisi/{id}', [DivisiController::class, 'update'])->name('divisi.update');
+        Route::delete('/divisi/{id}', [DivisiController::class, 'destroy'])->name('divisi.delete');
 
-            // ==========================================
-            // MASTER DIVISI
-            // ==========================================
-            Route::get('/divisi', [AdminController::class, 'divisi'])->name('divisi.index');
-            Route::post('/divisi', [AdminController::class, 'storeDivisi'])->name('divisi.store');
-            Route::put('/divisi/{id}', [AdminController::class, 'updateDivisi'])->name('divisi.update');
-            Route::delete('/divisi/{id}', [AdminController::class, 'deleteDivisi'])->name('divisi.delete');
+        // MASTER GOLONGAN
+        Route::get('/golongan', [GolonganController::class, 'index'])->name('golongan.index');
+        Route::post('/golongan', [GolonganController::class, 'store'])->name('golongan.store');
+        Route::put('/golongan/{id}', [GolonganController::class, 'update'])->name('golongan.update');
+        Route::delete('/golongan/{id}', [GolonganController::class, 'destroy'])->name('golongan.delete');
 
-            // ==========================================
-            // MASTER UNIT KERJA (LOKASI)
-            // ==========================================
-            Route::get('/unit-kerja', [AdminController::class, 'unitKerja'])->name('unit-kerja.index');
-            Route::post('/unit-kerja', [AdminController::class, 'storeUnitKerja'])->name('unit-kerja.store');
-            Route::put('/unit-kerja/{id}', [AdminController::class, 'updateUnitKerja'])->name('unit-kerja.update');
-            Route::delete('/unit-kerja/{id}', [AdminController::class, 'deleteUnitKerja'])->name('unit-kerja.delete');
+        // MASTER POSISI
+        Route::get('/posisi', [PosisiController::class, 'index'])->name('posisi.index');
+        Route::post('/posisi', [PosisiController::class, 'store'])->name('posisi.store');
+        Route::put('/posisi/{id}', [PosisiController::class, 'update'])->name('posisi.update');
+        Route::delete('/posisi/{id}', [PosisiController::class, 'destroy'])->name('posisi.delete');
 
-            // ==========================================
-            // MASTER POSISI (JABATAN)
-            // ==========================================
-            Route::get('/posisi', [AdminController::class, 'posisi'])->name('posisi.index');
-            Route::post('/posisi', [AdminController::class, 'storePosisi'])->name('posisi.store');
-            Route::put('/posisi/{id}', [AdminController::class, 'updatePosisi'])->name('posisi.update');
-            Route::delete('/posisi/{id}', [AdminController::class, 'deletePosisi'])->name('posisi.delete');
+        // MASTER SHIFT
+        Route::get('/shift', [ShiftController::class, 'index'])->name('shift.index');
+        Route::post('/shift', [ShiftController::class, 'store'])->name('shift.store');
+        Route::put('/shift/{id}', [ShiftController::class, 'update'])->name('shift.update');
+        Route::delete('/shift/{id}', [ShiftController::class, 'destroy'])->name('shift.delete');
 
-            // ==========================================
-            // MASTER GOLONGAN
-            // ==========================================
-            Route::get('/golongan', [AdminController::class, 'golongan'])->name('golongan.index');
-            Route::post('/golongan', [AdminController::class, 'storeGolongan'])->name('golongan.store');
-            Route::put('/golongan/{id}', [AdminController::class, 'updateGolongan'])->name('golongan.update');
-            Route::delete('/golongan/{id}', [AdminController::class, 'deleteGolongan'])->name('golongan.delete');
+        // MASTER UNIT KERJA
+        Route::get('/unit-kerja', [UnitKerjaController::class, 'index'])->name('unit-kerja.index');
+        Route::post('/unit-kerja', [UnitKerjaController::class, 'store'])->name('unit-kerja.store');
+        Route::put('/unit-kerja/{id}', [UnitKerjaController::class, 'update'])->name('unit-kerja.update');
+        Route::delete('/unit-kerja/{id}', [UnitKerjaController::class, 'destroy'])->name('unit-kerja.delete');
 
-            // ==========================================
-            // MASTER SHIFT
-            // ==========================================
-            Route::get('/shift', [AdminController::class, 'shift'])->name('shift.index');
-            Route::post('/shift', [AdminController::class, 'storeShift'])->name('shift.store');
-            Route::put('/shift/{id}', [AdminController::class, 'updateShift'])->name('shift.update');
-            Route::delete('/shift/{id}', [AdminController::class, 'deleteShift'])->name('shift.delete');
+        // MANAJEMEN AKUN PEGAWAI
+        Route::get('/user', [UserController::class, 'index'])->name('user.index');
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
-            // ==========================================
-            // MANAJEMEN AKUN
-            // ==========================================
-            Route::get('/users', [AdminController::class, 'usersIndex'])->name('users.index');
-            Route::post('/users/store', [AdminController::class, 'usersStore'])->name('users.store');
-            Route::post('/users/reset-password/{id}', [AdminController::class, 'usersResetPassword'])->name('users.reset-password');
-        });
+        // MANAJEMEN AKUN SISTEM (HR & ADMIN)
+        Route::get('/users/system', [UserController::class, 'systemUsers'])->name('users.system');
+        Route::post('/users/system', [UserController::class, 'storeSystemUser'])->name('users.system.store');
+        Route::delete('/users/system/{id}', [UserController::class, 'destroySystemUser'])->name('users.destroy-system');
+
+        // TEMPAT SAMPAH (RECYCLE BIN)
+        Route::get('/recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin.index');
+        Route::post('/recycle-bin/{model}/{id}/restore', [RecycleBinController::class, 'restore'])->name('recycle-bin.restore');
+        Route::delete('/recycle-bin/{model}/{id}/force-delete', [RecycleBinController::class, 'forceDelete'])->name('recycle-bin.force-delete');
+    });
 
     // ==========================================
     // HR — hanya role:hr
@@ -147,23 +147,57 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
 
             Route::get('/dashboard', [HRController::class, 'dashboard'])->name('dashboard');
+
+            // KARYAWAN
+            // Letakkan route export di ATAS resource agar tidak terbaca sebagai ID
+            Route::get('/karyawan/export/excel', [KaryawanController::class, 'exportExcel'])->name('karyawan.export-excel');
+            Route::get('/karyawan/export/pdf', [KaryawanController::class, 'exportPdf'])->name('karyawan.export-pdf');
             Route::resource('karyawan', KaryawanController::class);
 
-            // Pengajuan
+            // PENGAJUAN
             Route::prefix('pengajuan')->name('pengajuan.')->group(function () {
                 Route::get('/',              [HRPengajuanController::class, 'index'])->name('index');
+                // Letakkan export di ATAS wildcard {id}
+                Route::get('/export/excel',  [HRPengajuanController::class, 'exportExcel'])->name('export-excel');
+                Route::get('/export/pdf',    [HRPengajuanController::class, 'exportPdf'])->name('export-pdf');
+                
                 Route::get('/{id}',          [HRPengajuanController::class, 'show'])->name('show');
                 Route::post('/{id}/approve', [HRPengajuanController::class, 'approve'])->name('approve');
                 Route::post('/{id}/reject',  [HRPengajuanController::class, 'reject'])->name('reject');
             });
 
-            // Absensi
+            // ABSENSI
             Route::prefix('absensi')->name('absensi.')->group(function () {
-                Route::get('/',     [HRAbsensiController::class, 'index'])->name('index');
-                Route::get('/{id}', [HRAbsensiController::class, 'show'])->name('show');
+                Route::get('/',             [HRAbsensiController::class, 'index'])->name('index');
+                // Letakkan export di ATAS wildcard {id}
+                Route::get('/export/excel', [HRAbsensiController::class, 'exportExcel'])->name('export-excel');
+                Route::get('/export/pdf',   [HRAbsensiController::class, 'exportPdf'])->name('export-pdf');
+                Route::get('/export/rekap-excel', [HRAbsensiController::class, 'exportRekapExcel'])->name('export-rekap-excel');
+                Route::get('/export/rekap-pdf',   [HRAbsensiController::class, 'exportRekapPdf'])->name('export-rekap-pdf');
+                Route::get('/{id}',         [HRAbsensiController::class, 'show'])->name('show');
+            });
+
+            // KPI (Master)
+            Route::prefix('kpi')->name('kpi.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\HR\KpiController::class, 'index'])->name('index');
+                Route::post('/', [\App\Http\Controllers\HR\KpiController::class, 'store'])->name('store');
+                Route::put('/{id}', [\App\Http\Controllers\HR\KpiController::class, 'update'])->name('update');
+                Route::delete('/{id}', [\App\Http\Controllers\HR\KpiController::class, 'destroy'])->name('delete');
+            });
+
+            // KPI (Penilaian)
+            Route::prefix('kpi/evaluasi')->name('kpi.evaluasi.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\HR\KpiController::class, 'evaluasiIndex'])->name('index');
+                // TAMBAHKAN ROUTE EXPORT DI SINI
+                Route::get('/export-excel', [\App\Http\Controllers\HR\KpiController::class, 'exportExcel'])->name('export-excel');
+                Route::get('/export-pdf', [\App\Http\Controllers\HR\KpiController::class, 'exportPdf'])->name('export-pdf');
+                Route::get('/{karyawan_id}/form', [\App\Http\Controllers\HR\KpiController::class, 'evaluasiForm'])->name('form');
+                Route::post('/{karyawan_id}/store', [\App\Http\Controllers\HR\KpiController::class, 'evaluasiStore'])->name('store');
+                Route::post('/{karyawan_id}/unfinalize', [\App\Http\Controllers\HR\KpiController::class, 'unfinalize'])->name('unfinalize');
             });
         });
 
+        
     // ==========================================
     // KARYAWAN — role:admin,hr,karyawan + punya record karyawan
     // ==========================================
@@ -207,6 +241,10 @@ Route::middleware('auth')->group(function () {
 
             // UTJ
             Route::get('/utj', [UtjController::class, 'index'])->name('utj.index');
+
+            // KPI KARYAWAN
+            Route::get('/kpi', [\App\Http\Controllers\Karyawan\KpiController::class, 'index'])->name('kpi.index');
+            Route::get('/kpi/{id}', [\App\Http\Controllers\Karyawan\KpiController::class, 'show'])->name('kpi.show');
         });
 
 });

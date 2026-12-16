@@ -7,7 +7,7 @@
 @section('content')
 
   <!-- Greeting -->
-  <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+  <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-2">
     <div class="flex flex-col gap-1 min-w-0">
       <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold tracking-tight">
         Selamat Datang, {{ Auth::user()->name }}!
@@ -20,11 +20,141 @@
   </section>
 
   {{-- ========================================== --}}
+  {{-- GRID ATAS: NOTIFIKASI KONTRAK & WIDGET KPI --}}
+  {{-- ========================================== --}}
+  {{-- Hapus items-start agar kedua card tingginya sama (stretch) --}}
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+      
+      {{-- KIRI: PANEL NOTIFIKASI KONTRAK (Lebar 2 Kolom) --}}
+      <div class="lg:col-span-2">
+          @if($kontrak30Hari->count() > 0)
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full">
+                
+                {{-- Header Panel --}}
+                <div class="px-4 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-amber-500 text-[18px]">notifications_active</span>
+                        <h3 class="font-bold text-slate-800 text-[13px]">Notifikasi Masa Kontrak (≤ 30 Hari)</h3>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold border border-amber-200">
+                        {{ $kontrak30Hari->count() }} Karyawan
+                    </span>
+                </div>
+
+                {{-- Area List (max-h 154px pas untuk 2 data) --}}
+                <div class="overflow-y-auto custom-scrollbar max-h-[154px] flex-1">
+                    <div class="divide-y divide-slate-100">
+                        @foreach($kontrak30Hari as $k)
+                            @php
+                                $tmtDate = \Carbon\Carbon::parse($k->tmt_habis_kontrak)->startOfDay();
+                                $today = now()->startOfDay();
+                                $selisihHari = (int) $today->diffInDays($tmtDate, false);
+                                
+                                if ($selisihHari > 7) {
+                                    $statusWaktu = 'Sisa ' . $selisihHari . ' Hari';
+                                    $badgeColor = 'bg-amber-50 text-amber-700 border-amber-200';
+                                } elseif ($selisihHari > 0) {
+                                    $statusWaktu = 'Sisa ' . $selisihHari . ' Hari';
+                                    $badgeColor = 'bg-red-50 text-red-700 border-red-200';
+                                } elseif ($selisihHari === 0) {
+                                    $statusWaktu = 'Hari Ini';
+                                    $badgeColor = 'bg-red-50 text-red-700 border-red-200';
+                                } else {
+                                    $statusWaktu = 'Lewat ' . abs($selisihHari) . ' Hari';
+                                    $badgeColor = 'bg-red-100 text-red-800 border-red-300';
+                                }
+                            @endphp
+                            
+                            <a href="{{ route('hr.karyawan.show', $k->id) }}" class="flex items-start justify-between p-3 hover:bg-slate-50 transition-colors group">
+                                <div class="flex items-start gap-3 min-w-0 pr-4">
+                                    <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0 border border-slate-200 mt-0.5">
+                                        {{ strtoupper(substr($k->nama_lengkap, 0, 1)) }}
+                                    </div>
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="font-bold text-slate-800 text-sm group-hover:text-[#0b5e35] truncate">{{ $k->nama_lengkap }}</span>
+                                        <span class="text-[11px] text-slate-500 truncate">{{ $k->nik }} · {{ $k->status_karyawan }}</span>
+                                        <span class="text-[11px] text-slate-400 truncate">{{ $k->unitKerja->nama_unit ?? '-' }} · {{ $k->posisi->nama_posisi ?? '-' }}</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end shrink-0 mt-0.5">
+                                    <span class="text-[11px] font-mono text-slate-500 mb-1">{{ $tmtDate->translatedFormat('d M Y') }}</span>
+                                    <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold border {{ $badgeColor }}">
+                                        {{ $statusWaktu }}
+                                    </span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+          @else
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden h-full flex flex-col items-center justify-center p-6 text-center min-h-[193px]">
+                <span class="material-symbols-outlined text-4xl text-emerald-300 mb-2">verified</span>
+                <h3 class="font-bold text-slate-800 text-sm">Tidak Ada Kontrak Habis</h3>
+                <p class="text-xs text-slate-500 mt-1">Tidak ada masa kontrak karyawan yang berakhir dalam 30 hari ke depan.</p>
+            </div>
+          @endif
+      </div>
+
+      {{-- KANAN: WIDGET MONITORING KPI BULAN INI (Lebar 1 Kolom) --}}
+      <div class="lg:col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-full">
+          
+          {{-- Header: Judul dan Periode Sejajar --}}
+          <div class="px-4 py-2 border-b border-slate-200 bg-[#0b5e35]/5 flex items-center justify-between shrink-0">
+              <h3 class="font-bold text-[#0b5e35] text-[13px] flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px] text-[#0b5e35]">leaderboard</span>
+                  Penilaian KPI
+              </h3>
+              <p class="text-[10px] text-slate-500 uppercase tracking-wider font-bold">
+                  {{ \Carbon\Carbon::createFromFormat('Y-m', $periodeSekarang)->translatedFormat('F Y') }}
+              </p>
+          </div>
+          
+          {{-- Body KPI --}}
+          <div class="p-4 flex flex-col justify-between flex-1">
+              <div>
+                  <div class="flex items-end justify-between mb-1">
+                      <div>
+                          <div class="text-2xl font-bold text-slate-800">{{ $sudahDinilai }} <span class="text-xs text-slate-400 font-medium">/ {{ $totalKaryawanAktif }}</span></div>
+                          <div class="text-[11px] font-semibold text-slate-500">Karyawan dinilai</div>
+                      </div>
+                      <div class="text-right pb-1">
+                          <span class="text-lg font-bold {{ $persentaseKpi == 100 ? 'text-emerald-600' : 'text-amber-600' }}">{{ $persentaseKpi }}%</span>
+                      </div>
+                  </div>
+                  
+                  {{-- Progress Bar --}}
+                  <div class="w-full bg-slate-100 rounded-full h-2 mt-2 border border-slate-200">
+                      <div class="bg-[#0b5e35] h-2 rounded-full transition-all duration-500" style="width: {{ $persentaseKpi }}%"></div>
+                  </div>
+              </div>
+
+              {{-- Badge Status (Diperbesar agar sejajar dengan card kiri) --}}
+              @if($belumDinilai > 0)
+                  <a href="{{ route('hr.kpi.evaluasi.index', ['periode' => $periodeSekarang]) }}" 
+                     class="flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 py-2.5 px-3 rounded-lg border border-amber-200 transition-colors group mt-4">
+                      <span class="material-symbols-outlined text-[18px]">pending_actions</span>
+                      {{ $belumDinilai }} karyawan belum dinilai
+                      <span class="material-symbols-outlined text-[16px] ml-auto group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+                  </a>
+              @else
+                  <div class="flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50 py-2.5 px-3 rounded-lg border border-emerald-100 mt-4">
+                      <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                      Semua karyawan sudah dinilai
+                  </div>
+              @endif
+          </div>
+          
+      </div>
+
+  </div>
+
+  {{-- ========================================== --}}
   {{-- BANNER: PENGAJUAN MENUNGGU --}}
   {{-- ========================================== --}}
   @if($pengajuanMenunggu > 0)
     <a href="{{ route('hr.pengajuan.index') }}"
-        class="flex items-center gap-4 p-5 rounded-xl bg-amber-50 border-2 border-amber-300 hover:bg-amber-100 transition-colors">
+        class="flex items-center gap-4 p-5 rounded-xl bg-amber-50 border-2 border-amber-300 hover:bg-amber-100 transition-colors mb-4">
         <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center border border-amber-300 shrink-0">
             <span class="material-symbols-outlined text-2xl">pending_actions</span>
         </div>
@@ -41,9 +171,80 @@
   @endif
 
   {{-- ========================================== --}}
+  {{-- VISUALISASI DATA (STATISTIK) --}}
+  {{-- ========================================== --}}
+  <section class="mb-4">
+    <h2 class="text-sm font-bold text-slate-600 uppercase tracking-wider mb-3">Statistik Kepegawaian</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        
+        {{-- 1. Komposisi Divisi --}}
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0b5e35]">corporate_fare</span> Komposisi Divisi
+            </h3>
+            <div class="relative h-48 w-full flex justify-center">
+                <canvas id="chartDivisi"></canvas>
+            </div>
+        </div>
+
+        {{-- 2. Komposisi Seksi (Unit Kerja) --}}
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0b5e35]">schema</span> Komposisi Unit Kerja
+            </h3>
+            <div class="relative h-48 w-full">
+                <canvas id="chartUnit"></canvas>
+            </div>
+        </div>
+
+        {{-- 3. Komposisi Status Karyawan --}}
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0b5e35]">badge</span> Status Karyawan
+            </h3>
+            <div class="relative h-48 w-full flex justify-center">
+                <canvas id="chartStatus"></canvas>
+            </div>
+        </div>
+
+        {{-- 4. Komposisi Umur --}}
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0b5e35]">cake</span> Komposisi Umur
+            </h3>
+            <div class="relative h-48 w-full">
+                <canvas id="chartUmur"></canvas>
+            </div>
+        </div>
+
+        {{-- 5. Komposisi Jenis Kelamin --}}
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0b5e35]">wc</span> Komposisi Jenis Kelamin
+            </h3>
+            <div class="relative h-48 w-full flex justify-center">
+                <canvas id="chartGender"></canvas>
+            </div>
+        </div>
+
+        {{-- 6. Komposisi Pendidikan --}}
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0b5e35]">school</span> Komposisi Pendidikan
+            </h3>
+            <div class="relative h-48 w-full">
+                <canvas id="chartPendidikan"></canvas>
+            </div>
+        </div>
+
+    </div>
+  </section>
+
+  {{-- ========================================== --}}
   {{-- STATISTIK KEHADIRAN HARI INI --}}
   {{-- ========================================== --}}
-  <section>
+  <section class="mb-4">
     <h2 class="text-sm font-bold text-slate-600 uppercase tracking-wider mb-3">Kehadiran Hari Ini</h2>
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
 
@@ -97,7 +298,7 @@
   {{-- ========================================== --}}
   {{-- GRID 2 KOLOM: PENGAJUAN & LUAR RADIUS --}}
   {{-- ========================================== --}}
-  <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-4">
 
     {{-- PENGAJUAN MENUNGGU --}}
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -172,45 +373,118 @@
       @endif
     </div>
   </section>
-
-  {{-- ========================================== --}}
-  {{-- MASTER DATA --}}
-  {{-- ========================================== --}}
-  <section>
-    <h2 class="text-sm font-bold text-slate-600 uppercase tracking-wider mb-3">Master Data</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
-        <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Total Unit Kerja</div>
-          <div class="text-3xl font-bold text-slate-900 mt-1 font-['Plus_Jakarta_Sans']">{{ $totalUnit }}</div>
-        </div>
-        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#0b5e35] flex items-center justify-center">
-          <span class="material-symbols-outlined text-2xl">corporate_fare</span>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
-        <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Total Posisi</div>
-          <div class="text-3xl font-bold text-slate-900 mt-1 font-['Plus_Jakarta_Sans']">{{ $totalPosisi }}</div>
-        </div>
-        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-          <span class="material-symbols-outlined text-2xl">work</span>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
-        <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Total Golongan</div>
-          <div class="text-3xl font-bold text-slate-900 mt-1 font-['Plus_Jakarta_Sans']">{{ $totalGolongan }}</div>
-        </div>
-        <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-          <span class="material-symbols-outlined text-2xl">military_tech</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Palet Warna Hijau (Sesuai Tema)
+        const colors = ['#0b5e35', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0', '#d1fae5'];
+        
+        // Pengaturan default Chart.js
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // 1. Chart Divisi (Doughnut)
+        new Chart(document.getElementById('chartDivisi'), {
+            type: 'doughnut',
+            data: {
+                labels: {!! json_encode($komposisiDivisi->keys()) !!},
+                datasets: [{
+                    data: {!! json_encode($komposisiDivisi->values()) !!},
+                    backgroundColor: colors,
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' }
+        });
+
+        // 2. Chart Unit Kerja (Bar Horizontal)
+        new Chart(document.getElementById('chartUnit'), {
+            type: 'bar',
+            data: {
+                labels: {!! json_encode($komposisiUnit->keys()->map(fn($k) => Str::limit($k, 15))) !!},
+                datasets: [{
+                    label: 'Jumlah',
+                    data: {!! json_encode($komposisiUnit->values()) !!},
+                    backgroundColor: '#10b981',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { grid: { display: false } }, y: { grid: { display: false } } }
+            }
+        });
+
+        // 3. Chart Gender (Doughnut)
+        new Chart(document.getElementById('chartGender'), {
+            type: 'doughnut',
+            data: {
+                labels: {!! json_encode($komposisiGender->keys()) !!},
+                datasets: [{
+                    data: {!! json_encode($komposisiGender->values()) !!},
+                    backgroundColor: ['#0b5e35', '#a7f3d0'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' }
+        });
+
+        // 4. Chart Umur (Bar Vertikal)
+        new Chart(document.getElementById('chartUmur'), {
+            type: 'bar',
+            data: {
+                labels: {!! json_encode(array_keys($komposisiUmur)) !!},
+                datasets: [{
+                    label: 'Jumlah',
+                    data: {!! json_encode(array_values($komposisiUmur)) !!},
+                    backgroundColor: '#34d399',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } }
+            }
+        });
+
+        // 5. Chart Pendidikan (Bar Vertikal)
+        new Chart(document.getElementById('chartPendidikan'), {
+            type: 'bar',
+            data: {
+                labels: {!! json_encode($komposisiPendidikan->keys()) !!},
+                datasets: [{
+                    label: 'Jumlah',
+                    data: {!! json_encode($komposisiPendidikan->values()) !!},
+                    backgroundColor: '#10b981',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } }
+            }
+        });
+
+        // 6. Chart Status Karyawan (Doughnut)
+        new Chart(document.getElementById('chartStatus'), {
+            type: 'doughnut',
+            data: {
+                labels: {!! json_encode($komposisiStatus->keys()) !!},
+                datasets: [{
+                    data: {!! json_encode($komposisiStatus->values()) !!},
+                    backgroundColor: ['#0b5e35', '#34d399', '#a7f3d0'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' }
+        });
+    });
+</script>
+@endpush

@@ -5,15 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Posisi extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'unit_kerja_id',
         'nama_posisi',
-        'level_hierarki',
         'keterangan',
         'is_active',
         'utj_file',
@@ -79,5 +79,10 @@ class Posisi extends Model
         if ($size < 1024) return $size . ' B';
         if ($size < 1024 * 1024) return round($size / 1024, 1) . ' KB';
         return round($size / (1024 * 1024), 2) . ' MB';
+    }
+
+    public function kpiTemplates() 
+    { 
+        return $this->hasMany(KpiTemplate::class); 
     }
 }

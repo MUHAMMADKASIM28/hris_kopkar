@@ -5,12 +5,25 @@ namespace App\Http\Controllers\Karyawan;
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Shift;
+use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class AbsensiController extends Controller
 {
+    /**
+     * Helper: Cek apakah karyawan sedang Izin/Sakit/Cuti hari ini.
+     */
+    private function cekSedangIzin($karyawan)
+    {
+        return Pengajuan::where('karyawan_id', $karyawan->id)
+            ->where('status', 'disetujui')
+            ->where('tanggal_mulai', '<=', now()->toDateString())
+            ->where('tanggal_selesai', '>=', now()->toDateString())
+            ->exists();
+    }
+
     /**
      * Form absen masuk.
      */
@@ -23,7 +36,11 @@ class AbsensiController extends Controller
                 ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
         }
 
-        // Cek kalau sudah absen masuk hari ini
+        if ($this->cekSedangIzin($karyawan)) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sedang Izin/Sakit/Cuti hari ini. Tidak perlu absensi.');
+        }
+
         $sudahAbsen = Absensi::where('karyawan_id', $karyawan->id)
             ->where('tanggal', now()->toDateString())
             ->whereNotNull('jam_masuk')
@@ -35,30 +52,18 @@ class AbsensiController extends Controller
         }
 
         $kantor = $karyawan->unitKerja;
+        
+        // ==========================================
+        // LOGIKA BARU: Ambil shift khusus unit & global
+        // ==========================================
+        $unitKerjaId = $karyawan->unit_kerja_id;
 
-        // Ambil shift dari grup karyawan + grup kantor
-        $grupShift = $karyawan->grup_shift;
-
-        $shifts = Shift::where(function($q) use ($grupShift) {
-                $q->where('grup_shift', $grupShift);
-
-                // Kalau bukan kantor, tambahkan shift kantor juga
-                if ($grupShift !== 'kantor') {
-                    $q->orWhere('grup_shift', 'kantor');
-                }
+        $shifts = Shift::where(function($q) use ($unitKerjaId) {
+                $q->where('unit_kerja_id', $unitKerjaId) // Shift khusus unitnya
+                  ->orWhereNull('unit_kerja_id');       // ATAU Shift global (Day Shift, Jumat, dll)
             })
             ->where('is_active', true)
-            ->orderByRaw("
-                CASE grup_shift
-                    WHEN 'kantor' THEN 1
-                    WHEN 'pabrik' THEN 2
-                    WHEN 'swalayan' THEN 3
-                    WHEN 'kolam' THEN 4
-                    WHEN 'k3' THEN 5
-                    WHEN 'phoenam' THEN 6
-                    ELSE 7
-                END
-            ")
+            ->orderByRaw('unit_kerja_id IS NULL ASC') // Tampilkan shift khusus unit di atas, lalu global
             ->orderBy('jam_masuk')
             ->get();
 
@@ -79,7 +84,11 @@ class AbsensiController extends Controller
                 ->with('error', 'Akun Anda belum ditautkan dengan Data Karyawan HRIS.');
         }
 
-        // Cari absen yang belum pulang (termasuk shift lintas hari)
+        if ($this->cekSedangIzin($karyawan)) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sedang Izin/Sakit/Cuti hari ini. Tidak perlu absensi.');
+        }
+
         $absenHariIni = Absensi::with('shift')
             ->where('karyawan_id', $karyawan->id)
             ->whereNotNull('jam_masuk')
@@ -132,6 +141,17 @@ class AbsensiController extends Controller
      */
     public function store(Request $request)
     {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return back()->with('error', 'Data karyawan tidak ditemukan.');
+        }
+
+        if ($this->cekSedangIzin($karyawan)) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sedang Izin/Sakit/Cuti hari ini.');
+        }
+
         $request->validate([
             'shift_id'  => 'required|exists:shifts,id',
             'foto'      => 'required|image|mimes:jpeg,jpg,png|max:5120',
@@ -145,13 +165,6 @@ class AbsensiController extends Controller
             'foto.max'          => 'Ukuran foto maksimal 5MB.',
         ]);
 
-        $karyawan = Auth::user()->karyawan;
-
-        if (!$karyawan) {
-            return back()->with('error', 'Data karyawan tidak ditemukan.');
-        }
-
-        // Cek sudah absen atau belum
         $sudahAbsen = Absensi::where('karyawan_id', $karyawan->id)
             ->where('tanggal', now()->toDateString())
             ->whereNotNull('jam_masuk')
@@ -162,16 +175,12 @@ class AbsensiController extends Controller
                 ->with('warning', 'Anda sudah absen masuk hari ini.');
         }
 
-        // Ambil shift
         $shift = Shift::findOrFail($request->shift_id);
 
-        // Validasi: shift harus dari grup karyawan ATAU grup kantor
-        $allowedGroups = [$karyawan->grup_shift];
-        if ($karyawan->grup_shift !== 'kantor') {
-            $allowedGroups[] = 'kantor';
-        }
-
-        if (!in_array($shift->grup_shift, $allowedGroups)) {
+        // ==========================================
+        // VALIDASI BARU: Shift harus milik unitnya atau global
+        // ==========================================
+        if ($shift->unit_kerja_id !== null && $shift->unit_kerja_id !== $karyawan->unit_kerja_id) {
             return back()->with('error', 'Shift yang Anda pilih tidak valid untuk unit kerja Anda.');
         }
 
@@ -262,6 +271,17 @@ class AbsensiController extends Controller
      */
     public function storePulang(Request $request)
     {
+        $karyawan = Auth::user()->karyawan;
+
+        if (!$karyawan) {
+            return back()->with('error', 'Data karyawan tidak ditemukan.');
+        }
+
+        if ($this->cekSedangIzin($karyawan)) {
+            return redirect()->route('karyawan.dashboard')
+                ->with('warning', 'Anda sedang Izin/Sakit/Cuti hari ini.');
+        }
+
         $request->validate([
             'foto'      => 'required|image|mimes:jpeg,jpg,png|max:5120',
             'latitude'  => 'required|numeric',
@@ -272,13 +292,6 @@ class AbsensiController extends Controller
             'foto.max'      => 'Ukuran foto maksimal 5MB.',
         ]);
 
-        $karyawan = Auth::user()->karyawan;
-
-        if (!$karyawan) {
-            return back()->with('error', 'Data karyawan tidak ditemukan.');
-        }
-
-        // Cari absen yang belum pulang (termasuk shift lintas hari)
         $absenHariIni = Absensi::with('shift')
             ->where('karyawan_id', $karyawan->id)
             ->whereNotNull('jam_masuk')
@@ -435,7 +448,6 @@ class AbsensiController extends Controller
 
     /**
      * Detail absensi (karyawan).
-     * Karyawan hanya bisa lihat absennya sendiri.
      */
     public function show($id)
     {
