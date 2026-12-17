@@ -87,6 +87,7 @@ model WorkUnit {
   division   Division?  @relation(fields: [divisionId], references: [id], onDelete: SetNull)
   employees  Employee[]
   positions  Position[]
+  shifts     Shift[]
   createdAt  DateTime?  @map("created_at") @db.Timestamp(6)
   updatedAt  DateTime?  @map("updated_at") @db.Timestamp(6)
 
