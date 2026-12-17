@@ -70,7 +70,7 @@ Do not run `prisma db push` against the legacy database. Do not use `migrate res
 - PENGURUS: cross-unit read-only dashboards and reports; redact highly sensitive employee fields.
 - SDM: HR administration and request approvals.
 - KARYAWAN: own profile, attendance, requests and KPI only.
-- Only SDM (and SUPER_ADMIN as break-glass administration) may approve/reject requests. If strict SDM-only approval is required, remove the SUPER_ADMIN exception in the policy.
+- Only SDM may approve/reject requests. The RBAC seed intentionally does not grant approval/rejection permissions to SUPER_ADMIN or PENGURUS; enforce this again in the request service/policy.
 - Enforce object ownership and role checks on every API endpoint; UI hiding is not authorization.
 
 ## Known schema decisions to verify before first SQL migration
