@@ -39,6 +39,7 @@ async function getUniqueIndexes(client: pg.Client): Promise<UniqueIndex[]> {
              SELECT a.attname
                FROM unnest(ix.indkey) WITH ORDINALITY k(attnum, ord)
                JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum
+              WHERE k.ord <= ix.indnkeyatts
               ORDER BY k.ord
            )) AS columns,
            ix.indisprimary AS is_primary
