@@ -87,7 +87,7 @@ model WorkUnit {
   longitude Decimal?   @db.Decimal(10, 7)
   radius Int           @default(50) @map("radius_toleransi")
   deletedAt DateTime?  @map("deleted_at") @db.Timestamp(6)
-  division   Division?  @relation(fields: [divisionId], references: [id], onDelete: SetNull)
+  division   Division?  @relation(fields: [divisionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   employees  Employee[]
   positions  Position[]
   shifts     Shift[]
@@ -108,7 +108,7 @@ model Position {
   utjFileSize Int?       @map("utj_file_size")
   utjUploadedAt DateTime? @map("utj_uploaded_at") @db.Timestamp(6)
   deletedAt DateTime?    @map("deleted_at") @db.Timestamp(6)
-  workUnit  WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull)
+  workUnit  WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   employees Employee[]
   kpiTemplates KpiTemplate[]
   createdAt            DateTime?  @map("created_at") @db.Timestamp(6)
@@ -170,10 +170,10 @@ model Employee {
   updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   isActive             Boolean    @default(true) @map("is_active")
   deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
-  user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  workUnit             WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull)
-  position             Position?  @relation(fields: [positionId], references: [id], onDelete: SetNull)
-  grade                Grade?     @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  user                 User?       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workUnit             WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  position             Position?  @relation(fields: [positionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  grade                Grade?     @relation(fields: [gradeId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   attendances          Attendance[]
   requests             Request[]
   evaluations          KpiEvaluation[]
@@ -193,7 +193,7 @@ model Shift {
   deletedAt   DateTime?    @map("deleted_at") @db.Timestamp(6)
   isActive    Boolean      @default(true) @map("is_active")
   attendances Attendance[]
-  workUnit    WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict)
+  workUnit    WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   createdAt   DateTime?    @map("created_at") @db.Timestamp(6)
   updatedAt   DateTime?    @map("updated_at") @db.Timestamp(6)
 
@@ -226,8 +226,8 @@ model Attendance {
   checkoutDeltaMinutes Int? @map("menit_pulang_selisih")
   checkOutStatus String? @map("status_pulang") @db.VarChar(20)
   deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
-  employee             Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
-  shift                Shift?           @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  employee             Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  shift                Shift?           @relation(fields: [shiftId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@unique([employeeId, workDate])
   @@index([workDate, status])
@@ -250,8 +250,8 @@ model Request {
   createdAt      DateTime?     @map("created_at") @db.Timestamp(6)
   updatedAt      DateTime?     @map("updated_at") @db.Timestamp(6)
   deletedAt      DateTime?     @map("deleted_at") @db.Timestamp(6)
-  employee       Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
-  approvedBy     User?         @relation("RequestApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  employee       Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  approvedBy     User?         @relation("RequestApprover", fields: [approvedById], references: [id], onDelete: SetNull, onUpdate: NoAction)
   decisions      RequestDecision[]
 
   @@index([employeeId, status])
@@ -275,7 +275,7 @@ model RequestDecision {
 model KpiTemplate {
   id          String               @id @default(uuid()) @db.Uuid
   positionId  String               @map("posisi_id") @db.Uuid
-  position    Position             @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  position    Position             @relation(fields: [positionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   performanceArea String? @map("area_kinerja") @db.VarChar(255)
   name        String               @map("nama_kpi") @db.VarChar(255)
   objective   String?              @map("tujuan") @db.VarChar(255)
@@ -298,8 +298,8 @@ model KpiEvaluation {
   totalScore  Decimal              @default(0) @map("total_score") @db.Decimal(5, 2)
   status      String               @default("draft") @db.VarChar(255)
   evaluatedById String?            @map("evaluated_by") @db.Uuid
-  employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
-  evaluatedBy User?                @relation("Evaluator", fields: [evaluatedById], references: [id], onDelete: SetNull)
+  employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  evaluatedBy User?                @relation("Evaluator", fields: [evaluatedById], references: [id], onDelete: SetNull, onUpdate: NoAction)
   details     KpiEvaluationDetail[]
   createdAt   DateTime?            @map("created_at") @db.Timestamp(6)
   updatedAt   DateTime?            @map("updated_at") @db.Timestamp(6)
@@ -315,8 +315,8 @@ model KpiEvaluationDetail {
   templateId     String        @map("kpi_template_id") @db.Uuid
         realization    Decimal       @map("realisasi") @db.Decimal(5, 2)
   finalScore     Decimal       @map("skor_akhir") @db.Decimal(5, 2)
-  evaluation     KpiEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Restrict)
-  template       KpiTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  evaluation     KpiEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  template       KpiTemplate   @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   createdAt      DateTime?     @map("created_at") @db.Timestamp(6)
   updatedAt      DateTime?     @map("updated_at") @db.Timestamp(6)
 
