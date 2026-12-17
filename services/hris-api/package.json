@@ -3,14 +3,17 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "prisma:validate": "prisma validate --schema ../../prisma/schema.prisma",
     "prisma:format": "prisma format --schema ../../prisma/schema.prisma",
     "prisma:generate": "prisma generate --schema ../../prisma/schema.prisma",
     "prisma:migrate:dev": "prisma migrate dev --schema ../../prisma/schema.prisma",
     "prisma:migrate:deploy": "prisma migrate deploy --schema ../../prisma/schema.prisma",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preflight:source": "tsx scripts/source-preflight.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
@@ -21,6 +24,7 @@
     "@types/node": "^22.15.30",
     "@types/pg": "^8.15.5",
     "prisma": "6.19.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "tsx": "^4.19.3"
   }
 }
