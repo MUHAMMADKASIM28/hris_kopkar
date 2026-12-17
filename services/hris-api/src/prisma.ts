@@ -1,4 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+
+dotenv.config({ path: process.env.ENV_FILE ?? "../../.env" });
 import { PrismaClient } from "@prisma/client";
 
 const databaseUrl = process.env.PRISMA_DATABASE_URL;
