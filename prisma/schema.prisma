@@ -99,9 +99,15 @@ model WorkUnit {
 
 model Position {
   id        String     @id @default(uuid()) @db.Uuid
-  name      String
-  workUnitId String?   @db.Uuid
-  isActive  Boolean    @default(true)
+  name        String     @map("nama_posisi")
+  description String?    @map("keterangan") @db.Text
+  workUnitId String?     @map("unit_kerja_id") @db.Uuid
+  isActive  Boolean      @default(true) @map("is_active")
+  utjFile String?        @map("utj_file")
+  utjFileName String?    @map("utj_file_name")
+  utjFileSize Int?       @map("utj_file_size")
+  utjUploadedAt DateTime? @map("utj_uploaded_at") @db.Timestamp(6)
+  deletedAt DateTime?    @map("deleted_at") @db.Timestamp(6)
   workUnit  WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull)
   employees Employee[]
   kpiTemplates KpiTemplate[]
@@ -114,9 +120,13 @@ model Position {
 model Grade {
   id        String     @id @default(uuid()) @db.Uuid
   name      String     @map("nama_golongan")
+  description String? @map("keterangan")
+  isActive Boolean @default(true) @map("is_active")
+  point Int @map("poin_golongan")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
   employees Employee[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
 
   @@map("golongans")
 }
@@ -181,11 +191,11 @@ model Shift {
   crossesDay  Boolean      @default(false) @map("lintas_hari")
   workUnitId  String?      @map("unit_kerja_id") @db.Uuid
   deletedAt   DateTime?    @map("deleted_at") @db.Timestamp(6)
-  isActive    Boolean      @default(true)
+  isActive    Boolean      @default(true) @map("is_active")
   attendances Attendance[]
   workUnit    WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime?    @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime?    @map("updated_at") @db.Timestamp(6)
 
   @@map("shifts")
 }
@@ -271,7 +281,8 @@ model KpiTemplate {
   target      String
   formula     String?              @map("rumus")
   weight      Int                  @map("bobot")
-  isActive    Boolean              @default(true)
+  isActive    Boolean              @default(true) @map("is_active")
+  deletedAt   DateTime?             @map("deleted_at") @db.Timestamp(6)
   details     KpiEvaluationDetail[]
   createdAt   DateTime?            @map("created_at") @db.Timestamp(6)
   updatedAt   DateTime?            @map("updated_at") @db.Timestamp(6)
@@ -289,8 +300,9 @@ model KpiEvaluation {
   employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   evaluatedBy User?                @relation("Evaluator", fields: [evaluatedById], references: [id], onDelete: SetNull)
   details     KpiEvaluationDetail[]
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  createdAt   DateTime?            @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime?            @map("updated_at") @db.Timestamp(6)
+  deletedAt   DateTime?            @map("deleted_at") @db.Timestamp(6)
 
   @@index([employeeId, period])
   @@map("kpi_evaluations")
@@ -346,8 +358,8 @@ model LegalKoperasi {
   fileMime String? @map("file_mime")
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
-  createdAt DateTime? @map("created_at")
-  updatedAt DateTime? @map("updated_at")
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   @@map("legal_koperasis")
 }
 model LegalPerizinan {
@@ -365,8 +377,8 @@ model LegalPerizinan {
   fileMime String? @map("file_mime")
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
-  createdAt DateTime? @map("created_at")
-  updatedAt DateTime? @map("updated_at")
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   @@map("legal_perizinans")
 }
 model LegalKetenagakerjaan {
@@ -385,8 +397,8 @@ model LegalKetenagakerjaan {
   fileMime String? @map("file_mime")
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
-  createdAt DateTime? @map("created_at")
-  updatedAt DateTime? @map("updated_at")
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   @@map("legal_ketenagakerjaans")
 }
 model LegalKontrak {
@@ -408,8 +420,8 @@ model LegalKontrak {
   fileMime String? @map("file_mime")
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
-  createdAt DateTime? @map("created_at")
-  updatedAt DateTime? @map("updated_at")
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   @@map("legal_kontraks")
 }
 model LegalSurat {
@@ -427,8 +439,8 @@ model LegalSurat {
   fileMime String? @map("file_mime")
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
-  createdAt DateTime? @map("created_at")
-  updatedAt DateTime? @map("updated_at")
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   @@map("legal_surats")
 }
 model LegalFormatSurat {
@@ -441,7 +453,7 @@ model LegalFormatSurat {
   fileSize Int? @map("file_size")
   fileMime String? @map("file_mime")
   uploadedById String? @map("uploaded_by") @db.Uuid
-  createdAt DateTime? @map("created_at")
-  updatedAt DateTime? @map("updated_at")
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   @@map("legal_format_surats")
 }
