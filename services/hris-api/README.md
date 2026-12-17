@@ -13,7 +13,7 @@ This is the isolated Node.js/TypeScript workspace for the Prisma-backed HRIS ser
 
 Keep Laravel's existing `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` unchanged.
 
-Add locally to the repository-root `.env`:
+Add locally to the repository-root `.env` (the scripts load it from the service workspace):
 
 ```dotenv
 PRISMA_DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/hris_v2?schema=public"
@@ -31,6 +31,7 @@ npm install
 npm run prisma:validate
 npm run prisma:generate
 npm run typecheck
+npm run prisma:seed
 ```
 
 No install, schema validation, migration, or data transfer has been run by the GitHub connector. Run validation in CI or a trusted development environment first.
@@ -38,10 +39,10 @@ No install, schema validation, migration, or data transfer has been run by the G
 ## Read-only source preflight
 
 ```sh
-npx tsx scripts/source-preflight.ts
+npm run preflight:source
 ```
 
-The preflight script only performs SELECT queries inside a READ ONLY transaction. It reports available legacy table counts and duplicate employee/day attendance and employee/period KPI groups. It does not write to the source database.
+The preflight script only performs SELECT queries inside a READ ONLY transaction. It uses `SOURCE_DATABASE_URL` and must be supplied a SELECT-only source account. It reports available legacy table counts and duplicate employee/day attendance and employee/period KPI groups. It does not write to the source database.
 
 ## Migration guardrails
 
