@@ -307,9 +307,106 @@ model AuditLog {
 }
 
 // Legacy legal document tables retained as separate models.
-model LegalKoperasi { id String @id @default(uuid()) @db.Uuid; documentType String @map("jenis_dokumen"); documentNumber String? @map("nomor_dokumen"); documentDate DateTime? @map("tanggal_dokumen") @db.Date; cooperativeName String? @map("nama_koperasi"); issuingOfficer String? @map("pejabat_penerbit"); status String @default("Aktif"); validityPeriod String? @map("masa_berlaku"); amendmentNumber Int? @map("perubahan_ke"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_koperasis") }
-model LegalPerizinan { id String @id @default(uuid()) @db.Uuid; permitCategory String @map("kategori_perizinan"); documentType String @map("jenis_dokumen"); documentNumber String? @map("nomor_dokumen"); issueDate DateTime? @map("tanggal_terbit") @db.Date; validityPeriod String? @map("masa_berlaku"); issuingAgency String? @map("instansi_penerbit"); status String @default("Aktif"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_perizinans") }
-model LegalKetenagakerjaan { id String @id @default(uuid()) @db.Uuid; category String @map("kategori"); documentType String @map("jenis_dokumen"); documentNumber String? @map("nomor_dokumen"); employeeId String? @map("karyawan_id") @db.Uuid; manualEmployeeName String? @map("nama_karyawan_manual"); positionName String? @map("jabatan"); documentDate DateTime? @map("tanggal_dokumen") @db.Date; status String @default("Aktif"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_ketenagakerjaans") }
-model LegalKontrak { id String @id @default(uuid()) @db.Uuid; documentType String @map("jenis_dokumen"); category String; documentNumber String? @map("nomor_dokumen"); partyOne String? @map("pihak_1"); partyTwo String? @map("pihak_2"); agreementDate DateTime? @map("tanggal_perjanjian") @db.Date; startDate DateTime? @map("tanggal_mulai") @db.Date; endDate DateTime? @map("tanggal_berakhir") @db.Date; duration String? @map("jangka_waktu"); status String @default("Aktif"); workUnitId String? @map("unit_kerja_id") @db.Uuid; filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_kontraks") }
-model LegalSurat { id String @id @default(uuid()) @db.Uuid; category String; letterType String @map("jenis_surat"); letterNumber String? @map("nomor_surat"); letterDate DateTime? @map("tanggal_surat") @db.Date; relatedParty String? @map("pihak_terkait"); subject String? @map("perihal"); status String @default("Aktif"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_surats") }
-model LegalFormatSurat { id String @id @default(uuid()) @db.Uuid; name String @map("nama"); category String?; description String? @map("keterangan") @db.Text; filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_format_surats") }
+model LegalKoperasi { id String @id @default(uuid()) @db.Uuid
+  documentType String @map("jenis_dokumen")
+  documentNumber String? @map("nomor_dokumen")
+  documentDate DateTime? @map("tanggal_dokumen") @db.Date
+  cooperativeName String? @map("nama_koperasi")
+  issuingOfficer String? @map("pejabat_penerbit")
+  status String @default("Aktif")
+  validityPeriod String? @map("masa_berlaku")
+  amendmentNumber Int? @map("perubahan_ke")
+  filePath String? @map("file_path")
+  fileName String? @map("file_name")
+  fileSize Int? @map("file_size")
+  fileMime String? @map("file_mime")
+  notes String? @map("keterangan") @db.Text
+  uploadedById String? @map("uploaded_by") @db.Uuid
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
+  @@map("legal_koperasis") }
+model LegalPerizinan { id String @id @default(uuid()) @db.Uuid
+  permitCategory String @map("kategori_perizinan")
+  documentType String @map("jenis_dokumen")
+  documentNumber String? @map("nomor_dokumen")
+  issueDate DateTime? @map("tanggal_terbit") @db.Date
+  validityPeriod String? @map("masa_berlaku")
+  issuingAgency String? @map("instansi_penerbit")
+  status String @default("Aktif")
+  filePath String? @map("file_path")
+  fileName String? @map("file_name")
+  fileSize Int? @map("file_size")
+  fileMime String? @map("file_mime")
+  notes String? @map("keterangan") @db.Text
+  uploadedById String? @map("uploaded_by") @db.Uuid
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
+  @@map("legal_perizinans") }
+model LegalKetenagakerjaan { id String @id @default(uuid()) @db.Uuid
+  category String @map("kategori")
+  documentType String @map("jenis_dokumen")
+  documentNumber String? @map("nomor_dokumen")
+  employeeId String? @map("karyawan_id") @db.Uuid
+  manualEmployeeName String? @map("nama_karyawan_manual")
+  positionName String? @map("jabatan")
+  documentDate DateTime? @map("tanggal_dokumen") @db.Date
+  status String @default("Aktif")
+  filePath String? @map("file_path")
+  fileName String? @map("file_name")
+  fileSize Int? @map("file_size")
+  fileMime String? @map("file_mime")
+  notes String? @map("keterangan") @db.Text
+  uploadedById String? @map("uploaded_by") @db.Uuid
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
+  @@map("legal_ketenagakerjaans") }
+model LegalKontrak { id String @id @default(uuid()) @db.Uuid
+  documentType String @map("jenis_dokumen")
+  category String
+  documentNumber String? @map("nomor_dokumen")
+  partyOne String? @map("pihak_1")
+  partyTwo String? @map("pihak_2")
+  agreementDate DateTime? @map("tanggal_perjanjian") @db.Date
+  startDate DateTime? @map("tanggal_mulai") @db.Date
+  endDate DateTime? @map("tanggal_berakhir") @db.Date
+  duration String? @map("jangka_waktu")
+  status String @default("Aktif")
+  workUnitId String? @map("unit_kerja_id") @db.Uuid
+  filePath String? @map("file_path")
+  fileName String? @map("file_name")
+  fileSize Int? @map("file_size")
+  fileMime String? @map("file_mime")
+  notes String? @map("keterangan") @db.Text
+  uploadedById String? @map("uploaded_by") @db.Uuid
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
+  @@map("legal_kontraks") }
+model LegalSurat { id String @id @default(uuid()) @db.Uuid
+  category String
+  letterType String @map("jenis_surat")
+  letterNumber String? @map("nomor_surat")
+  letterDate DateTime? @map("tanggal_surat") @db.Date
+  relatedParty String? @map("pihak_terkait")
+  subject String? @map("perihal")
+  status String @default("Aktif")
+  filePath String? @map("file_path")
+  fileName String? @map("file_name")
+  fileSize Int? @map("file_size")
+  fileMime String? @map("file_mime")
+  notes String? @map("keterangan") @db.Text
+  uploadedById String? @map("uploaded_by") @db.Uuid
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
+  @@map("legal_surats") }
+model LegalFormatSurat { id String @id @default(uuid()) @db.Uuid
+  name String @map("nama")
+  category String?
+  description String? @map("keterangan") @db.Text
+  filePath String? @map("file_path")
+  fileName String? @map("file_name")
+  fileSize Int? @map("file_size")
+  fileMime String? @map("file_mime")
+  uploadedById String? @map("uploaded_by") @db.Uuid
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
+  @@map("legal_format_surats") }
