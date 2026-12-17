@@ -114,10 +114,10 @@ try {
   }>(`SELECT con.conname AS constraint_name,
              child.relname AS child_table,
              parent.relname AS parent_table,
-             ARRAY(SELECT a.attname FROM unnest(con.conkey) WITH ORDINALITY k(attnum,ord)
-                   JOIN pg_attribute a ON a.attrelid=child.oid AND a.attnum=k.attnum ORDER BY k.ord) AS child_columns,
-             ARRAY(SELECT a.attname FROM unnest(con.confkey) WITH ORDINALITY k(attnum,ord)
-                   JOIN pg_attribute a ON a.attrelid=parent.oid AND a.attnum=k.attnum ORDER BY k.ord) AS parent_columns
+             to_json(ARRAY(SELECT a.attname FROM unnest(con.conkey) WITH ORDINALITY k(attnum,ord)
+                   JOIN pg_attribute a ON a.attrelid=child.oid AND a.attnum=k.attnum ORDER BY k.ord)) AS child_columns,
+             to_json(ARRAY(SELECT a.attname FROM unnest(con.confkey) WITH ORDINALITY k(attnum,ord)
+                   JOIN pg_attribute a ON a.attrelid=parent.oid AND a.attnum=k.attnum ORDER BY k.ord)) AS parent_columns
         FROM pg_constraint con
         JOIN pg_class child ON child.oid=con.conrelid
         JOIN pg_namespace child_ns ON child_ns.oid=child.relnamespace
