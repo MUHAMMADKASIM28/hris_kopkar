@@ -1,0 +1,352 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("PRISMA_DATABASE_URL")
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  PERMISSION
+  SICK
+  ABSENT
+}
+
+enum LocationStatus {
+  IN_RADIUS
+  OUTSIDE_RADIUS
+  NOT_CHECKED
+}
+
+enum RequestType {
+  PERMISSION
+  SICK
+  LEAVE
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum KpiStatus {
+  DRAFT
+  FINAL
+}
+
+model User {
+  id                String      @id @default(uuid()) @db.Uuid
+  name              String
+  email             String      @unique
+  password          String
+  roleId            String      @db.Uuid
+  mustChangePassword Boolean    @default(false)
+  lastLoginAt       DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  role              Role        @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  employee          Employee?
+  approvedRequests  Request[]   @relation("RequestApprover")
+  auditLogs         AuditLog[]
+  evaluations       KpiEvaluation[] @relation("Evaluator")
+
+  @@map("users")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique
+  name        String
+  description String?
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model Division {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String     @unique
+  code      String?    @unique
+  isActive  Boolean    @default(true)
+  workUnits WorkUnit[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("divisions")
+}
+
+model WorkUnit {
+  id         String     @id @default(uuid()) @db.Uuid
+  name       String
+  code       String?    @unique
+  divisionId String?    @db.Uuid
+  isActive   Boolean    @default(true)
+  division   Division?  @relation(fields: [divisionId], references: [id], onDelete: SetNull)
+  employees  Employee[]
+  positions  Position[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@map("work_units")
+}
+
+model Position {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String
+  workUnitId String?   @db.Uuid
+  isActive  Boolean    @default(true)
+  workUnit  WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull)
+  employees Employee[]
+  kpiTemplates KpiTemplate[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("positions")
+}
+
+model Grade {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String
+  employees Employee[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("grades")
+}
+
+model Employee {
+  id                  String      @id @default(uuid()) @db.Uuid
+  userId              String?     @unique @db.Uuid
+  employeeNumber      String      @unique
+  nationalId          String?     @unique
+  fullName            String
+  birthPlace          String?
+  birthDate           DateTime?   @db.Date
+  gender              Gender?
+  religion            String?
+  maritalStatus       String?
+  motherName          String?
+  address             String?
+  phone               String?
+  personalEmail       String?
+  education           String?
+  major               String?
+  bpjsEmployment      String?
+  bpjsHealth          String?
+  bankName            String?
+  bankAccountNumber   String?
+  employmentStatus    String?
+  positionType        String?
+  joinDate             DateTime?  @db.Date
+  permanentDate        DateTime?  @db.Date
+  retirementDate       DateTime?  @db.Date
+  contractStartDate    DateTime?  @db.Date
+  contractEndDate      DateTime?  @db.Date
+  workUnitId           String?    @db.Uuid
+  positionId           String?    @db.Uuid
+  gradeId              String?    @db.Uuid
+  isActive             Boolean    @default(true)
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+  user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  workUnit             WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull)
+  position             Position?  @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  grade                Grade?     @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  attendances          Attendance[]
+  requests             Request[]
+  evaluations          KpiEvaluation[]
+
+  @@index([workUnitId])
+  @@index([fullName])
+  @@map("employees")
+}
+
+model Shift {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String
+  startTime   DateTime     @db.Time(0)
+  endTime     DateTime     @db.Time(0)
+  crossesDay  Boolean      @default(false)
+  groupName   String?
+  isActive    Boolean      @default(true)
+  attendances Attendance[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("shifts")
+}
+
+model Attendance {
+  id                  String           @id @default(uuid()) @db.Uuid
+  employeeId          String           @db.Uuid
+  shiftId             String?          @db.Uuid
+  shiftNameSnapshot   String?
+  workDate            DateTime         @db.Date
+  checkInAt            DateTime?
+  checkOutAt           DateTime?
+  checkInPhotoPath     String?
+  checkOutPhotoPath    String?
+  checkInLatitude      Decimal?         @db.Decimal(10, 7)
+  checkInLongitude     Decimal?         @db.Decimal(10, 7)
+  checkOutLatitude     Decimal?         @db.Decimal(10, 7)
+  checkOutLongitude    Decimal?         @db.Decimal(10, 7)
+  checkInDistance      Int?
+  checkOutDistance     Int?
+  checkInLocation      LocationStatus   @default(NOT_CHECKED)
+  checkOutLocation     LocationStatus   @default(NOT_CHECKED)
+  status               AttendanceStatus @default(PRESENT)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  employee             Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  shift                Shift?           @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+
+  @@unique([employeeId, workDate])
+  @@index([workDate, status])
+  @@map("attendances")
+}
+
+model Request {
+  id             String        @id @default(uuid()) @db.Uuid
+  employeeId     String        @db.Uuid
+  type           RequestType
+  startDate      DateTime      @db.Date
+  endDate        DateTime      @db.Date
+  reason         String
+  attachmentPath String?
+  extraData      Json?
+  status         RequestStatus @default(PENDING)
+  hrNote         String?
+  approvedById   String?       @db.Uuid
+  approvedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  employee       Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  approvedBy     User?         @relation("RequestApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  decisions      RequestDecision[]
+
+  @@index([employeeId, status])
+  @@index([startDate, endDate])
+  @@map("requests")
+}
+
+model RequestDecision {
+  id          String        @id @default(uuid()) @db.Uuid
+  requestId   String        @db.Uuid
+  actorId     String        @db.Uuid
+  decision    RequestStatus
+  note        String?
+  decidedAt   DateTime      @default(now())
+  request     Request       @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, decidedAt])
+  @@map("request_decisions")
+}
+
+model KpiTemplate {
+  id          String               @id @default(uuid()) @db.Uuid
+  positionId  String               @db.Uuid
+  position    Position             @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  performanceArea String
+  name        String
+  objective   String?
+  target      String?
+  formula     String?
+  weight      Int
+  isActive    Boolean              @default(true)
+  details     KpiEvaluationDetail[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@map("kpi_templates")
+}
+
+model KpiEvaluation {
+  id          String               @id @default(uuid()) @db.Uuid
+  employeeId  String               @db.Uuid
+  period      String
+  totalScore  Decimal              @default(0) @db.Decimal(5, 2)
+  status      KpiStatus            @default(DRAFT)
+  evaluatedById String?            @db.Uuid
+  employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  evaluatedBy User?                @relation("Evaluator", fields: [evaluatedById], references: [id], onDelete: SetNull)
+  details     KpiEvaluationDetail[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@unique([employeeId, period])
+  @@map("kpi_evaluations")
+}
+
+model KpiEvaluationDetail {
+  id             String        @id @default(uuid()) @db.Uuid
+  evaluationId   String        @db.Uuid
+  templateId     String        @db.Uuid
+  templateName   String
+  targetSnapshot String?
+  weightSnapshot Int
+  realization    Decimal       @db.Decimal(8, 2)
+  finalScore     Decimal       @db.Decimal(8, 2)
+  evaluation     KpiEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Restrict)
+  template       KpiTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([evaluationId, templateId])
+  @@map("kpi_evaluation_details")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorId     String?  @db.Uuid
+  action      String
+  entityType  String
+  entityId    String?
+  beforeData  Json?
+  afterData   Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  actor       User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
