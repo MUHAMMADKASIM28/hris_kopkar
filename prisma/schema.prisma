@@ -15,9 +15,9 @@ model User {
   legacyRole        String      @default("karyawan") @map("role")
   roleId            String?     @map("role_id") @db.Uuid
   mustChangePassword Boolean    @default(true) @map("must_change_password")
-  lastLoginAt       DateTime?
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
+  lastLoginAt       DateTime?   @map("last_login_at") @db.Timestamp(6)
+  createdAt         DateTime?   @map("created_at") @db.Timestamp(6)
+  updatedAt         DateTime?   @map("updated_at") @db.Timestamp(6)
   role              Role?       @relation(fields: [roleId], references: [id], onDelete: Restrict)
   employee          Employee?
   approvedRequests  Request[]   @relation("RequestApprover")
@@ -63,10 +63,12 @@ model Division {
   id        String     @id @default(uuid()) @db.Uuid
   name      String     @map("nama_divisi")
   code      String?    @map("kode")
-  isActive  Boolean    @default(true)
+  isActive  Boolean    @default(true) @map("is_active")
+  description String?  @map("keterangan") @db.Text
+  deletedAt DateTime?  @map("deleted_at") @db.Timestamp(6)
   workUnits WorkUnit[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt DateTime?  @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime?  @map("updated_at") @db.Timestamp(6)
 
   @@map("divisis")
 }
@@ -76,12 +78,17 @@ model WorkUnit {
   name       String     @map("nama_unit")
   code       String?
   divisionId String?    @map("divisi_id") @db.Uuid
-  isActive   Boolean    @default(true)
+  isActive   Boolean    @default(true) @map("is_active")
+  description String?   @map("keterangan") @db.Text
+  latitude Decimal?    @db.Decimal(10, 7)
+  longitude Decimal?   @db.Decimal(10, 7)
+  radius Int           @default(50) @map("radius_toleransi")
+  deletedAt DateTime?  @map("deleted_at") @db.Timestamp(6)
   division   Division?  @relation(fields: [divisionId], references: [id], onDelete: SetNull)
   employees  Employee[]
   positions  Position[]
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  createdAt  DateTime?  @map("created_at") @db.Timestamp(6)
+  updatedAt  DateTime?  @map("updated_at") @db.Timestamp(6)
 
   @@map("unit_kerjas")
 }
@@ -116,32 +123,37 @@ model Employee {
   employeeNumber      String      @unique @map("nik")
   nationalId          String?     @unique @map("nik_ktp")
   fullName            String      @map("nama_lengkap")
-  birthPlace          String?
+  birthPlace          String?     @map("tempat_lahir")
   birthDate           DateTime?   @db.Date
   gender              String?     @map("jenis_kelamin")
-  religion            String?
-  maritalStatus       String?
-  motherName          String?
+  religion            String?     @db.VarChar(255)
+  maritalStatus       String?     @map("status_pernikahan")
+  motherName          String?     @map("nama_ibu_kandung")
   address             String?
-  phone               String?
-  personalEmail       String?
-  education           String?
-  major               String?
-  bpjsEmployment      String?
-  bpjsHealth          String?
-  bankName            String?
-  bankAccountNumber   String?
-  employmentStatus    String?
-  positionType        String?
-  joinDate             DateTime?  @db.Date
-  permanentDate        DateTime?  @db.Date
-  retirementDate       DateTime?  @db.Date
-  contractStartDate    DateTime?  @db.Date
-  contractEndDate      DateTime?  @db.Date
+  phone               String?     @map("no_telp")
+  personalEmail       String?     @map("email")
+  education           String?     @map("jenjang_pendidikan")
+  major               String?     @map("jurusan")
+  bpjsEmployment      String?     @map("no_bpjs_tk")
+  bpjsHealth          String?     @map("no_bpjs_kesehatan")
+  bankName            String?     @map("nama_bank")
+  bankAccountNumber   String?     @map("nomor_rekening")
+  employmentStatus    String?     @map("status_karyawan")
+  positionType        String?     @map("tipe_jabatan")
+  joinDate             DateTime?  @map("tmt_masuk") @db.Date
+  permanentDate        DateTime?  @map("tmt_organik") @db.Date
+  retirementDate       DateTime?  @map("tmt_pensiun") @db.Date
+  contractStartDate    DateTime?  @map("tmt_kontrak") @db.Date
+  contractEndDate      DateTime?  @map("tmt_habis_kontrak") @db.Date
   workUnitId           String?    @map("unit_kerja_id") @db.Uuid
   positionId           String?    @map("posisi_id") @db.Uuid
   gradeId              String?    @map("golongan_id") @db.Uuid
-  isActive             Boolean    @default(true)
+  directorate String? @map("direktorat")
+  legacyDivision String? @map("divisi")
+  section String? @map("seksi")
+  legacyWorkUnit String? @map("unit_kerja")
+  isActive             Boolean    @default(true) @map("is_active")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
   createdAt            DateTime   @default(now())
   updatedAt            DateTime   @updatedAt
   user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -163,9 +175,11 @@ model Shift {
   startTime   DateTime     @db.Time(0)
   endTime     DateTime     @db.Time(0)
   crossesDay  Boolean      @default(false) @map("lintas_hari")
-  groupName   String?
+  workUnitId  String?      @map("unit_kerja_id") @db.Uuid
+  deletedAt   DateTime?    @map("deleted_at") @db.Timestamp(6)
   isActive    Boolean      @default(true)
   attendances Attendance[]
+  workUnit    WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
@@ -175,7 +189,7 @@ model Shift {
 model Attendance {
   id                  String           @id @default(uuid()) @db.Uuid
   employeeId          String           @map("karyawan_id") @db.Uuid
-  shiftId             String?          @db.Uuid
+  shiftId             String?          @map("shift_id") @db.Uuid
   shiftNameSnapshot   String?          @map("shift_nama")
   workDate            DateTime         @map("tanggal") @db.Date
   checkInAt            DateTime?        @map("jam_masuk") @db.Time(0)
@@ -191,8 +205,13 @@ model Attendance {
   checkInLocation      String?          @map("status_lokasi_masuk")
   checkOutLocation     String?          @map("status_lokasi_pulang")
   status               String @default("Hadir")
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
+  createdAt            DateTime?        @map("created_at") @db.Timestamp(6)
+  updatedAt            DateTime?        @map("updated_at") @db.Timestamp(6)
+  lateMinutes Int? @map("menit_terlambat")
+  checkInStatus String? @map("status_masuk")
+  checkoutDeltaMinutes Int? @map("menit_pulang_selisih")
+  checkOutStatus String? @map("status_pulang")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
   employee             Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   shift                Shift?           @relation(fields: [shiftId], references: [id], onDelete: SetNull)
 
@@ -213,9 +232,9 @@ model Request {
   status         String        @default("menunggu")
   hrNote         String?       @map("catatan_hr")
   approvedById   String?       @map("approved_by") @db.Uuid
-  approvedAt     DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  approvedAt     DateTime?    @map("approved_at") @db.Timestamp(6)
+  createdAt      DateTime?     @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime?     @map("updated_at") @db.Timestamp(6)
   employee       Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   approvedBy     User?         @relation("RequestApprover", fields: [approvedById], references: [id], onDelete: SetNull)
   decisions      RequestDecision[]
@@ -250,8 +269,8 @@ model KpiTemplate {
   weight      Int                  @map("bobot")
   isActive    Boolean              @default(true)
   details     KpiEvaluationDetail[]
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  createdAt   DateTime?            @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime?            @map("updated_at") @db.Timestamp(6)
 
   @@map("kpi_templates")
 }
@@ -260,16 +279,16 @@ model KpiEvaluation {
   id          String               @id @default(uuid()) @db.Uuid
   employeeId  String               @map("karyawan_id") @db.Uuid
   period      String               @map("periode")
-  totalScore  Decimal              @default(0) @db.Decimal(5, 2)
+  totalScore  Decimal              @default(0) @map("total_score") @db.Decimal(5, 2)
   status      String               @default("draft")
-  evaluatedById String?            @db.Uuid
+  evaluatedById String?            @map("evaluated_by") @db.Uuid
   employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   evaluatedBy User?                @relation("Evaluator", fields: [evaluatedById], references: [id], onDelete: SetNull)
   details     KpiEvaluationDetail[]
   createdAt   DateTime             @default(now())
   updatedAt   DateTime             @updatedAt
 
-  @@unique([employeeId, period])
+  @@index([employeeId, period])
   @@map("kpi_evaluations")
 }
 
@@ -281,10 +300,10 @@ model KpiEvaluationDetail {
   finalScore     Decimal       @map("skor_akhir") @db.Decimal(5, 2)
   evaluation     KpiEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Restrict)
   template       KpiTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdAt      DateTime?     @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime?     @map("updated_at") @db.Timestamp(6)
 
-  @@unique([evaluationId, templateId])
+  @@index([evaluationId, templateId])
   @@map("kpi_evaluation_details")
 }
 
