@@ -126,9 +126,7 @@ try {
     .filter((table) => targetTableSet.has(table) && table !== "_prisma_migrations")
     .sort();
 
-  const sourceColumnMap = new Map<string, Column>();
   const targetColumnMap = new Map<string, Column>();
-  for (const column of sourceColumns.rows) sourceColumnMap.set(`${column.table_name}.${column.column_name}`, column);
   for (const column of targetColumns.rows) targetColumnMap.set(`${column.table_name}.${column.column_name}`, column);
 
   const pkNames = (rows: PrimaryKey[], table: string) =>
@@ -146,6 +144,13 @@ try {
     result: string;
   }> = [];
   const blockers: string[] = [];
+
+  for (const column of sourceColumns.rows) {
+    if (column.table_name === "_prisma_migrations" || !targetTableSet.has(column.table_name)) continue;
+    if (!targetColumnMap.has(`${column.table_name}.${column.column_name}`)) {
+      blockers.push(`${column.table_name}.${column.column_name}: source column is absent in target; data would be lost`);
+    }
+  }
 
   console.log("\\n=== DATA FIDELITY VERIFICATION ===");
   for (const table of sharedTables) {
