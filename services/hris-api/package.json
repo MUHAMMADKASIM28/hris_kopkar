@@ -13,7 +13,8 @@
     "prisma:migrate:dev": "prisma migrate dev --schema ../../prisma/schema.prisma",
     "prisma:migrate:deploy": "prisma migrate deploy --schema ../../prisma/schema.prisma",
     "typecheck": "tsc --noEmit",
-    "preflight:source": "tsx scripts/source-preflight.ts"
+    "preflight:source": "tsx scripts/source-preflight.ts",
+    "prisma:seed": "prisma db seed --schema ../../prisma/schema.prisma"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
