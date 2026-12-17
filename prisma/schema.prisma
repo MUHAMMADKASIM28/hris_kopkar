@@ -166,6 +166,8 @@ model Employee {
   legacyDivision String? @map("divisi") @db.VarChar(255)
   section String? @map("seksi") @db.VarChar(255)
   legacyWorkUnit String? @map("unit_kerja") @db.VarChar(255)
+  createdAt DateTime? @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
   isActive             Boolean    @default(true) @map("is_active")
   deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
   user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -183,7 +185,7 @@ model Employee {
 
 model Shift {
   id          String       @id @default(uuid()) @db.Uuid
-  name        String       @map("nama_shift")
+  name        String       @map("nama_shift") @db.VarChar(255)
   startTime   DateTime     @map("jam_masuk") @db.Time(0)
   endTime     DateTime     @map("jam_pulang") @db.Time(0)
   crossesDay  Boolean      @default(false) @map("lintas_hari")
@@ -274,11 +276,11 @@ model KpiTemplate {
   id          String               @id @default(uuid()) @db.Uuid
   positionId  String               @map("posisi_id") @db.Uuid
   position    Position             @relation(fields: [positionId], references: [id], onDelete: Restrict)
-  performanceArea String? @map("area_kinerja")
-  name        String               @map("nama_kpi")
-  objective   String?              @map("tujuan")
-  target      String
-  formula     String?              @map("rumus")
+  performanceArea String? @map("area_kinerja") @db.VarChar(255)
+  name        String               @map("nama_kpi") @db.VarChar(255)
+  objective   String?              @map("tujuan") @db.VarChar(255)
+  target      String               @db.VarChar(255)
+  formula     String?              @map("rumus") @db.VarChar(255)
   weight      Int                  @map("bobot")
   isActive    Boolean              @default(true) @map("is_active")
   deletedAt   DateTime?             @map("deleted_at") @db.Timestamp(6)
@@ -294,7 +296,7 @@ model KpiEvaluation {
   employeeId  String               @map("karyawan_id") @db.Uuid
   period      String               @map("periode") @db.VarChar(255)
   totalScore  Decimal              @default(0) @map("total_score") @db.Decimal(5, 2)
-  status      String               @default("draft")
+  status      String               @default("draft") @db.VarChar(255)
   evaluatedById String?            @map("evaluated_by") @db.Uuid
   employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   evaluatedBy User?                @relation("Evaluator", fields: [evaluatedById], references: [id], onDelete: SetNull)
@@ -343,18 +345,18 @@ model AuditLog {
 // Legacy legal document tables retained as separate models.
 model LegalKoperasi {
   id String @id @default(uuid()) @db.Uuid
-  documentType String @map("jenis_dokumen")
-  documentNumber String? @map("nomor_dokumen")
+  documentType String @map("jenis_dokumen") @db.VarChar(255)
+  documentNumber String? @map("nomor_dokumen") @db.VarChar(255)
   documentDate DateTime? @map("tanggal_dokumen") @db.Date
-  cooperativeName String? @map("nama_koperasi")
-  issuingOfficer String? @map("pejabat_penerbit")
-  status String @default("Aktif")
-  validityPeriod String? @map("masa_berlaku")
+  cooperativeName String? @map("nama_koperasi") @db.VarChar(255)
+  issuingOfficer String? @map("pejabat_penerbit") @db.VarChar(255)
+  status String @default("Aktif") @db.VarChar(255)
+  validityPeriod String? @map("masa_berlaku") @db.VarChar(255)
   amendmentNumber Int? @map("perubahan_ke")
-  filePath String? @map("file_path")
-  fileName String? @map("file_name")
+  filePath String? @map("file_path") @db.VarChar(255)
+  fileName String? @map("file_name") @db.VarChar(255)
   fileSize Int? @map("file_size")
-  fileMime String? @map("file_mime")
+  fileMime String? @map("file_mime") @db.VarChar(255)
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at") @db.Timestamp(6)
@@ -363,17 +365,17 @@ model LegalKoperasi {
 }
 model LegalPerizinan {
   id String @id @default(uuid()) @db.Uuid
-  permitCategory String @map("kategori_perizinan")
-  documentType String @map("jenis_dokumen")
-  documentNumber String? @map("nomor_dokumen")
+  permitCategory String @map("kategori_perizinan") @db.VarChar(255)
+  documentType String @map("jenis_dokumen") @db.VarChar(255)
+  documentNumber String? @map("nomor_dokumen") @db.VarChar(255)
   issueDate DateTime? @map("tanggal_terbit") @db.Date
-  validityPeriod String? @map("masa_berlaku")
-  issuingAgency String? @map("instansi_penerbit")
-  status String @default("Aktif")
-  filePath String? @map("file_path")
-  fileName String? @map("file_name")
+  validityPeriod String? @map("masa_berlaku") @db.VarChar(255)
+  issuingAgency String? @map("instansi_penerbit") @db.VarChar(255)
+  status String @default("Aktif") @db.VarChar(255)
+  filePath String? @map("file_path") @db.VarChar(255)
+  fileName String? @map("file_name") @db.VarChar(255)
   fileSize Int? @map("file_size")
-  fileMime String? @map("file_mime")
+  fileMime String? @map("file_mime") @db.VarChar(255)
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at") @db.Timestamp(6)
@@ -382,18 +384,18 @@ model LegalPerizinan {
 }
 model LegalKetenagakerjaan {
   id String @id @default(uuid()) @db.Uuid
-  category String @map("kategori")
-  documentType String @map("jenis_dokumen")
-  documentNumber String? @map("nomor_dokumen")
+  category String @map("kategori") @db.VarChar(255)
+  documentType String @map("jenis_dokumen") @db.VarChar(255)
+  documentNumber String? @map("nomor_dokumen") @db.VarChar(255)
   employeeId String? @map("karyawan_id") @db.Uuid
-  manualEmployeeName String? @map("nama_karyawan_manual")
-  positionName String? @map("jabatan")
+  manualEmployeeName String? @map("nama_karyawan_manual") @db.VarChar(255)
+  positionName String? @map("jabatan") @db.VarChar(255)
   documentDate DateTime? @map("tanggal_dokumen") @db.Date
-  status String @default("Aktif")
-  filePath String? @map("file_path")
-  fileName String? @map("file_name")
+  status String @default("Aktif") @db.VarChar(255)
+  filePath String? @map("file_path") @db.VarChar(255)
+  fileName String? @map("file_name") @db.VarChar(255)
   fileSize Int? @map("file_size")
-  fileMime String? @map("file_mime")
+  fileMime String? @map("file_mime") @db.VarChar(255)
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at") @db.Timestamp(6)
@@ -402,21 +404,21 @@ model LegalKetenagakerjaan {
 }
 model LegalKontrak {
   id String @id @default(uuid()) @db.Uuid
-  documentType String @map("jenis_dokumen")
-  category String @map("kategori")
-  documentNumber String? @map("nomor_dokumen")
-  partyOne String? @map("pihak_1")
-  partyTwo String? @map("pihak_2")
+  documentType String @map("jenis_dokumen") @db.VarChar(255)
+  category String @map("kategori") @db.VarChar(255)
+  documentNumber String? @map("nomor_dokumen") @db.VarChar(255)
+  partyOne String? @map("pihak_1") @db.VarChar(255)
+  partyTwo String? @map("pihak_2") @db.VarChar(255)
   agreementDate DateTime? @map("tanggal_perjanjian") @db.Date
   startDate DateTime? @map("tanggal_mulai") @db.Date
   endDate DateTime? @map("tanggal_berakhir") @db.Date
-  duration String? @map("jangka_waktu")
-  status String @default("Aktif")
+  duration String? @map("jangka_waktu") @db.VarChar(255)
+  status String @default("Aktif") @db.VarChar(255)
   workUnitId String? @map("unit_kerja_id") @db.Uuid
-  filePath String? @map("file_path")
-  fileName String? @map("file_name")
+  filePath String? @map("file_path") @db.VarChar(255)
+  fileName String? @map("file_name") @db.VarChar(255)
   fileSize Int? @map("file_size")
-  fileMime String? @map("file_mime")
+  fileMime String? @map("file_mime") @db.VarChar(255)
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at") @db.Timestamp(6)
@@ -425,17 +427,17 @@ model LegalKontrak {
 }
 model LegalSurat {
   id String @id @default(uuid()) @db.Uuid
-  category String @map("kategori")
-  letterType String @map("jenis_surat")
-  letterNumber String? @map("nomor_surat")
+  category String @map("kategori") @db.VarChar(255)
+  letterType String @map("jenis_surat") @db.VarChar(255)
+  letterNumber String? @map("nomor_surat") @db.VarChar(255)
   letterDate DateTime? @map("tanggal_surat") @db.Date
-  relatedParty String? @map("pihak_terkait")
-  subject String? @map("perihal")
-  status String @default("Aktif")
-  filePath String? @map("file_path")
-  fileName String? @map("file_name")
+  relatedParty String? @map("pihak_terkait") @db.VarChar(255)
+  subject String? @map("perihal") @db.VarChar(255)
+  status String @default("Aktif") @db.VarChar(255)
+  filePath String? @map("file_path") @db.VarChar(255)
+  fileName String? @map("file_name") @db.VarChar(255)
   fileSize Int? @map("file_size")
-  fileMime String? @map("file_mime")
+  fileMime String? @map("file_mime") @db.VarChar(255)
   notes String? @map("keterangan") @db.Text
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at") @db.Timestamp(6)
@@ -444,13 +446,13 @@ model LegalSurat {
 }
 model LegalFormatSurat {
   id String @id @default(uuid()) @db.Uuid
-  name String @map("nama")
-  category String? @map("kategori")
+  name String @map("nama") @db.VarChar(255)
+  category String? @map("kategori") @db.VarChar(255)
   description String? @map("keterangan") @db.Text
-  filePath String? @map("file_path")
-  fileName String? @map("file_name")
+  filePath String? @map("file_path") @db.VarChar(255)
+  fileName String? @map("file_name") @db.VarChar(255)
   fileSize Int? @map("file_size")
-  fileMime String? @map("file_mime")
+  fileMime String? @map("file_mime") @db.VarChar(255)
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at") @db.Timestamp(6)
   updatedAt DateTime? @map("updated_at") @db.Timestamp(6)
