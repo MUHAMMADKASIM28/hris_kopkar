@@ -19,7 +19,8 @@
     "migration:audit": "tsx scripts/migration-integrity-audit.ts",
     "migration:unique-audit": "tsx scripts/migration-unique-audit.ts",
     "migration:fk-audit": "tsx scripts/migration-fk-audit.ts",
-    "migration:readiness-audit": "tsx scripts/migration-readiness-audit.ts"
+    "migration:readiness-audit": "tsx scripts/migration-readiness-audit.ts",
+    "migration:etl-dry-run": "tsx scripts/migration-etl-dry-run.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
