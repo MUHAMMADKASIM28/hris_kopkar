@@ -307,7 +307,8 @@ model AuditLog {
 }
 
 // Legacy legal document tables retained as separate models.
-model LegalKoperasi { id String @id @default(uuid()) @db.Uuid
+model LegalKoperasi {
+  id String @id @default(uuid()) @db.Uuid
   documentType String @map("jenis_dokumen")
   documentNumber String? @map("nomor_dokumen")
   documentDate DateTime? @map("tanggal_dokumen") @db.Date
@@ -324,8 +325,10 @@ model LegalKoperasi { id String @id @default(uuid()) @db.Uuid
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at")
   updatedAt DateTime? @map("updated_at")
-  @@map("legal_koperasis") }
-model LegalPerizinan { id String @id @default(uuid()) @db.Uuid
+  @@map("legal_koperasis")
+}
+model LegalPerizinan {
+  id String @id @default(uuid()) @db.Uuid
   permitCategory String @map("kategori_perizinan")
   documentType String @map("jenis_dokumen")
   documentNumber String? @map("nomor_dokumen")
@@ -341,8 +344,10 @@ model LegalPerizinan { id String @id @default(uuid()) @db.Uuid
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at")
   updatedAt DateTime? @map("updated_at")
-  @@map("legal_perizinans") }
-model LegalKetenagakerjaan { id String @id @default(uuid()) @db.Uuid
+  @@map("legal_perizinans")
+}
+model LegalKetenagakerjaan {
+  id String @id @default(uuid()) @db.Uuid
   category String @map("kategori")
   documentType String @map("jenis_dokumen")
   documentNumber String? @map("nomor_dokumen")
@@ -359,8 +364,10 @@ model LegalKetenagakerjaan { id String @id @default(uuid()) @db.Uuid
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at")
   updatedAt DateTime? @map("updated_at")
-  @@map("legal_ketenagakerjaans") }
-model LegalKontrak { id String @id @default(uuid()) @db.Uuid
+  @@map("legal_ketenagakerjaans")
+}
+model LegalKontrak {
+  id String @id @default(uuid()) @db.Uuid
   documentType String @map("jenis_dokumen")
   category String
   documentNumber String? @map("nomor_dokumen")
@@ -380,8 +387,10 @@ model LegalKontrak { id String @id @default(uuid()) @db.Uuid
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at")
   updatedAt DateTime? @map("updated_at")
-  @@map("legal_kontraks") }
-model LegalSurat { id String @id @default(uuid()) @db.Uuid
+  @@map("legal_kontraks")
+}
+model LegalSurat {
+  id String @id @default(uuid()) @db.Uuid
   category String
   letterType String @map("jenis_surat")
   letterNumber String? @map("nomor_surat")
@@ -397,8 +406,10 @@ model LegalSurat { id String @id @default(uuid()) @db.Uuid
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at")
   updatedAt DateTime? @map("updated_at")
-  @@map("legal_surats") }
-model LegalFormatSurat { id String @id @default(uuid()) @db.Uuid
+  @@map("legal_surats")
+}
+model LegalFormatSurat {
+  id String @id @default(uuid()) @db.Uuid
   name String @map("nama")
   category String?
   description String? @map("keterangan") @db.Text
@@ -409,4 +420,5 @@ model LegalFormatSurat { id String @id @default(uuid()) @db.Uuid
   uploadedById String? @map("uploaded_by") @db.Uuid
   createdAt DateTime? @map("created_at")
   updatedAt DateTime? @map("updated_at")
-  @@map("legal_format_surats") }
+  @@map("legal_format_surats")
+}
