@@ -11,11 +11,15 @@ model User {
   id                String      @id @default(uuid()) @db.Uuid
   name              String
   email             String      @unique
+  emailVerifiedAt   DateTime?   @map("email_verified_at") @db.Timestamp(6)
   password          String
   legacyRole        String      @default("karyawan") @map("role")
   roleId            String?     @map("role_id") @db.Uuid
   mustChangePassword Boolean    @default(true) @map("must_change_password")
   lastLoginAt       DateTime?   @map("last_login_at") @db.Timestamp(6)
+  lastLoginIp       String?     @map("last_login_ip")
+  rememberToken     String?     @map("remember_token")
+  deletedAt         DateTime?   @map("deleted_at") @db.Timestamp(6)
   createdAt         DateTime?   @map("created_at") @db.Timestamp(6)
   updatedAt         DateTime?   @map("updated_at") @db.Timestamp(6)
   role              Role?       @relation(fields: [roleId], references: [id], onDelete: Restrict)
@@ -76,7 +80,6 @@ model Division {
 model WorkUnit {
   id         String     @id @default(uuid()) @db.Uuid
   name       String     @map("nama_unit")
-  code       String?
   divisionId String?    @map("divisi_id") @db.Uuid
   isActive   Boolean    @default(true) @map("is_active")
   description String?   @map("keterangan") @db.Text
@@ -102,8 +105,8 @@ model Position {
   workUnit  WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull)
   employees Employee[]
   kpiTemplates KpiTemplate[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt            DateTime?  @map("created_at") @db.Timestamp(6)
+  updatedAt            DateTime?  @map("updated_at") @db.Timestamp(6)
 
   @@map("posisis")
 }
@@ -125,12 +128,12 @@ model Employee {
   nationalId          String?     @unique @map("nik_ktp")
   fullName            String      @map("nama_lengkap")
   birthPlace          String?     @map("tempat_lahir")
-  birthDate           DateTime?   @db.Date
+  birthDate           DateTime?   @map("tanggal_lahir") @db.Date
   gender              String?     @map("jenis_kelamin")
-  religion            String?     @db.VarChar(255)
+  religion            String?     @map("agama") @db.VarChar(255)
   maritalStatus       String?     @map("status_pernikahan")
   motherName          String?     @map("nama_ibu_kandung")
-  address             String?
+  address             String?     @map("alamat") @db.Text
   phone               String?     @map("no_telp")
   personalEmail       String?     @map("email")
   education           String?     @map("jenjang_pendidikan")
@@ -173,8 +176,8 @@ model Employee {
 model Shift {
   id          String       @id @default(uuid()) @db.Uuid
   name        String       @map("nama_shift")
-  startTime   DateTime     @db.Time(0)
-  endTime     DateTime     @db.Time(0)
+  startTime   DateTime     @map("jam_masuk") @db.Time(0)
+  endTime     DateTime     @map("jam_pulang") @db.Time(0)
   crossesDay  Boolean      @default(false) @map("lintas_hari")
   workUnitId  String?      @map("unit_kerja_id") @db.Uuid
   deletedAt   DateTime?    @map("deleted_at") @db.Timestamp(6)
@@ -262,7 +265,7 @@ model KpiTemplate {
   id          String               @id @default(uuid()) @db.Uuid
   positionId  String               @map("posisi_id") @db.Uuid
   position    Position             @relation(fields: [positionId], references: [id], onDelete: Restrict)
-  performanceArea String?
+  performanceArea String? @map("area_kinerja")
   name        String               @map("nama_kpi")
   objective   String?              @map("tujuan")
   target      String
@@ -389,7 +392,7 @@ model LegalKetenagakerjaan {
 model LegalKontrak {
   id String @id @default(uuid()) @db.Uuid
   documentType String @map("jenis_dokumen")
-  category String
+  category String @map("kategori")
   documentNumber String? @map("nomor_dokumen")
   partyOne String? @map("pihak_1")
   partyTwo String? @map("pihak_2")
@@ -411,7 +414,7 @@ model LegalKontrak {
 }
 model LegalSurat {
   id String @id @default(uuid()) @db.Uuid
-  category String
+  category String @map("kategori")
   letterType String @map("jenis_surat")
   letterNumber String? @map("nomor_surat")
   letterDate DateTime? @map("tanggal_surat") @db.Date
@@ -431,7 +434,7 @@ model LegalSurat {
 model LegalFormatSurat {
   id String @id @default(uuid()) @db.Uuid
   name String @map("nama")
-  category String?
+  category String? @map("kategori")
   description String? @map("keterangan") @db.Text
   filePath String? @map("file_path")
   fileName String? @map("file_name")
