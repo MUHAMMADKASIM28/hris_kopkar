@@ -61,6 +61,7 @@ model User {
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
   role              Role        @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  employee          Employee?
   approvedRequests  Request[]   @relation("RequestApprover")
   auditLogs         AuditLog[]
   evaluations       KpiEvaluation[] @relation("Evaluator")
