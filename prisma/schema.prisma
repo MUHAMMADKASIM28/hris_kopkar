@@ -7,60 +7,18 @@ datasource db {
   url      = env("PRISMA_DATABASE_URL")
 }
 
-enum EmployeeStatus {
-  ACTIVE
-  INACTIVE
-}
-
-enum Gender {
-  MALE
-  FEMALE
-  OTHER
-}
-
-enum AttendanceStatus {
-  PRESENT
-  LATE
-  PERMISSION
-  SICK
-  ABSENT
-}
-
-enum LocationStatus {
-  IN_RADIUS
-  OUTSIDE_RADIUS
-  NOT_CHECKED
-}
-
-enum RequestType {
-  PERMISSION
-  SICK
-  LEAVE
-}
-
-enum RequestStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  CANCELLED
-}
-
-enum KpiStatus {
-  DRAFT
-  FINAL
-}
-
 model User {
   id                String      @id @default(uuid()) @db.Uuid
   name              String
   email             String      @unique
   password          String
-  roleId            String      @db.Uuid
-  mustChangePassword Boolean    @default(false)
+  legacyRole        String      @default("karyawan") @map("role")
+  roleId            String?     @map("role_id") @db.Uuid
+  mustChangePassword Boolean    @default(true) @map("must_change_password")
   lastLoginAt       DateTime?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
-  role              Role        @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  role              Role?       @relation(fields: [roleId], references: [id], onDelete: Restrict)
   employee          Employee?
   approvedRequests  Request[]   @relation("RequestApprover")
   auditLogs         AuditLog[]
@@ -103,21 +61,21 @@ model RolePermission {
 
 model Division {
   id        String     @id @default(uuid()) @db.Uuid
-  name      String     @unique
-  code      String?    @unique
+  name      String     @map("nama_divisi")
+  code      String?    @map("kode")
   isActive  Boolean    @default(true)
   workUnits WorkUnit[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
-  @@map("divisions")
+  @@map("divisis")
 }
 
 model WorkUnit {
   id         String     @id @default(uuid()) @db.Uuid
-  name       String
-  code       String?    @unique
-  divisionId String?    @db.Uuid
+  name       String     @map("nama_unit")
+  code       String?
+  divisionId String?    @map("divisi_id") @db.Uuid
   isActive   Boolean    @default(true)
   division   Division?  @relation(fields: [divisionId], references: [id], onDelete: SetNull)
   employees  Employee[]
@@ -125,7 +83,7 @@ model WorkUnit {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
-  @@map("work_units")
+  @@map("unit_kerjas")
 }
 
 model Position {
@@ -139,28 +97,28 @@ model Position {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
-  @@map("positions")
+  @@map("posisis")
 }
 
 model Grade {
   id        String     @id @default(uuid()) @db.Uuid
-  name      String
+  name      String     @map("nama_golongan")
   employees Employee[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
-  @@map("grades")
+  @@map("golongans")
 }
 
 model Employee {
   id                  String      @id @default(uuid()) @db.Uuid
-  userId              String?     @unique @db.Uuid
-  employeeNumber      String      @unique
-  nationalId          String?     @unique
-  fullName            String
+  userId              String?     @unique @map("user_id") @db.Uuid
+  employeeNumber      String      @unique @map("nik")
+  nationalId          String?     @unique @map("nik_ktp")
+  fullName            String      @map("nama_lengkap")
   birthPlace          String?
   birthDate           DateTime?   @db.Date
-  gender              Gender?
+  gender              String?     @map("jenis_kelamin")
   religion            String?
   maritalStatus       String?
   motherName          String?
@@ -180,9 +138,9 @@ model Employee {
   retirementDate       DateTime?  @db.Date
   contractStartDate    DateTime?  @db.Date
   contractEndDate      DateTime?  @db.Date
-  workUnitId           String?    @db.Uuid
-  positionId           String?    @db.Uuid
-  gradeId              String?    @db.Uuid
+  workUnitId           String?    @map("unit_kerja_id") @db.Uuid
+  positionId           String?    @map("posisi_id") @db.Uuid
+  gradeId              String?    @map("golongan_id") @db.Uuid
   isActive             Boolean    @default(true)
   createdAt            DateTime   @default(now())
   updatedAt            DateTime   @updatedAt
@@ -196,15 +154,15 @@ model Employee {
 
   @@index([workUnitId])
   @@index([fullName])
-  @@map("employees")
+  @@map("karyawans")
 }
 
 model Shift {
   id          String       @id @default(uuid()) @db.Uuid
-  name        String
+  name        String       @map("nama_shift")
   startTime   DateTime     @db.Time(0)
   endTime     DateTime     @db.Time(0)
-  crossesDay  Boolean      @default(false)
+  crossesDay  Boolean      @default(false) @map("lintas_hari")
   groupName   String?
   isActive    Boolean      @default(true)
   attendances Attendance[]
@@ -216,23 +174,23 @@ model Shift {
 
 model Attendance {
   id                  String           @id @default(uuid()) @db.Uuid
-  employeeId          String           @db.Uuid
+  employeeId          String           @map("karyawan_id") @db.Uuid
   shiftId             String?          @db.Uuid
-  shiftNameSnapshot   String?
-  workDate            DateTime         @db.Date
-  checkInAt            DateTime?
-  checkOutAt           DateTime?
-  checkInPhotoPath     String?
-  checkOutPhotoPath    String?
-  checkInLatitude      Decimal?         @db.Decimal(10, 7)
-  checkInLongitude     Decimal?         @db.Decimal(10, 7)
-  checkOutLatitude     Decimal?         @db.Decimal(10, 7)
-  checkOutLongitude    Decimal?         @db.Decimal(10, 7)
-  checkInDistance      Int?
-  checkOutDistance     Int?
-  checkInLocation      LocationStatus   @default(NOT_CHECKED)
-  checkOutLocation     LocationStatus   @default(NOT_CHECKED)
-  status               AttendanceStatus @default(PRESENT)
+  shiftNameSnapshot   String?          @map("shift_nama")
+  workDate            DateTime         @map("tanggal") @db.Date
+  checkInAt            DateTime?        @map("jam_masuk") @db.Time(0)
+  checkOutAt           DateTime?        @map("jam_pulang") @db.Time(0)
+  checkInPhotoPath     String?          @map("foto_masuk")
+  checkOutPhotoPath    String?          @map("foto_pulang")
+  checkInLatitude      Decimal?         @map("lat_masuk")         @db.Decimal(10, 7)
+  checkInLongitude     Decimal?         @map("lng_masuk")         @db.Decimal(10, 7)
+  checkOutLatitude     Decimal?         @map("lat_pulang")         @db.Decimal(10, 7)
+  checkOutLongitude    Decimal?         @map("lng_pulang")         @db.Decimal(10, 7)
+  checkInDistance      Int?             @map("jarak_masuk")
+  checkOutDistance     Int?             @map("jarak_pulang")
+  checkInLocation      String?          @map("status_lokasi_masuk")
+  checkOutLocation     String?          @map("status_lokasi_pulang")
+  status               String @default("Hadir")
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
   employee             Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
@@ -240,21 +198,21 @@ model Attendance {
 
   @@unique([employeeId, workDate])
   @@index([workDate, status])
-  @@map("attendances")
+  @@map("absensis")
 }
 
 model Request {
   id             String        @id @default(uuid()) @db.Uuid
-  employeeId     String        @db.Uuid
-  type           RequestType
-  startDate      DateTime      @db.Date
-  endDate        DateTime      @db.Date
-  reason         String
-  attachmentPath String?
-  extraData      Json?
-  status         RequestStatus @default(PENDING)
-  hrNote         String?
-  approvedById   String?       @db.Uuid
+  employeeId     String        @map("karyawan_id") @db.Uuid
+  type           String        @map("jenis")
+  startDate      DateTime      @map("tanggal_mulai") @db.Date
+  endDate        DateTime      @map("tanggal_selesai") @db.Date
+  reason         String        @db.Text
+  attachmentPath String?       @map("lampiran")
+  extraData      Json?         @map("detail_tambahan")
+  status         String        @default("menunggu")
+  hrNote         String?       @map("catatan_hr")
+  approvedById   String?       @map("approved_by") @db.Uuid
   approvedAt     DateTime?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
@@ -264,14 +222,14 @@ model Request {
 
   @@index([employeeId, status])
   @@index([startDate, endDate])
-  @@map("requests")
+  @@map("pengajuans")
 }
 
 model RequestDecision {
   id          String        @id @default(uuid()) @db.Uuid
   requestId   String        @db.Uuid
   actorId     String        @db.Uuid
-  decision    RequestStatus
+  decision    String
   note        String?
   decidedAt   DateTime      @default(now())
   request     Request       @relation(fields: [requestId], references: [id], onDelete: Restrict)
@@ -282,14 +240,14 @@ model RequestDecision {
 
 model KpiTemplate {
   id          String               @id @default(uuid()) @db.Uuid
-  positionId  String               @db.Uuid
+  positionId  String               @map("posisi_id") @db.Uuid
   position    Position             @relation(fields: [positionId], references: [id], onDelete: Restrict)
-  performanceArea String
-  name        String
-  objective   String?
-  target      String?
-  formula     String?
-  weight      Int
+  performanceArea String?
+  name        String               @map("nama_kpi")
+  objective   String?              @map("tujuan")
+  target      String
+  formula     String?              @map("rumus")
+  weight      Int                  @map("bobot")
   isActive    Boolean              @default(true)
   details     KpiEvaluationDetail[]
   createdAt   DateTime             @default(now())
@@ -300,10 +258,10 @@ model KpiTemplate {
 
 model KpiEvaluation {
   id          String               @id @default(uuid()) @db.Uuid
-  employeeId  String               @db.Uuid
-  period      String
+  employeeId  String               @map("karyawan_id") @db.Uuid
+  period      String               @map("periode")
   totalScore  Decimal              @default(0) @db.Decimal(5, 2)
-  status      KpiStatus            @default(DRAFT)
+  status      String               @default("draft")
   evaluatedById String?            @db.Uuid
   employee    Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   evaluatedBy User?                @relation("Evaluator", fields: [evaluatedById], references: [id], onDelete: SetNull)
@@ -317,13 +275,10 @@ model KpiEvaluation {
 
 model KpiEvaluationDetail {
   id             String        @id @default(uuid()) @db.Uuid
-  evaluationId   String        @db.Uuid
-  templateId     String        @db.Uuid
-  templateName   String
-  targetSnapshot String?
-  weightSnapshot Int
-  realization    Decimal       @db.Decimal(8, 2)
-  finalScore     Decimal       @db.Decimal(8, 2)
+  evaluationId   String        @map("kpi_evaluation_id") @db.Uuid
+  templateId     String        @map("kpi_template_id") @db.Uuid
+        realization    Decimal       @map("realisasi") @db.Decimal(5, 2)
+  finalScore     Decimal       @map("skor_akhir") @db.Decimal(5, 2)
   evaluation     KpiEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Restrict)
   template       KpiTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
   createdAt      DateTime      @default(now())
@@ -350,3 +305,11 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@map("audit_logs")
 }
+
+// Legacy legal document tables retained as separate models.
+model LegalKoperasi { id String @id @default(uuid()) @db.Uuid; documentType String @map("jenis_dokumen"); documentNumber String? @map("nomor_dokumen"); documentDate DateTime? @map("tanggal_dokumen") @db.Date; cooperativeName String? @map("nama_koperasi"); issuingOfficer String? @map("pejabat_penerbit"); status String @default("Aktif"); validityPeriod String? @map("masa_berlaku"); amendmentNumber Int? @map("perubahan_ke"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_koperasis") }
+model LegalPerizinan { id String @id @default(uuid()) @db.Uuid; permitCategory String @map("kategori_perizinan"); documentType String @map("jenis_dokumen"); documentNumber String? @map("nomor_dokumen"); issueDate DateTime? @map("tanggal_terbit") @db.Date; validityPeriod String? @map("masa_berlaku"); issuingAgency String? @map("instansi_penerbit"); status String @default("Aktif"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_perizinans") }
+model LegalKetenagakerjaan { id String @id @default(uuid()) @db.Uuid; category String @map("kategori"); documentType String @map("jenis_dokumen"); documentNumber String? @map("nomor_dokumen"); employeeId String? @map("karyawan_id") @db.Uuid; manualEmployeeName String? @map("nama_karyawan_manual"); positionName String? @map("jabatan"); documentDate DateTime? @map("tanggal_dokumen") @db.Date; status String @default("Aktif"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_ketenagakerjaans") }
+model LegalKontrak { id String @id @default(uuid()) @db.Uuid; documentType String @map("jenis_dokumen"); category String; documentNumber String? @map("nomor_dokumen"); partyOne String? @map("pihak_1"); partyTwo String? @map("pihak_2"); agreementDate DateTime? @map("tanggal_perjanjian") @db.Date; startDate DateTime? @map("tanggal_mulai") @db.Date; endDate DateTime? @map("tanggal_berakhir") @db.Date; duration String? @map("jangka_waktu"); status String @default("Aktif"); workUnitId String? @map("unit_kerja_id") @db.Uuid; filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_kontraks") }
+model LegalSurat { id String @id @default(uuid()) @db.Uuid; category String; letterType String @map("jenis_surat"); letterNumber String? @map("nomor_surat"); letterDate DateTime? @map("tanggal_surat") @db.Date; relatedParty String? @map("pihak_terkait"); subject String? @map("perihal"); status String @default("Aktif"); filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); notes String? @map("keterangan") @db.Text; uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_surats") }
+model LegalFormatSurat { id String @id @default(uuid()) @db.Uuid; name String @map("nama"); category String?; description String? @map("keterangan") @db.Text; filePath String? @map("file_path"); fileName String? @map("file_name"); fileSize Int? @map("file_size"); fileMime String? @map("file_mime"); uploadedById String? @map("uploaded_by") @db.Uuid; createdAt DateTime? @map("created_at"); updatedAt DateTime? @map("updated_at"); @@map("legal_format_surats") }
