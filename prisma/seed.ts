@@ -1,4 +1,5 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: process.env.ENV_FILE ?? "../../.env" });
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -35,7 +36,7 @@ const permissionCatalog = [
 
 const all = permissionCatalog.map(([code]) => code);
 const rolePermissions: Record<string, string[]> = {
-  SUPER_ADMIN: all,
+  SUPER_ADMIN: all.filter((code) => code !== "request.approve" && code !== "request.reject"),
   PENGURUS: [
     "employee.view_all", "attendance.view_all", "request.view_all",
     "kpi.view_all", "report.view_all", "report.export",
