@@ -21,7 +21,8 @@
     "migration:fk-audit": "tsx scripts/migration-fk-audit.ts",
     "migration:readiness-audit": "tsx scripts/migration-readiness-audit.ts",
     "migration:etl-dry-run": "tsx scripts/migration-etl-dry-run.ts",
-    "migration:etl-verify": "tsx scripts/migration-etl-verify.ts"
+    "migration:etl-verify": "tsx scripts/migration-etl-verify.ts",
+    "migration:etl-execute": "tsx scripts/migration-etl-execute.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
