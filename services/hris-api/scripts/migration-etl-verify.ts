@@ -83,42 +83,40 @@ try {
   await target.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
   targetTransactionOpen = true;
 
-  const [sourceTables, targetTables, sourceColumns, targetColumns, sourcePks, targetPks] = await Promise.all([
-    source.query<{ table_name: string }>(
-      "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name",
-    ),
-    target.query<{ table_name: string }>(
-      "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name",
-    ),
-    source.query<Column>(
-      `SELECT table_name,column_name,ordinal_position,is_identity,is_generated
-       FROM information_schema.columns WHERE table_schema='public' ORDER BY table_name,ordinal_position`,
-    ),
-    target.query<Column>(
-      `SELECT table_name,column_name,ordinal_position,is_identity,is_generated
-       FROM information_schema.columns WHERE table_schema='public' ORDER BY table_name,ordinal_position`,
-    ),
-    source.query<PrimaryKey>(
-      `SELECT t.relname AS table_name, a.attname AS column_name, k.ord AS ordinal_position
-       FROM pg_constraint c
-       JOIN pg_class t ON t.oid=c.conrelid
-       JOIN pg_namespace n ON n.oid=t.relnamespace
-       CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k(attnum,ord)
-       JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.attnum
-       WHERE c.contype='p' AND n.nspname='public'
-       ORDER BY t.relname,k.ord`,
-    ),
-    target.query<PrimaryKey>(
-      `SELECT t.relname AS table_name, a.attname AS column_name, k.ord AS ordinal_position
-       FROM pg_constraint c
-       JOIN pg_class t ON t.oid=c.conrelid
-       JOIN pg_namespace n ON n.oid=t.relnamespace
-       CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k(attnum,ord)
-       JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.attnum
-       WHERE c.contype='p' AND n.nspname='public'
-       ORDER BY t.relname,k.ord`,
-    ),
-  ]);
+  const sourceTables = await source.query<{ table_name: string }>(
+    "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name",
+  );
+  const targetTables = await target.query<{ table_name: string }>(
+    "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name",
+  );
+  const sourceColumns = await source.query<Column>(
+    `SELECT table_name,column_name,ordinal_position,is_identity,is_generated
+     FROM information_schema.columns WHERE table_schema='public' ORDER BY table_name,ordinal_position`,
+  );
+  const targetColumns = await target.query<Column>(
+    `SELECT table_name,column_name,ordinal_position,is_identity,is_generated
+     FROM information_schema.columns WHERE table_schema='public' ORDER BY table_name,ordinal_position`,
+  );
+  const sourcePks = await source.query<PrimaryKey>(
+    `SELECT t.relname AS table_name, a.attname AS column_name, k.ord AS ordinal_position
+     FROM pg_constraint c
+     JOIN pg_class t ON t.oid=c.conrelid
+     JOIN pg_namespace n ON n.oid=t.relnamespace
+     CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k(attnum,ord)
+     JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.attnum
+     WHERE c.contype='p' AND n.nspname='public'
+     ORDER BY t.relname,k.ord`,
+  );
+  const targetPks = await target.query<PrimaryKey>(
+    `SELECT t.relname AS table_name, a.attname AS column_name, k.ord AS ordinal_position
+     FROM pg_constraint c
+     JOIN pg_class t ON t.oid=c.conrelid
+     JOIN pg_namespace n ON n.oid=t.relnamespace
+     CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k(attnum,ord)
+     JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.attnum
+     WHERE c.contype='p' AND n.nspname='public'
+     ORDER BY t.relname,k.ord`,
+  );
 
   const sourceTableSet = new Set(sourceTables.rows.map((row) => row.table_name));
   const targetTableSet = new Set(targetTables.rows.map((row) => row.table_name));
@@ -198,25 +196,27 @@ try {
 
     for (const [key, sourceRow] of sourceMap) {
       const targetRow = targetMap.get(key);
+      for (const column of columns) {
+        const left = canonical(sourceRow[column]);
+        sourceDigestParts.push(`${key}|${column}|${left}`);
+        if (!targetRow) continue;
+        const right = canonical(targetRow[column]);
+        if (left !== right) {
+          differingColumns.add(column);
+        }
+      }
       if (!targetRow) {
         differingRows++;
         continue;
       }
-      let rowDiffers = false;
-      for (const column of columns) {
-        const left = canonical(sourceRow[column]);
-        const right = canonical(targetRow[column]);
-        sourceDigestParts.push(`${key}|${column}|${left}`);
-        targetDigestParts.push(`${key}|${column}|${right}`);
-        if (left !== right) {
-          differingColumns.add(column);
-          rowDiffers = true;
-        }
-      }
+      const rowDiffers = columns.some((column) => canonical(sourceRow[column]) !== canonical(targetRow[column]));
       if (rowDiffers) differingRows++;
     }
-    for (const key of targetMap.keys()) {
+    for (const [key, targetRow] of targetMap) {
       if (!sourceMap.has(key)) differingRows++;
+      for (const column of columns) {
+        targetDigestParts.push(`${key}|${column}|${canonical(targetRow[column])}`);
+      }
     }
 
     const sourceDigest = digest(sourceDigestParts.join("\\n"));
