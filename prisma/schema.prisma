@@ -9,16 +9,16 @@ datasource db {
 
 model User {
   id                String      @id @default(uuid()) @db.Uuid
-  name              String
-  email             String      @unique
+  name              String      @db.VarChar(255)
+  email             String      @unique @db.VarChar(255)
   emailVerifiedAt   DateTime?   @map("email_verified_at") @db.Timestamp(6)
-  password          String
-  legacyRole        String      @default("karyawan") @map("role")
+  password          String      @db.VarChar(255)
+  legacyRole        String      @default("karyawan") @map("role") @db.VarChar(255)
   roleId            String?     @map("role_id") @db.Uuid
   mustChangePassword Boolean    @default(true) @map("must_change_password")
   lastLoginAt       DateTime?   @map("last_login_at") @db.Timestamp(6)
-  lastLoginIp       String?     @map("last_login_ip")
-  rememberToken     String?     @map("remember_token")
+  lastLoginIp       String?     @map("last_login_ip") @db.VarChar(45)
+  rememberToken     String?     @map("remember_token") @db.VarChar(100)
   deletedAt         DateTime?   @map("deleted_at") @db.Timestamp(6)
   createdAt         DateTime?   @map("created_at") @db.Timestamp(6)
   updatedAt         DateTime?   @map("updated_at") @db.Timestamp(6)
@@ -65,8 +65,8 @@ model RolePermission {
 
 model Division {
   id        String     @id @default(uuid()) @db.Uuid
-  name      String     @map("nama_divisi")
-  code      String?    @map("kode")
+  name      String     @map("nama_divisi") @db.VarChar(255)
+  code      String?    @map("kode") @db.VarChar(255)
   isActive  Boolean    @default(true) @map("is_active")
   description String?  @map("keterangan") @db.Text
   deletedAt DateTime?  @map("deleted_at") @db.Timestamp(6)
@@ -79,7 +79,7 @@ model Division {
 
 model WorkUnit {
   id         String     @id @default(uuid()) @db.Uuid
-  name       String     @map("nama_unit")
+  name       String     @map("nama_unit") @db.VarChar(255)
   divisionId String?    @map("divisi_id") @db.Uuid
   isActive   Boolean    @default(true) @map("is_active")
   description String?   @map("keterangan") @db.Text
@@ -99,12 +99,12 @@ model WorkUnit {
 
 model Position {
   id        String     @id @default(uuid()) @db.Uuid
-  name        String     @map("nama_posisi")
+  name        String     @map("nama_posisi") @db.VarChar(255)
   description String?    @map("keterangan") @db.Text
   workUnitId String?     @map("unit_kerja_id") @db.Uuid
   isActive  Boolean      @default(true) @map("is_active")
-  utjFile String?        @map("utj_file")
-  utjFileName String?    @map("utj_file_name")
+  utjFile String?        @map("utj_file") @db.VarChar(255)
+  utjFileName String?    @map("utj_file_name") @db.VarChar(255)
   utjFileSize Int?       @map("utj_file_size")
   utjUploadedAt DateTime? @map("utj_uploaded_at") @db.Timestamp(6)
   deletedAt DateTime?    @map("deleted_at") @db.Timestamp(6)
@@ -119,10 +119,10 @@ model Position {
 
 model Grade {
   id        String     @id @default(uuid()) @db.Uuid
-  name      String     @map("nama_golongan")
-  description String? @map("keterangan")
+  name      String     @map("nama_golongan") @db.VarChar(255)
+  description String? @map("keterangan") @db.VarChar(255)
   isActive Boolean @default(true) @map("is_active")
-  point Int @map("poin_golongan")
+  point Int @default(0) @map("poin_golongan")
   deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
   employees Employee[]
   createdAt DateTime? @map("created_at") @db.Timestamp(6)
@@ -134,26 +134,26 @@ model Grade {
 model Employee {
   id                  String      @id @default(uuid()) @db.Uuid
   userId              String?     @unique @map("user_id") @db.Uuid
-  employeeNumber      String      @unique @map("nik")
-  nationalId          String?     @unique @map("nik_ktp")
-  fullName            String      @map("nama_lengkap")
-  birthPlace          String?     @map("tempat_lahir")
+  employeeNumber      String      @unique @map("nik") @db.VarChar(255)
+  nationalId          String?     @unique @map("nik_ktp") @db.VarChar(255)
+  fullName            String      @map("nama_lengkap") @db.VarChar(255)
+  birthPlace          String?     @map("tempat_lahir") @db.VarChar(255)
   birthDate           DateTime?   @map("tanggal_lahir") @db.Date
-  gender              String?     @map("jenis_kelamin")
+  gender              String?     @map("jenis_kelamin") @db.VarChar(255)
   religion            String?     @map("agama") @db.VarChar(255)
-  maritalStatus       String?     @map("status_pernikahan")
-  motherName          String?     @map("nama_ibu_kandung")
+  maritalStatus       String?     @map("status_pernikahan") @db.VarChar(255)
+  motherName          String?     @map("nama_ibu_kandung") @db.VarChar(255)
   address             String?     @map("alamat") @db.Text
-  phone               String?     @map("no_telp")
-  personalEmail       String?     @map("email")
-  education           String?     @map("jenjang_pendidikan")
-  major               String?     @map("jurusan")
-  bpjsEmployment      String?     @map("no_bpjs_tk")
-  bpjsHealth          String?     @map("no_bpjs_kesehatan")
-  bankName            String?     @map("nama_bank")
-  bankAccountNumber   String?     @map("nomor_rekening")
-  employmentStatus    String?     @map("status_karyawan")
-  positionType        String?     @map("tipe_jabatan")
+  phone               String?     @map("no_telp") @db.VarChar(255)
+  personalEmail       String?     @map("email") @db.VarChar(255)
+  education           String?     @map("jenjang_pendidikan") @db.VarChar(255)
+  major               String?     @map("jurusan") @db.VarChar(255)
+  bpjsEmployment      String?     @map("no_bpjs_tk") @db.VarChar(255)
+  bpjsHealth          String?     @map("no_bpjs_kesehatan") @db.VarChar(255)
+  bankName            String?     @map("nama_bank") @db.VarChar(255)
+  bankAccountNumber   String?     @map("nomor_rekening") @db.VarChar(255)
+  employmentStatus    String?     @map("status_karyawan") @db.VarChar(255)
+  positionType        String?     @map("tipe_jabatan") @db.VarChar(255)
   joinDate             DateTime?  @map("tmt_masuk") @db.Date
   permanentDate        DateTime?  @map("tmt_organik") @db.Date
   retirementDate       DateTime?  @map("tmt_pensiun") @db.Date
@@ -162,10 +162,10 @@ model Employee {
   workUnitId           String?    @map("unit_kerja_id") @db.Uuid
   positionId           String?    @map("posisi_id") @db.Uuid
   gradeId              String?    @map("golongan_id") @db.Uuid
-  directorate String? @map("direktorat")
-  legacyDivision String? @map("divisi")
-  section String? @map("seksi")
-  legacyWorkUnit String? @map("unit_kerja")
+  directorate String? @map("direktorat") @db.VarChar(255)
+  legacyDivision String? @map("divisi") @db.VarChar(255)
+  section String? @map("seksi") @db.VarChar(255)
+  legacyWorkUnit String? @map("unit_kerja") @db.VarChar(255)
   isActive             Boolean    @default(true) @map("is_active")
   deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
   user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -202,27 +202,27 @@ model Attendance {
   id                  String           @id @default(uuid()) @db.Uuid
   employeeId          String           @map("karyawan_id") @db.Uuid
   shiftId             String?          @map("shift_id") @db.Uuid
-  shiftNameSnapshot   String?          @map("shift_nama")
+  shiftNameSnapshot   String?          @map("shift_nama") @db.VarChar(255)
   workDate            DateTime         @map("tanggal") @db.Date
   checkInAt            DateTime?        @map("jam_masuk") @db.Time(0)
   checkOutAt           DateTime?        @map("jam_pulang") @db.Time(0)
-  checkInPhotoPath     String?          @map("foto_masuk")
-  checkOutPhotoPath    String?          @map("foto_pulang")
+  checkInPhotoPath     String?          @map("foto_masuk") @db.VarChar(255)
+  checkOutPhotoPath    String?          @map("foto_pulang") @db.VarChar(255)
   checkInLatitude      Decimal?         @map("lat_masuk")         @db.Decimal(10, 7)
   checkInLongitude     Decimal?         @map("lng_masuk")         @db.Decimal(10, 7)
   checkOutLatitude     Decimal?         @map("lat_pulang")         @db.Decimal(10, 7)
   checkOutLongitude    Decimal?         @map("lng_pulang")         @db.Decimal(10, 7)
   checkInDistance      Int?             @map("jarak_masuk")
   checkOutDistance     Int?             @map("jarak_pulang")
-  checkInLocation      String?          @map("status_lokasi_masuk")
-  checkOutLocation     String?          @map("status_lokasi_pulang")
-  status               String @default("Hadir")
+  checkInLocation      String?          @map("status_lokasi_masuk") @db.VarChar(20)
+  checkOutLocation     String?          @map("status_lokasi_pulang") @db.VarChar(20)
+  status               String @default("Hadir") @db.VarChar(255)
   createdAt            DateTime?        @map("created_at") @db.Timestamp(6)
   updatedAt            DateTime?        @map("updated_at") @db.Timestamp(6)
   lateMinutes Int? @map("menit_terlambat")
-  checkInStatus String? @map("status_masuk")
+  checkInStatus String? @map("status_masuk") @db.VarChar(20)
   checkoutDeltaMinutes Int? @map("menit_pulang_selisih")
-  checkOutStatus String? @map("status_pulang")
+  checkOutStatus String? @map("status_pulang") @db.VarChar(20)
   deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
   employee             Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   shift                Shift?           @relation(fields: [shiftId], references: [id], onDelete: SetNull)
@@ -235,13 +235,13 @@ model Attendance {
 model Request {
   id             String        @id @default(uuid()) @db.Uuid
   employeeId     String        @map("karyawan_id") @db.Uuid
-  type           String        @map("jenis")
+  type           String        @map("jenis") @db.VarChar(20)
   startDate      DateTime      @map("tanggal_mulai") @db.Date
   endDate        DateTime      @map("tanggal_selesai") @db.Date
   reason         String        @map("alasan") @db.Text
-  attachmentPath String?       @map("lampiran")
-  extraData      Json?         @map("detail_tambahan")
-  status         String        @default("menunggu")
+  attachmentPath String?       @map("lampiran") @db.VarChar(255)
+  extraData      Json?         @map("detail_tambahan") @db.Json
+  status         String        @default("menunggu") @db.VarChar(20)
   hrNote         String?       @map("catatan_hr")
   approvedById   String?       @map("approved_by") @db.Uuid
   approvedAt     DateTime?    @map("approved_at") @db.Timestamp(6)
@@ -292,7 +292,7 @@ model KpiTemplate {
 model KpiEvaluation {
   id          String               @id @default(uuid()) @db.Uuid
   employeeId  String               @map("karyawan_id") @db.Uuid
-  period      String               @map("periode")
+  period      String               @map("periode") @db.VarChar(255)
   totalScore  Decimal              @default(0) @map("total_score") @db.Decimal(5, 2)
   status      String               @default("draft")
   evaluatedById String?            @map("evaluated_by") @db.Uuid
