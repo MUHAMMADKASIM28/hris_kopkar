@@ -14,7 +14,8 @@
     "prisma:migrate:deploy": "prisma migrate deploy --schema ../../prisma/schema.prisma",
     "typecheck": "tsc --noEmit",
     "preflight:source": "tsx scripts/source-preflight.ts",
-    "prisma:seed": "prisma db seed --schema ../../prisma/schema.prisma"
+    "prisma:seed": "prisma db seed --schema ../../prisma/schema.prisma",
+    "introspect:source": "tsx scripts/source-introspect.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
