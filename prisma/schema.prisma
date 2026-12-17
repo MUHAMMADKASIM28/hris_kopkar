@@ -168,8 +168,6 @@ model Employee {
   legacyWorkUnit String? @map("unit_kerja")
   isActive             Boolean    @default(true) @map("is_active")
   deletedAt DateTime? @map("deleted_at") @db.Timestamp(6)
-  createdAt            DateTime   @default(now())
-  updatedAt            DateTime   @updatedAt
   user                 User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   workUnit             WorkUnit?  @relation(fields: [workUnitId], references: [id], onDelete: SetNull)
   position             Position?  @relation(fields: [positionId], references: [id], onDelete: SetNull)
@@ -240,7 +238,7 @@ model Request {
   type           String        @map("jenis")
   startDate      DateTime      @map("tanggal_mulai") @db.Date
   endDate        DateTime      @map("tanggal_selesai") @db.Date
-  reason         String        @db.Text
+  reason         String        @map("alasan") @db.Text
   attachmentPath String?       @map("lampiran")
   extraData      Json?         @map("detail_tambahan")
   status         String        @default("menunggu")
@@ -249,6 +247,7 @@ model Request {
   approvedAt     DateTime?    @map("approved_at") @db.Timestamp(6)
   createdAt      DateTime?     @map("created_at") @db.Timestamp(6)
   updatedAt      DateTime?     @map("updated_at") @db.Timestamp(6)
+  deletedAt      DateTime?     @map("deleted_at") @db.Timestamp(6)
   employee       Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   approvedBy     User?         @relation("RequestApprover", fields: [approvedById], references: [id], onDelete: SetNull)
   decisions      RequestDecision[]
