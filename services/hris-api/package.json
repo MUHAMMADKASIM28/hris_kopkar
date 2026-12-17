@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "preflight:source": "tsx scripts/source-preflight.ts",
     "prisma:seed": "prisma db seed --schema ../../prisma/schema.prisma",
-    "introspect:source": "tsx scripts/source-introspect.ts"
+    "introspect:source": "tsx scripts/source-introspect.ts",
+    "migration:audit": "tsx scripts/migration-integrity-audit.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
