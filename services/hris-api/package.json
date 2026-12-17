@@ -18,7 +18,8 @@
     "introspect:source": "tsx scripts/source-introspect.ts",
     "migration:audit": "tsx scripts/migration-integrity-audit.ts",
     "migration:unique-audit": "tsx scripts/migration-unique-audit.ts",
-    "migration:fk-audit": "tsx scripts/migration-fk-audit.ts"
+    "migration:fk-audit": "tsx scripts/migration-fk-audit.ts",
+    "migration:readiness-audit": "tsx scripts/migration-readiness-audit.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
