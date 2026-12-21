@@ -63,13 +63,13 @@ class Absensi extends Model
     public function getFotoMasukUrlAttribute(): ?string
     {
         if (!$this->foto_masuk) return null;
-        return asset('storage/absensi/' . $this->foto_masuk);
+        return route('files.absensi', ['absensiId' => $this->id, 'jenis' => 'masuk', 'mode' => 'preview']);
     }
 
     public function getFotoPulangUrlAttribute(): ?string
     {
         if (!$this->foto_pulang) return null;
-        return asset('storage/absensi/' . $this->foto_pulang);
+        return route('files.absensi', ['absensiId' => $this->id, 'jenis' => 'pulang', 'mode' => 'preview']);
     }
 
     // ==========================================
