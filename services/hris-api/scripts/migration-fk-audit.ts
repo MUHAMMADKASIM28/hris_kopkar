@@ -92,6 +92,18 @@ try {
       : [];
   });
 
+  // Explicitly approved migration policy exception: preserve RESTRICT on shifts.unit_kerja_id.
+  const approvedPolicyExceptions = actionDifferences.filter((difference) =>
+    difference.relation === "shifts(unit_kerja_id) -> unit_kerjas(id)" &&
+    difference.source_delete === "SET NULL" &&
+    difference.target_delete === "RESTRICT" &&
+    difference.source_update === "NO ACTION" &&
+    difference.target_update === "NO ACTION"
+  );
+  const unapprovedActionDifferences = actionDifferences.filter(
+    (difference) => !approvedPolicyExceptions.includes(difference)
+  );
+
   console.log("\\n=== SOURCE FOREIGN KEYS ===");
   console.table(s.map((fk) => ({ relation: key(fk), on_delete: fk.on_delete, on_update: fk.on_update })));
   console.log("\\n=== TARGET FOREIGN KEYS ===");
@@ -100,16 +112,18 @@ try {
   console.table(sourceOnly.map((fk) => ({ relation: key(fk), on_delete: fk.on_delete })));
   console.log("\\n=== TARGET FOREIGN KEYS NOT IN SOURCE (REVIEW) ===");
   console.table(targetOnly.map((fk) => ({ relation: key(fk), on_delete: fk.on_delete })));
-  console.log("\\n=== MATCHING FOREIGN KEYS WITH DIFFERENT DELETE/UPDATE ACTIONS ===");
-  console.table(actionDifferences);
+  console.log("\\n=== APPROVED POLICY EXCEPTIONS ===");
+  console.table(approvedPolicyExceptions);
+  console.log("\\n=== UNAPPROVED FOREIGN KEY ACTION DIFFERENCES ===");
+  console.table(unapprovedActionDifferences);
 
   await source.query("ROLLBACK");
   await target.query("ROLLBACK");
   console.log("\\nFK SCHEMA AUDIT RESULT:",
-    sourceOnly.length === 0 && actionDifferences.length === 0
-      ? "SOURCE FK RELATIONS ARE REPRESENTED IN TARGET (TARGET-ONLY RELATIONS MAY BE INTENTIONAL)"
+    sourceOnly.length === 0 && unapprovedActionDifferences.length === 0
+      ? "PASS - SOURCE FK RELATIONS ARE REPRESENTED; APPROVED POLICY EXCEPTIONS ARE DOCUMENTED"
       : "REVIEW REQUIRED - DO NOT MIGRATE DATA YET");
-  if (sourceOnly.length || actionDifferences.length) process.exitCode = 2;
+  if (sourceOnly.length || unapprovedActionDifferences.length) process.exitCode = 2;
 } catch (error) {
   await source.query("ROLLBACK").catch(() => undefined);
   await target.query("ROLLBACK").catch(() => undefined);
