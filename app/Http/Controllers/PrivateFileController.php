@@ -25,8 +25,9 @@ class PrivateFileController extends Controller
         abort_unless(in_array($mode, ['preview', 'download'], true), 404);
         abort_unless($filename && basename($filename) === $filename, 404);
         $path = trim($directory, '/') . '/' . $filename;
+        // Dokumen HRIS hanya boleh diambil dari bucket B2 privat.
+        // Tidak ada fallback ke disk public agar file lama tidak terekspos melalui /storage.
         $disk = Storage::disk('b2');
-        if (!$disk->exists($path)) $disk = Storage::disk('public');
         abort_unless($disk->exists($path), 404, 'File tidak ditemukan.');
         $mime = $disk->mimeType($path) ?: $mime;
         $stream = $disk->readStream($path);
