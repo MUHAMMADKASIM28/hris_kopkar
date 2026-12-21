@@ -3,96 +3,90 @@
 namespace App\Console\Commands;
 
 use App\Models\Absensi;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
+use Throwable;
 
 class HapusFotoAbsensiLama extends Command
 {
-    /**
-     * Nama command yang dipanggil di terminal.
-     * Contoh: php artisan absensi:hapus-foto-lama --hari=30
-     */
     protected $signature = 'absensi:hapus-foto-lama {--hari=30}';
 
-    /**
-     * Deskripsi command (muncul di php artisan list).
-     */
-    protected $description = 'Hapus file foto absensi yang lebih tua dari N hari (default 30)';
+    protected $description = 'Hapus foto absensi di B2 dan salinan lokal yang lebih tua dari N hari (default 30).';
 
     public function handle(): int
     {
-        $hari  = (int) $this->option('hari');
-        $batas = Carbon::now()->subDays($hari);
-        $disk  = Storage::disk('public');
+        $hari = max(0, (int) $this->option('hari'));
+        $batas = Carbon::now()->subDays($hari)->toDateString();
+        $public = Storage::disk('public');
+        $b2 = Storage::disk('b2');
 
-        $this->info("Mencari absensi sebelum {$batas->format('Y-m-d')} (lebih dari {$hari} hari)...");
+        $this->info("Memproses foto absensi sebelum {$batas} (lebih dari {$hari} hari)...");
 
-        // Ambil absensi yang lebih tua dari N hari & masih punya nama file
-        $data = Absensi::where('tanggal', '<', $batas->toDateString())
+        $data = Absensi::where('tanggal', '<', $batas)
             ->where(function ($q) {
-                $q->whereNotNull('foto_masuk')
-                  ->orWhereNotNull('foto_pulang');
-            })
-            ->get();
+                $q->whereNotNull('foto_masuk')->orWhereNotNull('foto_pulang');
+            })->get();
 
-        if ($data->isEmpty()) {
-            $this->info('Tidak ada absensi lama yang perlu diproses.');
-            return self::SUCCESS;
-        }
-
-        $this->info("Ditemukan {$data->count()} baris absensi lama. Memproses...");
-
-        $hapusMasuk   = 0;
-        $hapusPulang  = 0;
-        $fileNotFound = 0;
+        $deleted = 0;
+        $missing = 0;
+        $failed = 0;
 
         foreach ($data as $row) {
             $update = [];
 
-            // Proses foto masuk
-            if ($row->foto_masuk) {
-                $path = 'absensi/' . $row->foto_masuk;
-                if ($disk->exists($path)) {
-                    $disk->delete($path);
-                    $update['foto_masuk'] = null;
-                    $hapusMasuk++;
-                } else {
-                    // File sudah tidak ada, tetap null-kan kolomnya
-                    $update['foto_masuk'] = null;
-                    $fileNotFound++;
+            foreach (['foto_masuk', 'foto_pulang'] as $column) {
+                $filename = $row->{$column};
+                if (!$filename) {
+                    continue;
+                }
+
+                $path = 'absensi/' . basename($filename);
+                if (basename($filename) !== $filename) {
+                    $this->error("Nama file tidak valid pada absensi {$row->id}; dilewati.");
+                    $failed++;
+                    continue;
+                }
+
+                try {
+                    $found = false;
+                    foreach ([$b2, $public] as $disk) {
+                        if ($disk->exists($path)) {
+                            $found = true;
+                            $disk->delete($path);
+                            if ($disk->exists($path)) {
+                                throw new \RuntimeException("Gagal menghapus {$path} dari salah satu disk.");
+                            }
+                        }
+                    }
+
+                    // Null-kan kolom hanya setelah file dipastikan tidak tersisa di kedua disk.
+                    if ($b2->exists($path) || $public->exists($path)) {
+                        throw new \RuntimeException("File masih ada setelah proses hapus: {$path}");
+                    }
+
+                    $update[$column] = null;
+                    if ($found) {
+                        $deleted++;
+                    } else {
+                        $missing++;
+                    }
+                } catch (Throwable $e) {
+                    $this->error("Gagal memproses {$path}: " . $e->getMessage());
+                    $failed++;
                 }
             }
 
-            // Proses foto pulang
-            if ($row->foto_pulang) {
-                $path = 'absensi/' . $row->foto_pulang;
-                if ($disk->exists($path)) {
-                    $disk->delete($path);
-                    $update['foto_pulang'] = null;
-                    $hapusPulang++;
-                } else {
-                    $update['foto_pulang'] = null;
-                    $fileNotFound++;
-                }
-            }
-
-            // Update DB kalau ada perubahan
-            if (!empty($update)) {
+            if ($update) {
                 $row->update($update);
             }
         }
 
-        // Laporan
         $this->newLine();
-        $this->info('=== Ringkasan ===');
-        $this->line("Foto masuk dihapus   : {$hapusMasuk}");
-        $this->line("Foto pulang dihapus  : {$hapusPulang}");
-        if ($fileNotFound > 0) {
-            $this->warn("File tidak ditemukan : {$fileNotFound} (kolom DB tetap di-null-kan)");
-        }
-        $this->info('Selesai.');
+        $this->info("Foto dihapus dari storage : {$deleted}");
+        $this->line("File sudah tidak ada      : {$missing}");
+        $this->line("Gagal diproses            : {$failed}");
 
-        return self::SUCCESS;
+        return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
 }
