@@ -47,26 +47,13 @@ class Posisi extends Model
     public function getUtjUrlAttribute(): ?string
     {
         if (!$this->utj_file) return null;
-
-        // Nama file di storage (tanpa .pdf)
-        $filenameWithoutExt = pathinfo($this->utj_file, PATHINFO_FILENAME);
-
-        // Nama asli file (tanpa .pdf) — untuk tampilan di browser
-        $displayName = pathinfo($this->utj_file_name ?? $this->utj_file, PATHINFO_FILENAME);
-
-        return route('utj.preview', [
-            'filename' => $filenameWithoutExt,
-            'name'     => $displayName,
-        ]);
+        return route('files.utj', ['posisiId' => $this->id, 'mode' => 'preview']);
     }
 
-    // ==========================================
-    // ACCESSOR: URL Download (langsung ke storage)
-    // ==========================================
     public function getUtjDownloadUrlAttribute(): ?string
     {
         if (!$this->utj_file) return null;
-        return asset('storage/utj/' . $this->utj_file);
+        return route('files.utj', ['posisiId' => $this->id, 'mode' => 'download']);
     }
 
     // ==========================================
