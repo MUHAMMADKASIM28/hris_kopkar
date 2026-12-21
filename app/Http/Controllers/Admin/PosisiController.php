@@ -80,6 +80,7 @@ class PosisiController extends Controller
             'is_active'      => $request->has('is_active'),
         ];
 
+        $oldUtjFile = null;
         if ($request->hasFile('utj_file')) {
             $oldUtjFile = $posisi->utj_file;
 
