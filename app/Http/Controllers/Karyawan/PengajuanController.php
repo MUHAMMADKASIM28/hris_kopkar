@@ -127,7 +127,7 @@ class PengajuanController extends Controller
         if ($request->hasFile('lampiran')) {
             $ext = $request->file('lampiran')->getClientOriginalExtension();
             $namaLampiran = 'pengajuan_' . $karyawan->nik . '_' . time() . '.' . $ext;
-            $request->file('lampiran')->storeAs('pengajuan', $namaLampiran, 'public');
+            $request->file('lampiran')->storeAs('pengajuan', $namaLampiran, 'b2');
         }
 
         // 5. Simpan
@@ -184,6 +184,7 @@ class PengajuanController extends Controller
 
         // Hapus lampiran kalau ada
         if ($pengajuan->lampiran) {
+            Storage::disk('b2')->delete('pengajuan/' . $pengajuan->lampiran);
             Storage::disk('public')->delete('pengajuan/' . $pengajuan->lampiran);
         }
 
