@@ -30,6 +30,14 @@ class MigratePrivateFilesToB2 extends Command
         })->select(['id', 'foto_masuk', 'foto_pulang'])->cursor(), 'absensi', ['foto_masuk', 'foto_pulang']);
         $this->migrateRecords(Pengajuan::query()->whereNotNull('lampiran')->select(['id', 'lampiran'])->cursor(), 'pengajuan');
 
+        // Pindai juga file yatim yang tidak lagi memiliki referensi database.
+        $public = Storage::disk('public');
+        foreach (['utj', 'absensi', 'pengajuan'] as $directory) {
+            foreach ($public->allFiles($directory) as $localPath) {
+                $this->migrateOne($directory, basename($localPath));
+            }
+        }
+
         $this->newLine();
         $this->info('Ringkasan migrasi file ke B2');
         $this->line("Disalin dan diverifikasi : {$this->migrated}");
@@ -38,7 +46,7 @@ class MigratePrivateFilesToB2 extends Command
         $this->line("Gagal / konflik          : {$this->failed}");
         $this->line("File lokal dihapus       : {$this->localDeleted}");
 
-        return $this->failed > 0 ? self::FAILURE : self::SUCCESS;
+        return ($this->failed > 0 || $this->missing > 0) ? self::FAILURE : self::SUCCESS;
     }
 
     private function migrateRecords(iterable $records, string $directory, array $columns = []): void
