@@ -8,6 +8,8 @@ use App\Models\Shift;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 use Carbon\Carbon;
 
 class AbsensiController extends Controller
@@ -225,12 +227,14 @@ class AbsensiController extends Controller
         // ==========================================
         $extension = strtolower($request->file('foto')->getClientOriginalExtension());
         $nama_foto = 'absen_' . $karyawan->nik . '_' . time() . '.' . $extension;
-        $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
+        // Upload dan simpan record sebagai satu alur: jika DB gagal, bersihkan objek B2.
+        try {
+            $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
 
-        // ==========================================
-        // SIMPAN ABSENSI
-        // ==========================================
-        Absensi::create([
+            // ==========================================
+            // SIMPAN ABSENSI
+            // ==========================================
+            Absensi::create([
             'karyawan_id'         => $karyawan->id,
             'shift_id'            => $shift->id,
             'shift_nama'          => $shift->nama_shift,
@@ -244,7 +248,11 @@ class AbsensiController extends Controller
             'status'              => 'Hadir',
             'menit_terlambat'     => $menitTerlambat,
             'status_masuk'        => $statusMasuk,
-        ]);
+            ]);
+        } catch (Throwable $e) {
+            try { Storage::disk('b2')->delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
+            throw $e;
+        }
 
         // ==========================================
         // PESAN SUKSES
@@ -366,12 +374,14 @@ class AbsensiController extends Controller
         // ==========================================
         $extension = strtolower($request->file('foto')->getClientOriginalExtension());
         $nama_foto = 'pulang_' . $karyawan->nik . '_' . time() . '.' . $extension;
-        $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
+        // Upload dan update record; hapus objek baru jika update database gagal.
+        try {
+            $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
 
-        // ==========================================
-        // UPDATE ABSENSI
-        // ==========================================
-        $absenHariIni->update([
+            // ==========================================
+            // UPDATE ABSENSI
+            // ==========================================
+            $absenHariIni->update([
             'jam_pulang'           => now()->toTimeString(),
             'foto_pulang'          => $nama_foto,
             'lat_pulang'           => $request->latitude,
@@ -380,7 +390,11 @@ class AbsensiController extends Controller
             'status_lokasi_pulang' => $statusLokasiPulang,
             'menit_pulang_selisih' => $menitPulangSelisih,
             'status_pulang'        => $statusPulang,
-        ]);
+            ]);
+        } catch (Throwable $e) {
+            try { Storage::disk('b2')->delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
+            throw $e;
+        }
 
         // ==========================================
         // PESAN SUKSES
