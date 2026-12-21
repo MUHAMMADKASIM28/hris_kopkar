@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\Absensi;
-use App\\Models\\Pengajuan;
-use App\\Models\\Posisi;
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Facades\\Storage;
+use App\Models\Absensi;
+use App\Models\Pengajuan;
+use App\Models\Posisi;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class MigratePrivateFilesToB2 extends Command
