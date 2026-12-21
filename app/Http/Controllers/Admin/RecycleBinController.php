@@ -63,7 +63,20 @@ class RecycleBinController extends Controller
         if (!$modelClass) return back()->with('error', 'Model tidak valid.');
 
         $record = $modelClass::onlyTrashed()->findOrFail($id);
+        $utjFile = $record instanceof Posisi ? $record->utj_file : null;
         $record->forceDelete();
+
+        // Hapus lampiran UTJ hanya saat penghapusan permanen, bukan saat soft delete.
+        if ($utjFile) {
+            foreach (['b2', 'public'] as $diskName) {
+                try {
+                    Storage::disk($diskName)->delete('utj/' . basename($utjFile));
+                } catch (Throwable $e) {
+                    report($e);
+                    return back()->with('warning', 'Data dihapus permanen, tetapi file UTJ gagal dibersihkan dari storage. Periksa log aplikasi.');
+                }
+            }
+        }
 
         return back()->with('success', 'Data berhasil dihapus permanen.');
     }
