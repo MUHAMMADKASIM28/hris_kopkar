@@ -131,13 +131,9 @@ class PosisiController extends Controller
             return back()->with('error', 'Posisi tidak bisa dihapus karena masih digunakan oleh ' . $posisi->karyawans()->count() . ' karyawan.');
         }
 
-        $fileToDelete = $posisi->utj_file;
+        // Soft delete: file tetap disimpan agar data dapat dipulihkan dari Recycle Bin.
         $posisi->delete();
 
-        if ($fileToDelete) {
-            Storage::disk('b2')->delete('utj/' . $fileToDelete);
-            Storage::disk('public')->delete('utj/' . $fileToDelete);
-        }
-        return back()->with('success', 'Posisi berhasil dihapus.');
+        return back()->with('success', 'Posisi berhasil dipindahkan ke Recycle Bin.');
     }
 }
