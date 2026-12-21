@@ -224,7 +224,7 @@ class AbsensiController extends Controller
         // SIMPAN FOTO
         // ==========================================
         $nama_foto = 'absen_' . $karyawan->nik . '_' . time() . '.jpg';
-        $request->file('foto')->storeAs('absensi', $nama_foto, 'public');
+        $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
 
         // ==========================================
         // SIMPAN ABSENSI
