@@ -28,6 +28,7 @@ class PrivateFileController extends Controller
         $disk = Storage::disk('b2');
         if (!$disk->exists($path)) $disk = Storage::disk('public');
         abort_unless($disk->exists($path), 404, 'File tidak ditemukan.');
+        $mime = $disk->mimeType($path) ?: $mime;
         $stream = $disk->readStream($path);
         abort_unless(is_resource($stream), 404, 'File tidak dapat dibaca.');
         $safeName = preg_replace('/[^A-Za-z0-9._ -]/', '_', $downloadName) ?: 'document';
