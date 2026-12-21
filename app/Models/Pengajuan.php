@@ -43,7 +43,7 @@ class Pengajuan extends Model
     public function getLampiranUrlAttribute(): ?string
     {
         if (!$this->lampiran) return null;
-        return asset('storage/pengajuan/' . $this->lampiran);
+        return route('files.pengajuan', ['pengajuanId' => $this->id, 'mode' => 'preview']);
     }
 
     public function getDurasiHariAttribute(): int
