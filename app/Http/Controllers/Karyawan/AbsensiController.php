@@ -223,7 +223,8 @@ class AbsensiController extends Controller
         // ==========================================
         // SIMPAN FOTO
         // ==========================================
-        $nama_foto = 'absen_' . $karyawan->nik . '_' . time() . '.jpg';
+        $extension = strtolower($request->file('foto')->getClientOriginalExtension());
+        $nama_foto = 'absen_' . $karyawan->nik . '_' . time() . '.' . $extension;
         $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
 
         // ==========================================
@@ -363,7 +364,8 @@ class AbsensiController extends Controller
         // ==========================================
         // SIMPAN FOTO
         // ==========================================
-        $nama_foto = 'pulang_' . $karyawan->nik . '_' . time() . '.jpg';
+        $extension = strtolower($request->file('foto')->getClientOriginalExtension());
+        $nama_foto = 'pulang_' . $karyawan->nik . '_' . time() . '.' . $extension;
         $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
 
         // ==========================================
