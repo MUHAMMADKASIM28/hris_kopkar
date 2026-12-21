@@ -25,3 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Dependencies and local migration artifacts
+**/node_modules/
+/services/hris-api/source-schema-report.txt
