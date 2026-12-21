@@ -18,6 +18,7 @@ use App\Http\Controllers\HR\AbsensiController as HRAbsensiController;
 use App\Http\Controllers\Karyawan\AbsensiController;
 use App\Http\Controllers\Karyawan\PengajuanController;
 use App\Http\Controllers\Karyawan\UtjController;
+use App\Http\Controllers\PrivateFileController;
 use App\Models\Absensi;
 use App\Models\Pengajuan;
 
@@ -58,31 +59,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/wajib-ganti-sandi', [AuthController::class, 'processGantiPassword'])->name('password.update');
 
     // ==========================================
-    // PREVIEW UTJ (inline PDF)
-    // ==========================================
-    Route::get('/utj/preview/{filename}', function ($filename, \Illuminate\Http\Request $request) {
-        $baseName = pathinfo($filename, PATHINFO_FILENAME);
-        $fullName = $baseName . '.pdf';
-        $path = storage_path('app/public/utj/' . $fullName);
-
-        if (!file_exists($path)) {
-            abort(404, 'File tidak ditemukan.');
-        }
-
-        $displayName = $request->get('name', $baseName);
-        $displayName = preg_replace('/[^\w\s\-\.\(\)\[\]]/', '', $displayName);
-        $displayName = trim($displayName) ?: $baseName;
-
-        if (!str_ends_with(strtolower($displayName), '.pdf')) {
-            $displayName .= '.pdf';
-        }
-
-        return response()->file($path, [
-            'Content-Type'           => 'application/pdf',
-            'Content-Disposition'    => 'inline; filename="' . $displayName . '"',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
-    })->name('utj.preview');
+    // Private file endpoints: access is checked against the authenticated user and record ownership.
+    Route::get('/files/utj/{posisiId}/{mode}', [PrivateFileController::class, 'utj'])
+        ->whereIn('mode', ['preview', 'download'])->name('files.utj');
+    Route::get('/files/absensi/{absensiId}/{jenis}/{mode}', [PrivateFileController::class, 'absensi'])
+        ->whereIn('jenis', ['masuk', 'pulang'])->whereIn('mode', ['preview', 'download'])->name('files.absensi');
+    Route::get('/files/pengajuan/{pengajuanId}/{mode}', [PrivateFileController::class, 'pengajuan'])
+        ->whereIn('mode', ['preview', 'download'])->name('files.pengajuan');
 
     // ==========================================
     // ADMIN — hanya role:admin
