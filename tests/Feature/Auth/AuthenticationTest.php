@@ -25,7 +25,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('admin.dashboard'));
+        $response->assertRedirect(route('password.change'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
