@@ -7,6 +7,7 @@ use App\Models\Pengajuan;
 use App\Models\Posisi;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Throwable;
 
 class MigratePrivateFilesToB2 extends Command
