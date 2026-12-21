@@ -279,6 +279,48 @@ try {
     );
   }
 
+  // Explicitly copied serial/identity values do not advance their owned sequences.
+  // Synchronize each sequence so future inserts cannot reuse an existing ID.
+  const sequenceResult = await target.query<{
+    sequence_schema: string;
+    sequence_name: string;
+    table_name: string;
+    column_name: string;
+  }>(
+    `SELECT seq_ns.nspname AS sequence_schema,
+            seq.relname AS sequence_name,
+            tbl.relname AS table_name,
+            attr.attname AS column_name
+       FROM pg_class seq
+       JOIN pg_namespace seq_ns ON seq_ns.oid = seq.relnamespace
+       JOIN pg_depend dep ON dep.objid = seq.oid AND dep.deptype IN ('a', 'i')
+       JOIN pg_class tbl ON tbl.oid = dep.refobjid
+       JOIN pg_namespace tbl_ns ON tbl_ns.oid = tbl.relnamespace
+       JOIN pg_attribute attr ON attr.attrelid = tbl.oid AND attr.attnum = dep.refobjsubid
+      WHERE seq.relkind = 'S'
+        AND tbl_ns.nspname = 'public'
+        AND tbl.relname = ANY($1::text[])
+      ORDER BY tbl.relname, attr.attname`,
+    [sharedTables],
+  );
+
+  console.log("\\n=== SERIAL / IDENTITY SEQUENCE SYNCHRONIZATION ===");
+  for (const sequence of sequenceResult.rows) {
+    const maxResult = await target.query<{ max_value: string | null }>(
+      `SELECT MAX(${q(sequence.column_name)})::text AS max_value
+         FROM public.${q(sequence.table_name)}`,
+    );
+    const maxValue = maxResult.rows[0]?.max_value;
+    const qualifiedSequence = q(sequence.sequence_schema) + "." + q(sequence.sequence_name);
+    await target.query(
+      "SELECT setval($1::regclass, $2::bigint, $3::boolean)",
+      [qualifiedSequence, maxValue ?? "1", maxValue !== null && maxValue !== undefined],
+    );
+    console.log(
+      `SEQUENCE OK: ${sequence.table_name}.${sequence.column_name} -> ${qualifiedSequence} | max=${maxValue ?? "empty"}`,
+    );
+  }
+
   console.log("\\n=== PRODUCTION ETL TABLE REPORT ===");
   console.table(report);
   console.log("\\nAll shared-table inserts passed inside the target transaction.");
