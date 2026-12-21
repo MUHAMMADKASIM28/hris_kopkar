@@ -193,13 +193,23 @@ class PengajuanController extends Controller
             return back()->with('error', 'Pengajuan yang sudah diproses HR tidak bisa dibatalkan.');
         }
 
-        // Hapus lampiran kalau ada
-        if ($pengajuan->lampiran) {
-            Storage::disk('b2')->delete('pengajuan/' . $pengajuan->lampiran);
-            Storage::disk('public')->delete('pengajuan/' . $pengajuan->lampiran);
-        }
-
+        // Simpan nama file, lalu batalkan record terlebih dahulu agar kegagalan storage
+        // tidak membuat pengajuan tetap aktif tetapi lampirannya sudah hilang.
+        $lampiranPath = $pengajuan->lampiran
+            ? 'pengajuan/' . basename($pengajuan->lampiran)
+            : null;
         $pengajuan->delete();
+
+        if ($lampiranPath) {
+            try {
+                Storage::disk('b2')->delete($lampiranPath);
+                Storage::disk('public')->delete($lampiranPath);
+            } catch (Throwable $e) {
+                report($e);
+                return redirect()->route('karyawan.pengajuan.index')
+                    ->with('warning', 'Pengajuan dibatalkan, tetapi lampiran gagal dibersihkan dari storage. Tim teknis akan memeriksanya.');
+            }
+        }
 
         return redirect()->route('karyawan.pengajuan.index')
             ->with('success', 'Pengajuan berhasil dibatalkan.');
