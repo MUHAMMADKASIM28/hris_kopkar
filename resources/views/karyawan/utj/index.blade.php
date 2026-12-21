@@ -53,7 +53,7 @@
                     <span class="material-symbols-outlined text-red-500 text-[20px]">picture_as_pdf</span>
                     <span class="font-bold text-slate-800 text-xs truncate max-w-[200px] sm:max-w-md">{{ $posisi->utj_file_name }}</span>
                 </div>
-                <a href="{{ $posisi->utj_url }}" download="{{ $posisi->utj_file_name }}"
+                <a href="{{ $posisi->utj_download_url }}"
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b5e35] hover:bg-[#004424] text-white text-xs font-bold transition-colors shadow-sm">
                     <span class="material-symbols-outlined text-[16px]">download</span>
                     Download
