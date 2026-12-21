@@ -86,7 +86,7 @@ class PosisiController extends Controller
 
             $file     = $request->file('utj_file');
             $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
-            $file->storeAs('utj', $namaFile, 'public');
+            $file->storeAs('utj', $namaFile, 'b2');
 
             $dataUpdate['utj_file']        = $namaFile;
             $dataUpdate['utj_file_name']   = $file->getClientOriginalName();
