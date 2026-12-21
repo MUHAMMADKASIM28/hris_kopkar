@@ -40,7 +40,7 @@ class PosisiController extends Controller
         if ($request->hasFile('utj_file')) {
             $file     = $request->file('utj_file');
             $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
-            $file->storeAs('utj', $namaFile, 'public');
+            $file->storeAs('utj', $namaFile, 'b2');
 
             $utjData = [
                 'utj_file'        => $namaFile,
@@ -81,9 +81,7 @@ class PosisiController extends Controller
         ];
 
         if ($request->hasFile('utj_file')) {
-            if ($posisi->utj_file && Storage::disk('public')->exists('utj/' . $posisi->utj_file)) {
-                Storage::disk('public')->delete('utj/' . $posisi->utj_file);
-            }
+            $oldUtjFile = $posisi->utj_file;
 
             $file     = $request->file('utj_file');
             $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
@@ -97,6 +95,11 @@ class PosisiController extends Controller
 
         $posisi->update($dataUpdate);
 
+        if (!empty($oldUtjFile)) {
+            Storage::disk('b2')->delete('utj/' . $oldUtjFile);
+            Storage::disk('public')->delete('utj/' . $oldUtjFile);
+        }
+
         return back()->with('success', 'Data Posisi berhasil diperbarui.');
     }
 
@@ -108,11 +111,13 @@ class PosisiController extends Controller
             return back()->with('error', 'Posisi tidak bisa dihapus karena masih digunakan oleh ' . $posisi->karyawans()->count() . ' karyawan.');
         }
 
-        if ($posisi->utj_file && Storage::disk('public')->exists('utj/' . $posisi->utj_file)) {
-            Storage::disk('public')->delete('utj/' . $posisi->utj_file);
-        }
-
+        $fileToDelete = $posisi->utj_file;
         $posisi->delete();
+
+        if ($fileToDelete) {
+            Storage::disk('b2')->delete('utj/' . $fileToDelete);
+            Storage::disk('public')->delete('utj/' . $fileToDelete);
+        }
         return back()->with('success', 'Posisi berhasil dihapus.');
     }
 }
