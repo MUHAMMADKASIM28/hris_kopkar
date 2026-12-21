@@ -8,6 +8,7 @@ use App\Models\UnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Throwable;
 
 class PosisiController extends Controller
 {
@@ -37,25 +38,34 @@ class PosisiController extends Controller
             'utj_uploaded_at' => null,
         ];
 
-        if ($request->hasFile('utj_file')) {
-            $file     = $request->file('utj_file');
-            $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
-            $file->storeAs('utj', $namaFile, 'b2');
+        $uploadedPath = null;
+        try {
+            if ($request->hasFile('utj_file')) {
+                $file = $request->file('utj_file');
+                $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
+                $uploadedPath = 'utj/' . $namaFile;
+                $file->storeAs('utj', $namaFile, 'b2');
 
-            $utjData = [
-                'utj_file'        => $namaFile,
-                'utj_file_name'   => $file->getClientOriginalName(),
-                'utj_file_size'   => $file->getSize(),
-                'utj_uploaded_at' => now(),
-            ];
-        }
+                $utjData = [
+                    'utj_file' => $namaFile,
+                    'utj_file_name' => $file->getClientOriginalName(),
+                    'utj_file_size' => $file->getSize(),
+                    'utj_uploaded_at' => now(),
+                ];
+            }
 
-        Posisi::create(array_merge([
+            Posisi::create(array_merge([
             'unit_kerja_id'  => $request->unit_kerja_id,
             'nama_posisi'    => $request->nama_posisi,
             'keterangan'     => $request->keterangan,
             'is_active'      => true,
-        ], $utjData));
+            ], $utjData));
+        } catch (Throwable $e) {
+            if ($uploadedPath) {
+                try { Storage::disk('b2')->delete($uploadedPath); } catch (Throwable $cleanupError) { report($cleanupError); }
+            }
+            throw $e;
+        }
 
         return back()->with('success', 'Posisi / Jabatan berhasil ditambahkan.');
     }
@@ -81,11 +91,13 @@ class PosisiController extends Controller
         ];
 
         $oldUtjFile = null;
+        $newUtjPath = null;
         if ($request->hasFile('utj_file')) {
             $oldUtjFile = $posisi->utj_file;
 
             $file     = $request->file('utj_file');
             $namaFile = 'utj_' . time() . '_' . Str::random(8) . '.pdf';
+            $newUtjPath = 'utj/' . $namaFile;
             $file->storeAs('utj', $namaFile, 'b2');
 
             $dataUpdate['utj_file']        = $namaFile;
@@ -94,7 +106,14 @@ class PosisiController extends Controller
             $dataUpdate['utj_uploaded_at'] = now();
         }
 
-        $posisi->update($dataUpdate);
+        try {
+            $posisi->update($dataUpdate);
+        } catch (Throwable $e) {
+            if ($newUtjPath) {
+                try { Storage::disk('b2')->delete($newUtjPath); } catch (Throwable $cleanupError) { report($cleanupError); }
+            }
+            throw $e;
+        }
 
         if (!empty($oldUtjFile)) {
             Storage::disk('b2')->delete('utj/' . $oldUtjFile);
