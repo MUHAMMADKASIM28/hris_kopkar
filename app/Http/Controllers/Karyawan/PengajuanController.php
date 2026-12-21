@@ -7,6 +7,7 @@ use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class PengajuanController extends Controller
 {
@@ -125,13 +126,17 @@ class PengajuanController extends Controller
         // 4. Upload lampiran (kalau ada)
         $namaLampiran = null;
         if ($request->hasFile('lampiran')) {
-            $ext = $request->file('lampiran')->getClientOriginalExtension();
+            $ext = strtolower($request->file('lampiran')->getClientOriginalExtension());
             $namaLampiran = 'pengajuan_' . $karyawan->nik . '_' . time() . '.' . $ext;
-            $request->file('lampiran')->storeAs('pengajuan', $namaLampiran, 'b2');
         }
 
-        // 5. Simpan
-        Pengajuan::create([
+        // 5. Simpan; jika penulisan database gagal, hapus objek B2 yang baru diunggah.
+        try {
+            if ($namaLampiran) {
+                $request->file('lampiran')->storeAs('pengajuan', $namaLampiran, 'b2');
+            }
+
+            Pengajuan::create([
             'karyawan_id'     => $karyawan->id,
             'jenis'           => $request->jenis,
             'tanggal_mulai'   => $request->tanggal_mulai,
@@ -139,7 +144,13 @@ class PengajuanController extends Controller
             'alasan'          => $request->alasan,
             'lampiran'        => $namaLampiran,
             'status'          => 'menunggu',
-        ]);
+            ]);
+        } catch (Throwable $e) {
+            if ($namaLampiran) {
+                try { Storage::disk('b2')->delete('pengajuan/' . $namaLampiran); } catch (Throwable $cleanupError) { report($cleanupError); }
+            }
+            throw $e;
+        }
 
         return redirect()->route('karyawan.pengajuan.index')
             ->with('success', 'Pengajuan berhasil dikirim. Menunggu persetujuan HR.');
