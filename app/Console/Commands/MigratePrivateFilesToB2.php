@@ -62,6 +62,29 @@ class MigratePrivateFilesToB2 extends Command
         }
     }
 
+    private function sameContents($sourceDisk, $targetDisk, string $path): bool
+    {
+        $source = $sourceDisk->readStream($path);
+        $target = $targetDisk->readStream($path);
+
+        if (!is_resource($source) || !is_resource($target)) {
+            if (is_resource($source)) fclose($source);
+            if (is_resource($target)) fclose($target);
+            return false;
+        }
+
+        try {
+            $sourceHash = hash_init('sha256');
+            $targetHash = hash_init('sha256');
+            hash_update_stream($sourceHash, $source);
+            hash_update_stream($targetHash, $target);
+            return hash_equals(hash_final($sourceHash), hash_final($targetHash));
+        } finally {
+            fclose($source);
+            fclose($target);
+        }
+    }
+
     private function migrateOne(string $directory, string $filename): void
     {
         if (basename($filename) !== $filename) {
@@ -85,7 +108,7 @@ class MigratePrivateFilesToB2 extends Command
             }
 
             if ($b2Exists) {
-                if ($localExists && $public->size($path) !== $b2->size($path)) {
+                if ($localExists && !$this->sameContents($public, $b2, $path)) {
                     $this->error("Konflik ukuran; tidak diubah/dihapus: {$path}");
                     $this->failed++;
                     return;
@@ -116,7 +139,7 @@ class MigratePrivateFilesToB2 extends Command
                 }
             }
 
-            if (!$written || !$b2->exists($path) || $public->size($path) !== $b2->size($path)) {
+            if (!$written || !$b2->exists($path) || !$this->sameContents($public, $b2, $path)) {
                 throw new RuntimeException("Verifikasi B2 gagal: {$path}");
             }
 
