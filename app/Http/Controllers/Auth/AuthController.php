@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -30,11 +29,6 @@ class AuthController extends Controller
             // Mencegah Session Fixation (Keamanan Dasar)
             $request->session()->regenerate();
 
-            DB::table('sessions')
-                ->where('user_id', Auth::id())
-                ->where('id', '!=', $request->session()->getId())
-                ->delete();
-                
             $request->user()->update([
                 'last_login_at' => now(),
                 'last_login_ip' => $request->ip()
