@@ -87,7 +87,7 @@ Route::middleware('auth')->group(function () {
     // ==========================================
     // ADMIN — hanya role:admin
     // ==========================================
-    Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     
         // DASHBOARD
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -202,7 +202,7 @@ Route::middleware('auth')->group(function () {
     // KARYAWAN — role:admin,hr,karyawan + punya record karyawan
     // ==========================================
     Route::prefix('karyawan')->name('karyawan.')
-        ->middleware(['role:admin,hr,karyawan', 'has.karyawan'])
+        ->middleware(['role:karyawan', 'has.karyawan'])
         ->group(function () {
 
             Route::get('/dashboard', function () {
