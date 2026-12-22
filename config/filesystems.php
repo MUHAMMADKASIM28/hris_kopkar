@@ -55,6 +55,12 @@ return [
             'bucket' => env('B2_BUCKET'),
             'endpoint' => env('B2_ENDPOINT'),
             'use_path_style_endpoint' => env('B2_USE_PATH_STYLE_ENDPOINT', true),
+            // Batasi waktu tunggu B2 agar request web tidak melewati batas eksekusi PHP.
+            'http' => [
+                'connect_timeout' => 5,
+                'timeout' => 10,
+            ],
+            'retries' => 1,
             // Bucket B2 harus dibuat private. Jangan set URL publik atau ACL per-object.
             'throw' => true,
             'report' => true,
