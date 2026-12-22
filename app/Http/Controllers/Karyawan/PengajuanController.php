@@ -220,23 +220,32 @@ class PengajuanController extends Controller
                 ->with('error', 'Data karyawan tidak ditemukan.');
         }
 
-        $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)
-            ->findOrFail($id);
+        $result = DB::transaction(function () use ($karyawan, $id) {
+            $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($pengajuan->status !== 'menunggu') {
+            if ($pengajuan->status !== 'menunggu') {
+                return false;
+            }
+
+            $lampiranPath = $pengajuan->lampiran
+                ? 'pengajuan/' . basename($pengajuan->lampiran)
+                : null;
+
+            $pengajuan->delete();
+
+            return ['lampiran' => $lampiranPath];
+        });
+
+        if ($result === false) {
             return back()->with('error', 'Pengajuan yang sudah diproses HR tidak bisa dibatalkan.');
         }
 
-        // Simpan nama file, lalu batalkan record terlebih dahulu agar kegagalan storage
-        // tidak membuat pengajuan tetap aktif tetapi lampirannya sudah hilang.
-        $lampiranPath = $pengajuan->lampiran
-            ? 'pengajuan/' . basename($pengajuan->lampiran)
-            : null;
-        $pengajuan->delete();
-
-        if ($lampiranPath) {
+        if ($result['lampiran']) {
             try {
-                B2FilePurger::delete($lampiranPath);
+                B2FilePurger::delete($result['lampiran']);
             } catch (Throwable $e) {
                 report($e);
                 return redirect()->route('karyawan.pengajuan.index')
@@ -247,4 +256,5 @@ class PengajuanController extends Controller
         return redirect()->route('karyawan.pengajuan.index')
             ->with('success', 'Pengajuan berhasil dibatalkan.');
     }
+
 }
