@@ -114,18 +114,20 @@ class RecycleBinController extends Controller
             }
         }
 
-        if ($record instanceof Karyawan) {
-            // Hapus permanen juga seluruh riwayat yang dimiliki karyawan agar tidak
-            // meninggalkan record yatim setelah data induk dihapus.
-            $record->absensis()->withTrashed()->forceDelete();
-            $record->pengajuans()->withTrashed()->forceDelete();
+        DB::transaction(function () use ($record) {
+            if ($record instanceof Karyawan) {
+                // Hapus seluruh riwayat dan akun dalam transaksi yang sama agar
+                // tidak meninggalkan record yatim bila salah satu penghapusan gagal.
+                $record->absensis()->withTrashed()->forceDelete();
+                $record->pengajuans()->withTrashed()->forceDelete();
 
-            if ($record->user_id) {
-                User::withTrashed()->whereKey($record->user_id)->forceDelete();
+                if ($record->user_id) {
+                    User::withTrashed()->whereKey($record->user_id)->forceDelete();
+                }
             }
-        }
 
-        $record->forceDelete();
+            $record->forceDelete();
+        });
 
         // File privat dihapus dari B2 setelah penghapusan permanen berhasil.
         // Tidak lagi mengandalkan public disk untuk dokumen HRIS.
