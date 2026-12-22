@@ -73,8 +73,8 @@ class ShiftController extends Controller
     {
         $shift = Shift::findOrFail($id);
 
-        if ($shift->absensis()->count() > 0) {
-            return back()->with('error', 'Shift tidak bisa dihapus karena masih digunakan oleh ' . $shift->absensis()->count() . ' data absensi.');
+        if ($shift->absensis()->withTrashed()->count() > 0) {
+            return back()->with('error', 'Shift tidak bisa dihapus karena masih digunakan oleh ' . $shift->absensis()->withTrashed()->count() . ' data absensi.');
         }
 
         $shift->delete();
