@@ -123,7 +123,7 @@ class PosisiController extends Controller
                     $disk->delete($oldPath);
                 }
                 if ($disk->exists($oldPath)) {
-                    throw new \\RuntimeException("File UTJ lama masih ada di B2: {$oldPath}");
+                    throw new \RuntimeException("File UTJ lama masih ada di B2: {$oldPath}");
                 }
             } catch (Throwable $cleanupError) {
                 report($cleanupError);
