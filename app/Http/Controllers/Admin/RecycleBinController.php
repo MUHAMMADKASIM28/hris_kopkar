@@ -11,8 +11,6 @@ use App\Models\Posisi;
 use App\Models\Golongan;
 use App\Models\Shift;
 use App\Models\User;
-use App\Models\Absensi;
-use App\Models\Pengajuan;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
