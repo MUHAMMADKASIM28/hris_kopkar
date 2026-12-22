@@ -150,6 +150,6 @@ class PosisiController extends Controller
         // Soft delete: file tetap disimpan agar data dapat dipulihkan dari Recycle Bin.
         $posisi->delete();
 
-        return back()->with('success', 'Posisi berhasil dipindahkan ke Recycle Bin.');
+        return back()->with('success', 'Posisi berhasil dipindahkan ke Tempat Sampah.');
     }
 }
