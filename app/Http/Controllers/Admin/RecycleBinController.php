@@ -11,6 +11,8 @@ use App\Models\Posisi;
 use App\Models\Golongan;
 use App\Models\Shift;
 use App\Models\User;
+use App\Models\Absensi;
+use App\Models\Pengajuan;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -65,22 +67,60 @@ class RecycleBinController extends Controller
         if (!$modelClass) return back()->with('error', 'Model tidak valid.');
 
         $record = $modelClass::onlyTrashed()->findOrFail($id);
-        $utjFile = $record instanceof Posisi ? $record->utj_file : null;
-        $record->forceDelete();
+        $filePaths = [];
 
-        // Hapus lampiran UTJ hanya saat penghapusan permanen, bukan saat soft delete.
-        if ($utjFile) {
-            foreach (['b2', 'public'] as $diskName) {
-                try {
-                    Storage::disk($diskName)->delete('utj/' . basename($utjFile));
-                } catch (Throwable $e) {
-                    report($e);
-                    return back()->with('warning', 'Data dihapus permanen, tetapi file UTJ gagal dibersihkan dari storage. Periksa log aplikasi.');
+        // Kumpulkan semua file terkait sebelum record induk dihapus permanen.
+        if ($record instanceof Posisi && $record->utj_file) {
+            $filePaths[] = 'utj/' . basename($record->utj_file);
+        }
+
+        if ($record instanceof Karyawan) {
+            foreach ($record->absensis()->withTrashed()->get() as $absensi) {
+                foreach (['foto_masuk', 'foto_pulang'] as $column) {
+                    if ($absensi->{$column}) {
+                        $filePaths[] = 'absensi/' . basename($absensi->{$column});
+                    }
+                }
+            }
+
+            foreach ($record->pengajuans()->withTrashed()->get() as $pengajuan) {
+                if ($pengajuan->lampiran) {
+                    $filePaths[] = 'pengajuan/' . basename($pengajuan->lampiran);
                 }
             }
         }
 
-        return back()->with('success', 'Data berhasil dihapus permanen.');
+        $record->forceDelete();
+
+        // File privat dihapus dari B2 setelah penghapusan permanen berhasil.
+        // Tidak lagi mengandalkan public disk untuk dokumen HRIS.
+        $filePaths = array_values(array_unique($filePaths));
+        $failed = [];
+
+        foreach ($filePaths as $path) {
+            try {
+                $disk = Storage::disk('b2');
+                if ($disk->exists($path)) {
+                    $disk->delete($path);
+                }
+
+                if ($disk->exists($path)) {
+                    throw new \RuntimeException("File masih ada setelah dihapus: {$path}");
+                }
+            } catch (Throwable $e) {
+                report($e);
+                $failed[] = $path;
+            }
+        }
+
+        if ($failed) {
+            return back()->with('warning',
+                'Data dihapus permanen, tetapi ' . count($failed) .
+                ' file gagal dibersihkan dari B2. Periksa log aplikasi: ' . implode(', ', $failed)
+            );
+        }
+
+        return back()->with('success', 'Data dan file terkait berhasil dihapus permanen.');
     }
 
     private function getModelClass($model)
