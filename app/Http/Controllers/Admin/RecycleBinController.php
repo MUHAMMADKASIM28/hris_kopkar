@@ -68,6 +68,13 @@ class RecycleBinController extends Controller
                     $user->restore();
                 }
             }
+
+            if ($record instanceof User) {
+                $karyawan = Karyawan::withTrashed()->where('user_id', $record->id)->first();
+                if ($karyawan && $karyawan->trashed()) {
+                    $karyawan->restore();
+                }
+            }
         });
 
         return back()->with('success', 'Data berhasil dikembalikan.');
@@ -79,6 +86,11 @@ class RecycleBinController extends Controller
         if (!$modelClass) return back()->with('error', 'Model tidak valid.');
 
         $record = $modelClass::onlyTrashed()->findOrFail($id);
+
+        if ($record instanceof User && Karyawan::withTrashed()->where('user_id', $record->id)->exists()) {
+            return back()->with('error', 'Akun ini terhubung dengan data karyawan. Hapus permanen melalui tab Karyawan agar seluruh data terkait ikut dibersihkan.');
+        }
+
         $filePaths = [];
 
         // Kumpulkan semua file terkait sebelum record induk dihapus permanen.
