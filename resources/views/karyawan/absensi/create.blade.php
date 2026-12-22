@@ -150,6 +150,7 @@
 
     let cameraReady = false;
     let gpsReady    = false;
+    let absensiSubmitting = false;
     let map, userMarker, kantorMarker, radiusCircle;
 
     function initMap(lat, lng) {
@@ -241,6 +242,9 @@
 
     // 3. TOMBOL ABSEN
     btnAbsensi.addEventListener('click', function() {
+        // Guard tambahan agar satu proses absensi hanya dapat dimulai sekali.
+        if (absensiSubmitting) return;
+
         if (IS_MASUK) {
             const shiftEl = document.querySelector('select[name="shift_id"]');
             if (shiftEl && shiftEl.value === "") {
@@ -253,6 +257,7 @@
             return;
         }
 
+        absensiSubmitting = true;
         btnAbsensi.innerText = "Memproses...";
         btnAbsensi.disabled = true;
         btnAbsensi.classList.add('opacity-75', 'cursor-not-allowed');
@@ -270,6 +275,7 @@
         canvas.toBlob(function(blob) {
             if (!blob) {
                 alert('Gagal mengambil gambar. Coba lagi.');
+                absensiSubmitting = false;
                 btnAbsensi.disabled = false;
                 btnAbsensi.classList.remove('opacity-75', 'cursor-not-allowed');
                 btnAbsensi.innerHTML = `<span class="material-symbols-outlined text-[22px]">${BTN_ICON}</span> ${BTN_LABEL}`;
