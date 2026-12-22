@@ -56,8 +56,8 @@ class DivisiController extends Controller
     {
         $divisi = Divisi::findOrFail($id);
 
-        if ($divisi->unitKerjas()->count() > 0) {
-            return back()->with('error', 'Divisi tidak bisa dihapus karena masih digunakan oleh ' . $divisi->unitKerjas()->count() . ' unit kerja.');
+        if ($divisi->unitKerjas()->withTrashed()->count() > 0) {
+            return back()->with('error', 'Divisi tidak bisa dihapus karena masih digunakan oleh ' . $divisi->unitKerjas()->withTrashed()->count() . ' unit kerja.');
         }
 
         $divisi->delete();
