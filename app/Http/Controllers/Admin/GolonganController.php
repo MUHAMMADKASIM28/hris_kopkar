@@ -51,6 +51,6 @@ class GolonganController extends Controller
     {
         $golongan = Golongan::findOrFail($id);
         $golongan->delete();
-        return back()->with('success', 'Golongan berhasil dihapus.');
+        return back()->with('success', 'Golongan berhasil dipindahkan ke Tempat Sampah.');
     }
 }
