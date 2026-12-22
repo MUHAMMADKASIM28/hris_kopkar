@@ -116,6 +116,6 @@ class UserController extends Controller
         }
 
         $user->delete();
-        return back()->with('success', 'Akun fungsional berhasil dihapus.');
+        return back()->with('success', 'Akun fungsional berhasil dipindahkan ke Tempat Sampah.');
     }
 }
