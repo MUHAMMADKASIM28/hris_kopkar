@@ -23,6 +23,11 @@ class PosisiController extends Controller
 
     public function store(Request $request)
     {
+        // Allow enough PHP execution time for a slow B2 upload.
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(120);
+        }
+
         $request->validate([
             'unit_kerja_id'  => 'required|exists:unit_kerjas,id',
             'nama_posisi'    => 'required|string|max:255',
@@ -73,6 +78,11 @@ class PosisiController extends Controller
 
     public function update(Request $request, $id)
     {
+        // Allow enough PHP execution time for a slow B2 upload.
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(120);
+        }
+
         $request->validate([
             'unit_kerja_id'  => 'required|exists:unit_kerjas,id',
             'nama_posisi'    => 'required|string|max:255',
