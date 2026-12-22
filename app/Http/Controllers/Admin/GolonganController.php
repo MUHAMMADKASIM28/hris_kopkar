@@ -50,6 +50,13 @@ class GolonganController extends Controller
     public function destroy($id)
     {
         $golongan = Golongan::findOrFail($id);
+
+        $jumlahKaryawan = $golongan->karyawans()->withTrashed()->count();
+        if ($jumlahKaryawan > 0) {
+            return back()->with('error', 'Golongan tidak bisa dihapus karena masih digunakan oleh ' .
+                $jumlahKaryawan . ' karyawan (termasuk data di Tempat Sampah).');
+        }
+
         $golongan->delete();
         return back()->with('success', 'Golongan berhasil dipindahkan ke Tempat Sampah.');
     }
