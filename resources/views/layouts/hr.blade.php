@@ -179,7 +179,7 @@
             return;
         }
 
-        const submitBtn = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+        const submitBtn = e.submitter || form.querySelector('button:not([type]), button[type="submit"], input[type="submit"]');
         form.dataset.submitting = 'true';
 
         // Pastikan nilai tombol submit tetap ikut terkirim saat tombol dinonaktifkan.
@@ -195,7 +195,7 @@
             hidden.value = submitBtn.value;
         }
 
-        form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((button) => {
+        form.querySelectorAll('button:not([type]), button[type="submit"], input[type="submit"]').forEach((button) => {
             button.disabled = true;
             button.classList.add('opacity-75', 'cursor-not-allowed');
         });
