@@ -49,8 +49,8 @@
             // Hapus dari daftar aktif berarti soft delete: data masuk Tempat Sampah.
             if (type === 'danger' && !isPermanentDelete) {
                 message = message
-                    .replace(/Tindakan ini tidak dapat dibatalkan\\.?/gi, '')
-                    .replace(/Data yang dihapus permanen tidak dapat dikembalikan\\.?/gi, '');
+                    .replace(/Tindakan ini tidak dapat dibatalkan\.?/gi, '')
+                    .replace(/Data yang dihapus permanen tidak dapat dikembalikan\.?/gi, '');
                 message += '<br><br><span class="font-semibold text-red-700">Data ini akan dipindahkan ke Tempat Sampah dan masih dapat dipulihkan.</span>';
             }
 
