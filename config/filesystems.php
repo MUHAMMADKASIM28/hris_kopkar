@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private local files are not served over automatically registered HTTP routes.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
