@@ -125,7 +125,11 @@
                     confirmText: form.dataset.confirmText || 'Ya, Lanjutkan',
                     onConfirm: function() {
                         form.dataset.confirmed = 'true';
-                        form.requestSubmit(); // Memicu submit ulang (bypass pengecekan)
+                        if (e.submitter && e.submitter.form === form) {
+                            form.requestSubmit(e.submitter); // Pertahankan tombol aksi yang dipilih.
+                        } else {
+                            form.requestSubmit(); // Memicu submit ulang (bypass pengecekan)
+                        }
                         setTimeout(() => delete form.dataset.confirmed, 1000);
                     }
                 });
