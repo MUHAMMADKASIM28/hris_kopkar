@@ -66,6 +66,11 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
+
+        if ($user->role !== 'karyawan' || !$user->karyawan) {
+            return back()->with('error', 'Reset password melalui menu ini hanya berlaku untuk akun karyawan yang terhubung.');
+        }
+
         $user->update([
             'password'             => Hash::make($request->password),
             'must_change_password' => true,
