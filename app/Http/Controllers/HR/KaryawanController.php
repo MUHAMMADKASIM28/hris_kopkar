@@ -64,6 +64,13 @@ class KaryawanController extends Controller
             'posisi_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:posisis,id',
         ]);
 
+        if ($request->tipe_jabatan === 'Karyawan' && !Posisi::whereKey($request->posisi_id)
+            ->where('unit_kerja_id', $request->unit_kerja_id)->exists()) {
+            return back()->withInput()->withErrors([
+                'posisi_id' => 'Posisi yang dipilih tidak termasuk dalam unit kerja tersebut.',
+            ]);
+        }
+
         // ==========================================
         // 2. CEK DEFENSIVE (sebelum transaksi)
         // ==========================================
@@ -179,6 +186,13 @@ class KaryawanController extends Controller
             'unit_kerja_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:unit_kerjas,id',
             'posisi_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:posisis,id',
         ]);
+
+        if ($request->tipe_jabatan === 'Karyawan' && !Posisi::whereKey($request->posisi_id)
+            ->where('unit_kerja_id', $request->unit_kerja_id)->exists()) {
+            return back()->withInput()->withErrors([
+                'posisi_id' => 'Posisi yang dipilih tidak termasuk dalam unit kerja tersebut.',
+            ]);
+        }
 
         // ==========================================
         // 2. CEK DEFENSIVE
