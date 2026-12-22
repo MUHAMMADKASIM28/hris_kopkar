@@ -111,7 +111,7 @@ class PosisiController extends Controller
             $posisi->update($dataUpdate);
         } catch (Throwable $e) {
             if ($newUtjPath) {
-                try { Storage::disk('b2')->delete($newUtjPath); } catch (Throwable $cleanupError) { report($cleanupError); }
+                try { B2FilePurger::delete($newUtjPath); } catch (Throwable $cleanupError) { report($cleanupError); }
             }
             throw $e;
         }
