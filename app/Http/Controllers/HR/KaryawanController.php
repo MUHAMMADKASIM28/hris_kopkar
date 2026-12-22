@@ -264,7 +264,7 @@ class KaryawanController extends Controller
             });
 
             return redirect()->route('hr.karyawan.index')
-                ->with('success', 'Data Karyawan dan Akun berhasil dihapus.');
+                ->with('success', 'Data Karyawan dan Akun berhasil dipindahkan ke Tempat Sampah.');
 
         } catch (\Illuminate\Database\QueryException $e) {
             $dbException = DatabaseException::fromQueryException($e);
