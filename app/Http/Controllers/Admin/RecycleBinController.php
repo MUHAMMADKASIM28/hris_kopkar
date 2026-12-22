@@ -14,7 +14,7 @@ use App\Models\Posisi;
 use App\Models\Golongan;
 use App\Models\Shift;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class RecycleBinController extends Controller
@@ -57,7 +57,18 @@ class RecycleBinController extends Controller
         if (!$modelClass) return back()->with('error', 'Model tidak valid.');
 
         $record = $modelClass::onlyTrashed()->findOrFail($id);
-        $record->restore();
+
+        DB::transaction(function () use ($record) {
+            $record->restore();
+
+            // Karyawan dan akun login adalah satu pasangan lifecycle.
+            if ($record instanceof Karyawan && $record->user_id) {
+                $user = User::withTrashed()->find($record->user_id);
+                if ($user && $user->trashed()) {
+                    $user->restore();
+                }
+            }
+        });
 
         return back()->with('success', 'Data berhasil dikembalikan.');
     }
@@ -100,6 +111,17 @@ class RecycleBinController extends Controller
                 if ($pengajuan->lampiran) {
                     $filePaths[] = 'pengajuan/' . basename($pengajuan->lampiran);
                 }
+            }
+        }
+
+        if ($record instanceof Karyawan) {
+            // Hapus permanen juga seluruh riwayat yang dimiliki karyawan agar tidak
+            // meninggalkan record yatim setelah data induk dihapus.
+            $record->absensis()->withTrashed()->forceDelete();
+            $record->pengajuans()->withTrashed()->forceDelete();
+
+            if ($record->user_id) {
+                User::withTrashed()->whereKey($record->user_id)->forceDelete();
             }
         }
 
