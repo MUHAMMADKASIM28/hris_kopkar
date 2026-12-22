@@ -40,6 +40,14 @@
                 titleColor: 'text-red-800',
                 title: 'Berhasil Dihapus'
             },
+            recycle: { // Untuk data yang dipindahkan ke Tempat Sampah
+                icon: 'delete',
+                borderColor: 'border-red-200',
+                iconBg: 'bg-red-100',
+                iconColor: 'text-red-600',
+                titleColor: 'text-red-800',
+                title: 'Dipindahkan ke Tempat Sampah'
+            },
             error: { // Error Sistem
                 icon: 'error',
                 borderColor: 'border-red-200',
@@ -132,8 +140,10 @@
                 let type = 'success'; // Default: Hijau (Tambah)
                 
                 // Deteksi otomatis kata kunci di dalam pesan controller
-                if (/dihapus/i.test(msg)) {
-                    type = 'delete'; // Merah
+                if (/dipindahkan ke tempat sampah/i.test(msg)) {
+                    type = 'recycle'; // Merah: bukan penambahan, tetapi masuk Tempat Sampah
+                } else if (/dihapus/i.test(msg)) {
+                    type = 'delete'; // Merah: penghapusan permanen / umum
                 } else if (/diperbarui|direset|diubah/i.test(msg)) {
                     type = 'edit'; // Oranye
                 }
