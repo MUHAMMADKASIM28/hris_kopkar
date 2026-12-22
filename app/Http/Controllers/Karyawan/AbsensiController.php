@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\Shift;
 use App\Models\Pengajuan;
+use App\Models\Karyawan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -179,6 +181,10 @@ class AbsensiController extends Controller
 
         $shift = Shift::findOrFail($request->shift_id);
 
+        if (!$shift->is_active) {
+            return back()->withInput()->with('error', 'Shift yang dipilih sudah tidak aktif.');
+        }
+
         // ==========================================
         // VALIDASI BARU: Shift harus milik unitnya atau global
         // ==========================================
@@ -234,21 +240,42 @@ class AbsensiController extends Controller
             // ==========================================
             // SIMPAN ABSENSI
             // ==========================================
-            Absensi::create([
-            'karyawan_id'         => $karyawan->id,
-            'shift_id'            => $shift->id,
-            'shift_nama'          => $shift->nama_shift,
-            'tanggal'             => now()->toDateString(),
-            'jam_masuk'           => now()->toTimeString(),
-            'foto_masuk'          => $nama_foto,
-            'lat_masuk'           => $request->latitude,
-            'lng_masuk'           => $request->longitude,
-            'jarak_masuk'         => $jarak,
-            'status_lokasi_masuk' => $statusLokasi,
-            'status'              => 'Hadir',
-            'menit_terlambat'     => $menitTerlambat,
-            'status_masuk'        => $statusMasuk,
-            ]);
+            $created = DB::transaction(function () use ($karyawan, $shift, $nama_foto, $request, $jarak, $statusLokasi, $menitTerlambat, $statusMasuk) {
+                Karyawan::whereKey($karyawan->id)->lockForUpdate()->firstOrFail();
+
+                $alreadyRecorded = Absensi::where('karyawan_id', $karyawan->id)
+                    ->where('tanggal', now()->toDateString())
+                    ->whereNotNull('jam_masuk')
+                    ->exists();
+
+                if ($alreadyRecorded) {
+                    return false;
+                }
+
+                Absensi::create([
+                    'karyawan_id' => $karyawan->id,
+                    'shift_id' => $shift->id,
+                    'shift_nama' => $shift->nama_shift,
+                    'tanggal' => now()->toDateString(),
+                    'jam_masuk' => now()->toTimeString(),
+                    'foto_masuk' => $nama_foto,
+                    'lat_masuk' => $request->latitude,
+                    'lng_masuk' => $request->longitude,
+                    'jarak_masuk' => $jarak,
+                    'status_lokasi_masuk' => $statusLokasi,
+                    'status' => 'Hadir',
+                    'menit_terlambat' => $menitTerlambat,
+                    'status_masuk' => $statusMasuk,
+                ]);
+
+                return true;
+            });
+
+            if (!$created) {
+                Storage::disk('b2')->delete('absensi/' . $nama_foto);
+                return redirect()->route('karyawan.dashboard')
+                    ->with('warning', 'Absensi masuk sudah tercatat. Permintaan duplikat dibatalkan.');
+            }
         } catch (Throwable $e) {
             try { Storage::disk('b2')->delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
             throw $e;
@@ -381,16 +408,24 @@ class AbsensiController extends Controller
             // ==========================================
             // UPDATE ABSENSI
             // ==========================================
-            $absenHariIni->update([
-            'jam_pulang'           => now()->toTimeString(),
-            'foto_pulang'          => $nama_foto,
-            'lat_pulang'           => $request->latitude,
-            'lng_pulang'           => $request->longitude,
-            'jarak_pulang'         => $jarakPulang,
-            'status_lokasi_pulang' => $statusLokasiPulang,
-            'menit_pulang_selisih' => $menitPulangSelisih,
-            'status_pulang'        => $statusPulang,
-            ]);
+            $updated = Absensi::whereKey($absenHariIni->id)
+                ->whereNull('jam_pulang')
+                ->update([
+                    'jam_pulang' => now()->toTimeString(),
+                    'foto_pulang' => $nama_foto,
+                    'lat_pulang' => $request->latitude,
+                    'lng_pulang' => $request->longitude,
+                    'jarak_pulang' => $jarakPulang,
+                    'status_lokasi_pulang' => $statusLokasiPulang,
+                    'menit_pulang_selisih' => $menitPulangSelisih,
+                    'status_pulang' => $statusPulang,
+                ]);
+
+            if (!$updated) {
+                Storage::disk('b2')->delete('absensi/' . $nama_foto);
+                return redirect()->route('karyawan.dashboard')
+                    ->with('warning', 'Absensi pulang sudah tercatat. Permintaan duplikat dibatalkan.');
+            }
         } catch (Throwable $e) {
             try { Storage::disk('b2')->delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
             throw $e;
