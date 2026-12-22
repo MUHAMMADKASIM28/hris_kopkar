@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Karyawan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
+use App\Models\Karyawan;
+use Illuminate\Support\Facades\DB;
 use App\Support\B2FilePurger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -137,15 +139,46 @@ class PengajuanController extends Controller
                 $request->file('lampiran')->storeAs('pengajuan', $namaLampiran, 'b2');
             }
 
-            Pengajuan::create([
-            'karyawan_id'     => $karyawan->id,
-            'jenis'           => $request->jenis,
-            'tanggal_mulai'   => $request->tanggal_mulai,
-            'tanggal_selesai' => $request->tanggal_selesai,
-            'alasan'          => $request->alasan,
-            'lampiran'        => $namaLampiran,
-            'status'          => 'menunggu',
-            ]);
+            $created = DB::transaction(function () use ($karyawan, $request, $namaLampiran) {
+                Karyawan::whereKey($karyawan->id)->lockForUpdate()->firstOrFail();
+
+                $bentrokTerbaru = Pengajuan::where('karyawan_id', $karyawan->id)
+                    ->aktif()
+                    ->where(function ($q) use ($request) {
+                        $q->whereBetween('tanggal_mulai', [$request->tanggal_mulai, $request->tanggal_selesai])
+                          ->orWhereBetween('tanggal_selesai', [$request->tanggal_mulai, $request->tanggal_selesai])
+                          ->orWhere(function ($sub) use ($request) {
+                              $sub->where('tanggal_mulai', '<=', $request->tanggal_mulai)
+                                  ->where('tanggal_selesai', '>=', $request->tanggal_selesai);
+                          });
+                    })
+                    ->exists();
+
+                if ($bentrokTerbaru) {
+                    return false;
+                }
+
+                Pengajuan::create([
+                    'karyawan_id' => $karyawan->id,
+                    'jenis' => $request->jenis,
+                    'tanggal_mulai' => $request->tanggal_mulai,
+                    'tanggal_selesai' => $request->tanggal_selesai,
+                    'alasan' => $request->alasan,
+                    'lampiran' => $namaLampiran,
+                    'status' => 'menunggu',
+                ]);
+
+                return true;
+            });
+
+            if (!$created) {
+                if ($namaLampiran) {
+                    try { B2FilePurger::delete('pengajuan/' . $namaLampiran); } catch (Throwable $cleanupError) { report($cleanupError); }
+                }
+
+                return back()->withInput()
+                    ->with('error', 'Pengajuan lain sudah mencakup tanggal tersebut. Permintaan ini tidak disimpan.');
+            }
         } catch (Throwable $e) {
             if ($namaLampiran) {
                 try { B2FilePurger::delete('pengajuan/' . $namaLampiran); } catch (Throwable $cleanupError) { report($cleanupError); }
