@@ -52,7 +52,7 @@ Route::middleware('guest')->group(function () {
 // ==========================================
 // AREA TERAUTENTIKASI
 // ==========================================
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'force.password'])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/wajib-ganti-sandi', [AuthController::class, 'showGantiPassword'])->name('password.change');
