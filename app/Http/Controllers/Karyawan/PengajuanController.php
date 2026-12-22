@@ -202,8 +202,13 @@ class PengajuanController extends Controller
 
         if ($lampiranPath) {
             try {
-                Storage::disk('b2')->delete($lampiranPath);
-                Storage::disk('public')->delete($lampiranPath);
+                $disk = Storage::disk('b2');
+                if ($disk->exists($lampiranPath)) {
+                    $disk->delete($lampiranPath);
+                }
+                if ($disk->exists($lampiranPath)) {
+                    throw new \\RuntimeException("Lampiran masih ada di B2: {$lampiranPath}");
+                }
             } catch (Throwable $e) {
                 report($e);
                 return redirect()->route('karyawan.pengajuan.index')
