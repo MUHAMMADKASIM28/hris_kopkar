@@ -73,6 +73,6 @@ class UnitKerjaController extends Controller
         }
 
         $unit->delete();
-        return back()->with('success', 'Unit Kerja berhasil dihapus.');
+        return back()->with('success', 'Unit Kerja berhasil dipindahkan ke Tempat Sampah.');
     }
 }
