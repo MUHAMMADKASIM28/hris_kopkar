@@ -4,7 +4,6 @@ namespace App\Support;
 
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
-use Throwable;
 
 /**
  * Permanently removes every version and delete marker for a private B2 object.
@@ -13,7 +12,7 @@ class B2FilePurger
 {
     public static function delete(string $key): void
     {
-        $key = ltrim(str_replace('\\\\', '/', trim($key)), '/');
+        $key = ltrim(str_replace('\\', '/', trim($key)), '/');
 
         if ($key === '' || str_contains($key, '../') || $key === '..') {
             throw new RuntimeException('Invalid B2 object key.');
@@ -29,7 +28,9 @@ class B2FilePurger
 
         $keyMarker = null;
         $versionIdMarker = null;
+        $objects = [];
 
+        // Collect every version first; deleting while paginating can shift the listing.
         do {
             $args = ['Bucket' => $bucket, 'Prefix' => $key];
             if ($keyMarker !== null) {
@@ -40,7 +41,6 @@ class B2FilePurger
             }
 
             $result = $client->listObjectVersions($args);
-            $objects = [];
 
             foreach (array_merge($result['Versions'] ?? [], $result['DeleteMarkers'] ?? []) as $version) {
                 if (($version['Key'] ?? null) === $key && isset($version['VersionId'])) {
@@ -51,24 +51,24 @@ class B2FilePurger
                 }
             }
 
-            foreach (array_chunk($objects, 1000) as $chunk) {
-                $deleted = $client->deleteObjects([
-                    'Bucket' => $bucket,
-                    'Delete' => ['Objects' => $chunk, 'Quiet' => false],
-                ]);
-
-                if (!empty($deleted['Errors'])) {
-                    throw new RuntimeException(
-                        'B2 gagal menghapus satu atau lebih versi objek: ' .
-                        json_encode($deleted['Errors'])
-                    );
-                }
-            }
-
             $truncated = (bool) ($result['IsTruncated'] ?? false);
             $keyMarker = $result['NextKeyMarker'] ?? null;
             $versionIdMarker = $result['NextVersionIdMarker'] ?? null;
         } while ($truncated);
+
+        foreach (array_chunk($objects, 1000) as $chunk) {
+            $deleted = $client->deleteObjects([
+                'Bucket' => $bucket,
+                'Delete' => ['Objects' => $chunk, 'Quiet' => false],
+            ]);
+
+            if (!empty($deleted['Errors'])) {
+                throw new RuntimeException(
+                    'B2 gagal menghapus satu atau lebih versi objek: ' .
+                    json_encode($deleted['Errors'])
+                );
+            }
+        }
 
         // Verify that no old version or delete marker remains for this exact key.
         $check = $client->listObjectVersions(['Bucket' => $bucket, 'Prefix' => $key]);
