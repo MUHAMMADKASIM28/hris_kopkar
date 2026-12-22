@@ -61,7 +61,7 @@ class DivisiController extends Controller
         }
 
         $divisi->delete();
-        return back()->with('success', 'Divisi berhasil dihapus.');
+        return back()->with('success', 'Divisi berhasil dipindahkan ke Tempat Sampah.');
     }
 
         public function bulkDelete(Request $request)
