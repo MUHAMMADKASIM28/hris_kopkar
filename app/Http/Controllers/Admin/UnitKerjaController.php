@@ -68,8 +68,12 @@ class UnitKerjaController extends Controller
     {
         $unit = UnitKerja::findOrFail($id);
 
-        if ($unit->posisis()->withTrashed()->count() > 0) {
-            return back()->with('error', 'Unit Kerja tidak bisa dihapus karena masih memiliki ' . $unit->posisis()->withTrashed()->count() . ' posisi.');
+        $jumlahPosisi = $unit->posisis()->withTrashed()->count();
+        $jumlahKaryawan = $unit->karyawans()->withTrashed()->count();
+
+        if ($jumlahPosisi > 0 || $jumlahKaryawan > 0) {
+            return back()->with('error', 'Unit Kerja tidak bisa dihapus karena masih digunakan oleh ' .
+                $jumlahPosisi . ' posisi dan ' . $jumlahKaryawan . ' karyawan (termasuk data di Tempat Sampah).');
         }
 
         $unit->delete();
