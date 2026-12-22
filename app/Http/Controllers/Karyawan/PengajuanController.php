@@ -207,7 +207,7 @@ class PengajuanController extends Controller
                     $disk->delete($lampiranPath);
                 }
                 if ($disk->exists($lampiranPath)) {
-                    throw new \\RuntimeException("Lampiran masih ada di B2: {$lampiranPath}");
+                    throw new \RuntimeException("Lampiran masih ada di B2: {$lampiranPath}");
                 }
             } catch (Throwable $e) {
                 report($e);
