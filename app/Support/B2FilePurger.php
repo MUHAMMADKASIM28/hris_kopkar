@@ -12,6 +12,12 @@ class B2FilePurger
 {
     public static function delete(string $key): void
     {
+        // B2 version listing/deletion can be slower than a normal object upload.
+        // Extend this cleanup operation while the HTTP client itself has strict timeouts.
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(60);
+        }
+
         $key = ltrim(str_replace('\\', '/', trim($key)), '/');
 
         if ($key === '' || str_contains($key, '../') || $key === '..') {
