@@ -78,6 +78,6 @@ class ShiftController extends Controller
         }
 
         $shift->delete();
-        return back()->with('success', 'Shift berhasil dihapus.');
+        return back()->with('success', 'Shift berhasil dipindahkan ke Tempat Sampah.');
     }
 }
