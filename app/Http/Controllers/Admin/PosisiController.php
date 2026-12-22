@@ -115,9 +115,20 @@ class PosisiController extends Controller
             throw $e;
         }
 
-        if (!empty($oldUtjFile)) {
-            Storage::disk('b2')->delete('utj/' . $oldUtjFile);
-            Storage::disk('public')->delete('utj/' . $oldUtjFile);
+        if (!empty($oldUtjFile) && $oldUtjFile !== ($dataUpdate['utj_file'] ?? null)) {
+            $oldPath = 'utj/' . basename($oldUtjFile);
+            try {
+                $disk = Storage::disk('b2');
+                if ($disk->exists($oldPath)) {
+                    $disk->delete($oldPath);
+                }
+                if ($disk->exists($oldPath)) {
+                    throw new \\RuntimeException("File UTJ lama masih ada di B2: {$oldPath}");
+                }
+            } catch (Throwable $cleanupError) {
+                report($cleanupError);
+                return back()->with('warning', 'Data posisi diperbarui, tetapi file UTJ lama gagal dihapus dari B2. Periksa log aplikasi.');
+            }
         }
 
         return back()->with('success', 'Data Posisi berhasil diperbarui.');
