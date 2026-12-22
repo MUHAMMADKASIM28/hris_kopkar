@@ -154,7 +154,9 @@ class KpiController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($request, $karyawan, $templates) {
+        $saved = DB::transaction(function () use ($request, $karyawan, $templates) {
+            Karyawan::whereKey($karyawan->id)->lockForUpdate()->firstOrFail();
+
             $evaluation = KpiEvaluation::where('karyawan_id', $karyawan->id)
                 ->where('periode', $request->periode)
                 ->lockForUpdate()
@@ -212,22 +214,33 @@ class KpiController extends Controller
 
     public function unfinalize(Request $request, $karyawan_id)
     {
-        $request->validate(['periode' => 'required']);
+        $request->validate(['periode' => 'required|date_format:Y-m']);
 
-        $evaluation = KpiEvaluation::where('karyawan_id', $karyawan_id)
-            ->where('periode', $request->periode)
-            ->firstOrFail();
+        $unlocked = DB::transaction(function () use ($karyawan_id, $request) {
+            Karyawan::whereKey($karyawan_id)->lockForUpdate()->firstOrFail();
 
-        if ($evaluation->status !== 'final') {
+            $evaluation = KpiEvaluation::where('karyawan_id', $karyawan_id)
+                ->where('periode', $request->periode)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($evaluation->status !== 'final') {
+                return false;
+            }
+
+            $evaluation->update(['status' => 'draft']);
+
+            return true;
+        });
+
+        if (!$unlocked) {
             return back()->with('error', 'Penilaian ini belum difinalisasi.');
         }
-
-        $evaluation->update(['status' => 'draft']);
 
         return redirect()
             ->route('hr.kpi.evaluasi.form', [
                 'karyawan_id' => $karyawan_id,
-                'periode'     => $request->periode,
+                'periode' => $request->periode,
             ])
             ->with('success', 'Penilaian dibuka kembali. Silakan edit lalu simpan ulang.');
     }
