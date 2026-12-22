@@ -273,12 +273,17 @@ class AbsensiController extends Controller
             });
 
             if (!$created) {
-                B2FilePurger::delete('absensi/' . $nama_foto);
+                try {
+                    B2FilePurger::delete('absensi/' . $nama_foto);
+                } catch (Throwable $cleanupError) {
+                    report($cleanupError);
+                }
+
                 return redirect()->route('karyawan.dashboard')
                     ->with('warning', 'Absensi masuk sudah tercatat. Permintaan duplikat dibatalkan.');
             }
         } catch (Throwable $e) {
-            try { Storage::disk('b2')->delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
+            try { B2FilePurger::delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
             throw $e;
         }
 
@@ -423,12 +428,17 @@ class AbsensiController extends Controller
                 ]);
 
             if (!$updated) {
-                Storage::disk('b2')->delete('absensi/' . $nama_foto);
+                try {
+                    B2FilePurger::delete('absensi/' . $nama_foto);
+                } catch (Throwable $cleanupError) {
+                    report($cleanupError);
+                }
+
                 return redirect()->route('karyawan.dashboard')
                     ->with('warning', 'Absensi pulang sudah tercatat. Permintaan duplikat dibatalkan.');
             }
         } catch (Throwable $e) {
-            try { Storage::disk('b2')->delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
+            try { B2FilePurger::delete('absensi/' . $nama_foto); } catch (Throwable $cleanupError) { report($cleanupError); }
             throw $e;
         }
 
