@@ -157,8 +157,8 @@ class AbsensiController extends Controller
         $request->validate([
             'shift_id'  => 'required|exists:shifts,id',
             'foto'      => 'required|image|mimes:jpeg,jpg,png|max:5120',
-            'latitude'  => 'required|numeric',
-            'longitude' => 'required|numeric',
+            'latitude'  => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
         ], [
             'shift_id.required' => 'Shift wajib dipilih.',
             'shift_id.exists'   => 'Shift yang dipilih tidak valid.',
@@ -213,7 +213,7 @@ class AbsensiController extends Controller
         $statusLokasi    = null;
         $radiusToleransi = null;
 
-        if ($kantor && $kantor->latitude && $kantor->longitude) {
+        if ($kantor && $kantor->latitude !== null && $kantor->longitude !== null) {
             $radiusToleransi = $kantor->radius_toleransi ?? 50;
             $jarak = round($this->hitungJarak(
                 $request->latitude, $request->longitude,
@@ -293,8 +293,8 @@ class AbsensiController extends Controller
 
         $request->validate([
             'foto'      => 'required|image|mimes:jpeg,jpg,png|max:5120',
-            'latitude'  => 'required|numeric',
-            'longitude' => 'required|numeric',
+            'latitude'  => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
         ], [
             'foto.required' => 'Foto wajib diambil terlebih dahulu.',
             'foto.image'    => 'File yang dikirim bukan gambar.',
@@ -360,7 +360,7 @@ class AbsensiController extends Controller
         $statusLokasiPulang = null;
         $radiusToleransi    = null;
 
-        if ($kantor && $kantor->latitude && $kantor->longitude) {
+        if ($kantor && $kantor->latitude !== null && $kantor->longitude !== null) {
             $radiusToleransi = $kantor->radius_toleransi ?? 50;
             $jarakPulang = round($this->hitungJarak(
                 $request->latitude, $request->longitude,
