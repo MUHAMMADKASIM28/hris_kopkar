@@ -62,6 +62,10 @@ class B2FilePurger
             $versionIdMarker = $result['NextVersionIdMarker'] ?? null;
         } while ($truncated);
 
+        if ($objects === []) {
+            throw new RuntimeException("B2 object not found; permanent deletion was not confirmed: {$key}");
+        }
+
         foreach (array_chunk($objects, 1000) as $chunk) {
             $deleted = $client->deleteObjects([
                 'Bucket' => $bucket,
@@ -76,12 +80,30 @@ class B2FilePurger
             }
         }
 
-        // Verify that no old version or delete marker remains for this exact key.
-        $check = $client->listObjectVersions(['Bucket' => $bucket, 'Prefix' => $key]);
-        foreach (array_merge($check['Versions'] ?? [], $check['DeleteMarkers'] ?? []) as $version) {
-            if (($version['Key'] ?? null) === $key) {
-                throw new RuntimeException("B2 object still has a version or delete marker: {$key}");
+        // Verify all pages so a remaining older version cannot be missed.
+        $checkKeyMarker = null;
+        $checkVersionIdMarker = null;
+
+        do {
+            $checkArgs = ['Bucket' => $bucket, 'Prefix' => $key];
+            if ($checkKeyMarker !== null) {
+                $checkArgs['KeyMarker'] = $checkKeyMarker;
             }
-        }
+            if ($checkVersionIdMarker !== null) {
+                $checkArgs['VersionIdMarker'] = $checkVersionIdMarker;
+            }
+
+            $check = $client->listObjectVersions($checkArgs);
+
+            foreach (array_merge($check['Versions'] ?? [], $check['DeleteMarkers'] ?? []) as $version) {
+                if (($version['Key'] ?? null) === $key) {
+                    throw new RuntimeException("B2 object still has a version or delete marker: {$key}");
+                }
+            }
+
+            $checkTruncated = (bool) ($check['IsTruncated'] ?? false);
+            $checkKeyMarker = $check['NextKeyMarker'] ?? null;
+            $checkVersionIdMarker = $check['NextVersionIdMarker'] ?? null;
+        } while ($checkTruncated);
     }
 }
