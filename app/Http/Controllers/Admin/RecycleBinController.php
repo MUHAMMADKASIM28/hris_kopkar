@@ -72,6 +72,18 @@ class RecycleBinController extends Controller
             $filePaths[] = 'utj/' . basename($record->utj_file);
         }
 
+        if ($record instanceof Absensi) {
+            foreach (['foto_masuk', 'foto_pulang'] as $column) {
+                if ($record->{$column}) {
+                    $filePaths[] = 'absensi/' . basename($record->{$column});
+                }
+            }
+        }
+
+        if ($record instanceof Pengajuan && $record->lampiran) {
+            $filePaths[] = 'pengajuan/' . basename($record->lampiran);
+        }
+
         if ($record instanceof Karyawan) {
             foreach ($record->absensis()->withTrashed()->get() as $absensi) {
                 foreach (['foto_masuk', 'foto_pulang'] as $column) {
@@ -97,14 +109,7 @@ class RecycleBinController extends Controller
 
         foreach ($filePaths as $path) {
             try {
-                $disk = Storage::disk('b2');
-                if ($disk->exists($path)) {
-                    $disk->delete($path);
-                }
-
-                if ($disk->exists($path)) {
-                    throw new \RuntimeException("File masih ada setelah dihapus: {$path}");
-                }
+                B2FilePurger::delete($path);
             } catch (Throwable $e) {
                 report($e);
                 $failed[] = $path;
