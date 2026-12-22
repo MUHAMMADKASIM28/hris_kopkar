@@ -62,7 +62,7 @@ class PosisiController extends Controller
             ], $utjData));
         } catch (Throwable $e) {
             if ($uploadedPath) {
-                try { Storage::disk('b2')->delete($uploadedPath); } catch (Throwable $cleanupError) { report($cleanupError); }
+                try { B2FilePurger::delete($uploadedPath); } catch (Throwable $cleanupError) { report($cleanupError); }
             }
             throw $e;
         }
@@ -118,16 +118,10 @@ class PosisiController extends Controller
         if (!empty($oldUtjFile) && $oldUtjFile !== ($dataUpdate['utj_file'] ?? null)) {
             $oldPath = 'utj/' . basename($oldUtjFile);
             try {
-                $disk = Storage::disk('b2');
-                if ($disk->exists($oldPath)) {
-                    $disk->delete($oldPath);
-                }
-                if ($disk->exists($oldPath)) {
-                    throw new \RuntimeException("File UTJ lama masih ada di B2: {$oldPath}");
-                }
+                B2FilePurger::delete($oldPath);
             } catch (Throwable $cleanupError) {
                 report($cleanupError);
-                return back()->with('warning', 'Data posisi diperbarui, tetapi file UTJ lama gagal dihapus dari B2. Periksa log aplikasi.');
+                return back()->with('warning', 'Data posisi diperbarui, tetapi seluruh versi file UTJ lama gagal dihapus dari B2. Periksa log aplikasi.');
             }
         }
 
