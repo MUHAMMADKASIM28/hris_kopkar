@@ -160,9 +160,16 @@
 
 @push('scripts')
 <script>
+    let evaluasiSubmitting = false;
+
     function submitEvaluasi(status) {
         const form = document.getElementById('form-kpi-evaluasi');
-        if (!form) return;
+        if (!form || evaluasiSubmitting) return;
+
+        // Validasi lebih dulu agar tombol tidak terkunci jika form belum valid.
+        if (!form.reportValidity()) return;
+
+        evaluasiSubmitting = true;
 
         // Set status ke hidden input
         document.getElementById('status-field').value = status;
