@@ -155,8 +155,6 @@ Route::middleware(['auth', 'force.password'])->group(function () {
                 // Letakkan export di ATAS wildcard {id}
                 Route::get('/export/excel', [HRAbsensiController::class, 'exportExcel'])->name('export-excel');
                 Route::get('/export/pdf',   [HRAbsensiController::class, 'exportPdf'])->name('export-pdf');
-                Route::get('/export/rekap-excel', [HRAbsensiController::class, 'exportRekapExcel'])->name('export-rekap-excel');
-                Route::get('/export/rekap-pdf',   [HRAbsensiController::class, 'exportRekapPdf'])->name('export-rekap-pdf');
                 Route::get('/{id}',         [HRAbsensiController::class, 'show'])->name('show');
             });
 
