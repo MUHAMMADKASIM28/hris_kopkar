@@ -25,30 +25,38 @@ class UserController extends Controller
     {
         $request->validate([
             'karyawan_id' => 'required|exists:karyawans,id',
-            'email'       => 'required|email|unique:users,email',
-            'password'    => 'required|min:6',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:6',
         ]);
 
-        try {
-            DB::transaction(function () use ($request) {
-                $karyawan = Karyawan::findOrFail($request->karyawan_id);
+        $created = DB::transaction(function () use ($request) {
+            $karyawan = Karyawan::whereKey($request->karyawan_id)->lockForUpdate()->firstOrFail();
 
-                $user = User::create([
-                    'name'                 => $karyawan->nama_lengkap,
-                    'email'                => $request->email,
-                    'password'             => Hash::make($request->password),
-                    'role'                 => 'karyawan',
-                    'must_change_password' => true,
-                ]);
+            if ($karyawan->user_id) {
+                return false;
+            }
 
-                $karyawan->update(['user_id' => $user->id]);
-            });
+            $user = User::create([
+                'name' => $karyawan->nama_lengkap,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => 'karyawan',
+                'must_change_password' => true,
+            ]);
 
-            return redirect()->route('admin.user.index')->with('success', 'Akun berhasil dibuat dan ditautkan ke Karyawan!');
+            $karyawan->update(['user_id' => $user->id]);
 
-        } catch (\Exception $e) {
-            return back()->with('error', 'Gagal membuat akun: ' . $e->getMessage());
+            return true;
+        });
+
+        if (!$created) {
+            return back()->withInput()->withErrors([
+                'karyawan_id' => 'Karyawan ini sudah memiliki akun login. Gunakan fitur reset password jika diperlukan.',
+            ]);
         }
+
+        return redirect()->route('admin.user.index')
+            ->with('success', 'Akun berhasil dibuat dan ditautkan ke Karyawan!');
     }
 
     public function resetPassword(Request $request, $id)
@@ -111,8 +119,20 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        if (!in_array($user->role, ['admin', 'hr'], true)) {
+            return back()->with('error', 'Akun karyawan tidak dapat dihapus melalui menu akun fungsional.');
+        }
+
         if ($user->id === Auth::id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
+            return back()->with('error', 'Akun administrator terakhir tidak dapat dihapus.');
+        }
+
+        if ($user->karyawan()->exists()) {
+            return back()->with('error', 'Akun yang masih terhubung dengan data karyawan tidak dapat dihapus melalui menu ini.');
         }
 
         $user->delete();
