@@ -161,7 +161,7 @@ class KpiController extends Controller
                 ->first();
 
             if ($evaluation && $evaluation->status === 'final') {
-                throw new \RuntimeException('Penilaian sudah difinalisasi. Buka kunci terlebih dahulu untuk mengedit.');
+                return false;
             }
 
             if (!$evaluation) {
@@ -198,7 +198,13 @@ class KpiController extends Controller
                 'status' => $request->status,
                 'evaluated_by' => Auth::id(),
             ]);
+
+            return true;
         });
+
+        if (!$saved) {
+            return back()->with('error', 'Penilaian sudah difinalisasi. Buka kunci terlebih dahulu untuk mengedit.');
+        }
 
         return redirect()->route('hr.kpi.evaluasi.index', ['periode' => $request->periode])
             ->with('success', 'Penilaian KPI untuk ' . $karyawan->nama_lengkap . ' berhasil disimpan.');
