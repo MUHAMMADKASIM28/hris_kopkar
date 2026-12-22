@@ -1,0 +1,132 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Absensi;
+use App\Models\Karyawan;
+use App\Models\Pengajuan;
+use App\Models\Posisi;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PrivateFileAuthorizationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function employee(array $userAttributes = []): array
+    {
+        $user = User::factory()->create(array_merge([
+            'role' => 'karyawan',
+            'must_change_password' => false,
+        ], $userAttributes));
+
+        $posisi = Posisi::create([
+            'nama_posisi' => 'Posisi Uji',
+            'is_active' => true,
+        ]);
+
+        $karyawan = Karyawan::create([
+            'user_id' => $user->id,
+            'nik' => 'NIK-' . strtoupper(substr(str_replace('-', '', $user->id), 0, 12)),
+            'nama_lengkap' => $user->name,
+            'posisi_id' => $posisi->id,
+        ]);
+
+        return [$user, $karyawan, $posisi];
+    }
+
+    public function test_guest_cannot_access_private_file_routes(): void
+    {
+        $response = $this->get('/files/absensi/not-a-record/masuk/preview');
+
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_employee_cannot_preview_another_employees_attendance_photo(): void
+    {
+        [, $owner] = $this->employee();
+        [$otherUser] = $this->employee();
+
+        $absensi = Absensi::create([
+            'karyawan_id' => $owner->id,
+            'tanggal' => now()->toDateString(),
+            'foto_masuk' => 'attendance-owner.jpg',
+        ]);
+
+        $this->actingAs($otherUser)
+            ->get(route('files.absensi', [
+                'absensiId' => $absensi->id,
+                'jenis' => 'masuk',
+                'mode' => 'preview',
+            ]))
+            ->assertForbidden();
+    }
+
+    public function test_employee_can_only_access_utj_for_their_own_position(): void
+    {
+        [, , $ownerPosition] = $this->employee();
+        [$otherUser, , $otherPosition] = $this->employee();
+
+        $this->actingAs($otherUser)
+            ->get(route('files.utj', [
+                'posisiId' => $ownerPosition->id,
+                'mode' => 'preview',
+            ]))
+            ->assertForbidden();
+
+        $this->actingAs($otherUser)
+            ->get(route('files.utj', [
+                'posisiId' => $otherPosition->id,
+                'mode' => 'preview',
+            ]))
+            ->assertNotFound();
+    }
+
+    public function test_employee_cannot_download_another_employees_pengajuan_attachment(): void
+    {
+        [, $owner] = $this->employee();
+        [$otherUser] = $this->employee();
+
+        $pengajuan = Pengajuan::create([
+            'karyawan_id' => $owner->id,
+            'jenis' => 'izin',
+            'tanggal_mulai' => now()->toDateString(),
+            'tanggal_selesai' => now()->toDateString(),
+            'alasan' => 'Pengujian akses file',
+            'lampiran' => 'private-attachment.pdf',
+        ]);
+
+        $this->actingAs($otherUser)
+            ->get(route('files.pengajuan', [
+                'pengajuanId' => $pengajuan->id,
+                'mode' => 'download',
+            ]))
+            ->assertForbidden();
+    }
+
+    public function test_hr_can_reach_private_file_lookup_for_any_employee(): void
+    {
+        [, $owner] = $this->employee();
+        $hr = User::factory()->create([
+            'role' => 'hr',
+            'must_change_password' => false,
+        ]);
+
+        $absensi = Absensi::create([
+            'karyawan_id' => $owner->id,
+            'tanggal' => now()->toDateString(),
+            'foto_masuk' => 'attendance-owner.jpg',
+        ]);
+
+        // File sengaja tidak ada di fake/local B2 disk; 404 membuktikan otorisasi lolos
+        // dan controller berhenti pada pemeriksaan keberadaan file.
+        $this->actingAs($hr)
+            ->get(route('files.absensi', [
+                'absensiId' => $absensi->id,
+                'jenis' => 'masuk',
+                'mode' => 'preview',
+            ]))
+            ->assertNotFound();
+    }
+}
