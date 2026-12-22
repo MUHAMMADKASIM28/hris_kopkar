@@ -126,7 +126,7 @@
         <div class="border-t border-slate-200 pt-4 mt-2">
           <label class="block text-sm font-bold text-slate-800 mb-2">Pengaturan Koordinat Lokasi Kantor *</label>
           <div class="mb-3">
-            <button type="button" onclick="ambilLokasiSaya('lat-tambah', 'lng-tambah', 'preview-tambah')" class="w-full h-10 px-4 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-sm hover:bg-blue-100 flex items-center justify-center gap-2">
+            <button type="button" onclick="ambilLokasiSaya('lat-tambah', 'lng-tambah', 'preview-tambah', this)" class="w-full h-10 px-4 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-sm hover:bg-blue-100 flex items-center justify-center gap-2">
               <span class="material-symbols-outlined text-[18px]">my_location</span>
               Gunakan Lokasi Perangkat Saat Ini
             </button>
@@ -188,7 +188,7 @@
         <div class="border-t border-slate-200 pt-4 mt-2">
           <label class="block text-sm font-bold text-slate-800 mb-2">Perbarui Koordinat Lokasi Kantor *</label>
           <div class="mb-3">
-            <button type="button" onclick="ambilLokasiSaya('lat-edit', 'lng-edit', 'preview-edit')" class="w-full h-10 px-4 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-sm hover:bg-blue-100 flex items-center justify-center gap-2">
+            <button type="button" onclick="ambilLokasiSaya('lat-edit', 'lng-edit', 'preview-edit', this)" class="w-full h-10 px-4 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-sm hover:bg-blue-100 flex items-center justify-center gap-2">
               <span class="material-symbols-outlined text-[18px]">my_location</span>
               Gunakan Lokasi Perangkat Saat Ini
             </button>
@@ -237,25 +237,43 @@
         toggleModal('modal-edit');
     }
 
-    function ambilLokasiSaya(latId, lngId, previewId) {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    const lat = position.coords.latitude.toFixed(6);
-                    const lng = position.coords.longitude.toFixed(6);
-                    document.getElementById(latId).value = lat;
-                    document.getElementById(lngId).value = lng;
-                    updatePreview(latId, lngId, previewId);
-                    alert("Berhasil mengambil koordinat perangkat saat ini!");
-                },
-                function(error) {
-                    alert("Gagal mendeteksi GPS. Pastikan izin lokasi browser Anda aktif.");
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-            );
-        } else {
+    function ambilLokasiSaya(latId, lngId, previewId, button) {
+        if (button?.dataset.loading === 'true') return;
+
+        if (!navigator.geolocation) {
             alert("Browser Anda tidak mendukung Geolocation.");
+            return;
         }
+
+        if (button) {
+            button.dataset.loading = 'true';
+            button.disabled = true;
+            button.classList.add('opacity-60', 'cursor-not-allowed');
+        }
+
+        const unlockButton = () => {
+            if (!button) return;
+            button.dataset.loading = 'false';
+            button.disabled = false;
+            button.classList.remove('opacity-60', 'cursor-not-allowed');
+        };
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude.toFixed(6);
+                const lng = position.coords.longitude.toFixed(6);
+                document.getElementById(latId).value = lat;
+                document.getElementById(lngId).value = lng;
+                updatePreview(latId, lngId, previewId);
+                unlockButton();
+                alert("Berhasil mengambil koordinat perangkat saat ini!");
+            },
+            function(error) {
+                unlockButton();
+                alert("Gagal mendeteksi GPS. Pastikan izin lokasi browser Anda aktif.");
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
     }
 
     function updatePreview(latId, lngId, previewId) {
