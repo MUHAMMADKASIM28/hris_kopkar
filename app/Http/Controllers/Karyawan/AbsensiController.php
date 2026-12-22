@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\Shift;
 use App\Models\Pengajuan;
 use App\Models\Karyawan;
+use App\Support\B2FilePurger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -272,7 +273,7 @@ class AbsensiController extends Controller
             });
 
             if (!$created) {
-                Storage::disk('b2')->delete('absensi/' . $nama_foto);
+                B2FilePurger::delete('absensi/' . $nama_foto);
                 return redirect()->route('karyawan.dashboard')
                     ->with('warning', 'Absensi masuk sudah tercatat. Permintaan duplikat dibatalkan.');
             }
