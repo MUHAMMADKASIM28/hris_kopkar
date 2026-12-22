@@ -143,8 +143,8 @@ class PosisiController extends Controller
     {
         $posisi = Posisi::findOrFail($id);
 
-        if ($posisi->karyawans()->count() > 0) {
-            return back()->with('error', 'Posisi tidak bisa dihapus karena masih digunakan oleh ' . $posisi->karyawans()->count() . ' karyawan.');
+        if ($posisi->karyawans()->withTrashed()->count() > 0) {
+            return back()->with('error', 'Posisi tidak bisa dihapus karena masih digunakan oleh ' . $posisi->karyawans()->withTrashed()->count() . ' karyawan.');
         }
 
         // Soft delete: file tetap disimpan agar data dapat dipulihkan dari Recycle Bin.
