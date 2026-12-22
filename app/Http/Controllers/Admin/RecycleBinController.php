@@ -58,6 +58,35 @@ class RecycleBinController extends Controller
 
         $record = $modelClass::onlyTrashed()->findOrFail($id);
 
+        if ($record instanceof UnitKerja) {
+            $parent = Divisi::withTrashed()->find($record->divisi_id);
+            if ($parent && $parent->trashed()) {
+                return back()->with('error', 'Pulihkan Divisi induk terlebih dahulu sebelum memulihkan Unit Kerja ini.');
+            }
+        }
+
+        if ($record instanceof Posisi) {
+            $parent = UnitKerja::withTrashed()->find($record->unit_kerja_id);
+            if ($parent && $parent->trashed()) {
+                return back()->with('error', 'Pulihkan Unit Kerja induk terlebih dahulu sebelum memulihkan Posisi ini.');
+            }
+        }
+
+        if ($record instanceof Shift && $record->unit_kerja_id) {
+            $parent = UnitKerja::withTrashed()->find($record->unit_kerja_id);
+            if ($parent && $parent->trashed()) {
+                return back()->with('error', 'Pulihkan Unit Kerja induk terlebih dahulu sebelum memulihkan Shift ini.');
+            }
+        }
+
+        $employeeToRestore = $record instanceof Karyawan
+            ? $record
+            : ($record instanceof User ? Karyawan::withTrashed()->where('user_id', $record->id)->first() : null);
+
+        if ($employeeToRestore && $this->hasTrashedEmployeeParent($employeeToRestore)) {
+            return back()->with('error', 'Pulihkan Divisi, Unit Kerja, Posisi, atau Golongan induk terlebih dahulu sebelum memulihkan Karyawan.');
+        }
+
         DB::transaction(function () use ($record) {
             $record->restore();
 
@@ -163,6 +192,26 @@ class RecycleBinController extends Controller
         }
 
         return back()->with('success', 'Data dan file terkait berhasil dihapus permanen.');
+    }
+
+    private function hasTrashedEmployeeParent(Karyawan $karyawan): bool
+    {
+        foreach ([
+            [UnitKerja::class, $karyawan->unit_kerja_id],
+            [Posisi::class, $karyawan->posisi_id],
+            [Golongan::class, $karyawan->golongan_id],
+        ] as [$modelClass, $parentId]) {
+            if (!$parentId) {
+                continue;
+            }
+
+            $parent = $modelClass::withTrashed()->find($parentId);
+            if ($parent && $parent->trashed()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function getModelClass($model)
