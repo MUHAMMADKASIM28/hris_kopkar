@@ -153,7 +153,7 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Disposition', 'inline; filename="attendance-own.jpg"')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'private, no-store, max-age=0');
+            ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
     }
 
     public function test_employee_can_download_their_own_pengajuan_attachment_from_private_storage(): void
@@ -180,7 +180,7 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Disposition', 'attachment; filename="own-attachment.pdf"')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'private, no-store, max-age=0');
+            ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
     }
 
     public function test_hr_can_preview_another_employees_private_attendance_photo(): void
@@ -208,6 +208,6 @@ class PrivateFileAuthorizationTest extends TestCase
             ]))
             ->assertOk()
             ->assertHeader('Content-Disposition', 'inline; filename="hr-review.jpg"')
-            ->assertHeader('Cache-Control', 'private, no-store, max-age=0');
+            ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
     }
 }
