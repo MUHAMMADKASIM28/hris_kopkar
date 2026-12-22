@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Exports\PengajuanExport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -130,18 +131,29 @@ class PengajuanController extends Controller
     public function approve(Request $request, $id)
     {
         $request->validate(['catatan_hr' => 'nullable|string|max:500']);
-        $pengajuan = Pengajuan::findOrFail($id);
 
-        if ($pengajuan->status !== 'menunggu') {
+        $processed = DB::transaction(function () use ($request, $id) {
+            $pengajuan = Pengajuan::whereKey($id)->lockForUpdate()->firstOrFail();
+
+            if ($pengajuan->status !== 'menunggu') {
+                return false;
+            }
+
+            $pengajuan->update([
+                'status' => 'disetujui',
+                'catatan_hr' => $request->catatan_hr,
+                'approved_by' => Auth::id(),
+                'approved_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$processed) {
             return back()->with('error', 'Pengajuan ini sudah diproses sebelumnya.');
         }
 
-        $pengajuan->update([
-            'status'      => 'disetujui',
-            'catatan_hr'  => $request->catatan_hr,
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
+        $pengajuan = Pengajuan::with('karyawan')->findOrFail($id);
 
         return redirect()->route('hr.pengajuan.index')
             ->with('success', 'Pengajuan ' . $pengajuan->karyawan->nama_lengkap . ' berhasil disetujui.');
@@ -153,23 +165,34 @@ class PengajuanController extends Controller
             'catatan_hr' => 'required|string|min:5|max:500',
         ], [
             'catatan_hr.required' => 'Alasan penolakan wajib diisi.',
-            'catatan_hr.min'      => 'Alasan penolakan minimal 5 karakter.',
+            'catatan_hr.min' => 'Alasan penolakan minimal 5 karakter.',
         ]);
 
-        $pengajuan = Pengajuan::findOrFail($id);
+        $processed = DB::transaction(function () use ($request, $id) {
+            $pengajuan = Pengajuan::whereKey($id)->lockForUpdate()->firstOrFail();
 
-        if ($pengajuan->status !== 'menunggu') {
+            if ($pengajuan->status !== 'menunggu') {
+                return false;
+            }
+
+            $pengajuan->update([
+                'status' => 'ditolak',
+                'catatan_hr' => $request->catatan_hr,
+                'approved_by' => Auth::id(),
+                'approved_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$processed) {
             return back()->with('error', 'Pengajuan ini sudah diproses sebelumnya.');
         }
 
-        $pengajuan->update([
-            'status'      => 'ditolak',
-            'catatan_hr'  => $request->catatan_hr,
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
+        $pengajuan = Pengajuan::with('karyawan')->findOrFail($id);
 
         return redirect()->route('hr.pengajuan.index')
             ->with('success', 'Pengajuan ' . $pengajuan->karyawan->nama_lengkap . ' ditolak.');
     }
+
 }
