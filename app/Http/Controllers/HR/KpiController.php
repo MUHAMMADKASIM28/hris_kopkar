@@ -129,63 +129,78 @@ class KpiController extends Controller
     public function evaluasiStore(Request $request, $karyawan_id)
     {
         $request->validate([
-            'periode'      => 'required',
-            'realisasi'    => 'required|array',
+            'periode'      => ['required', 'date_format:Y-m'],
+            'realisasi'    => 'required|array|min:1',
             'realisasi.*'  => 'required|numeric|min:0|max:100',
             'status'       => 'required|in:draft,final',
         ]);
 
         $karyawan = Karyawan::findOrFail($karyawan_id);
-        $periode  = $request->periode;
-
-        // Cegah edit kalau sudah final (kecuali unfinalize dulu)
-        $existing = KpiEvaluation::where('karyawan_id', $karyawan->id)
-            ->where('periode', $periode)
-            ->first();
-
-        if ($existing && $existing->status === 'final') {
-            return back()->with('error', 'Penilaian sudah difinalisasi. Buka kunci terlebih dahulu untuk mengedit.');
+        if (!$karyawan->posisi_id) {
+            return back()->with('error', 'Karyawan ini belum memiliki Posisi / Jabatan.');
         }
 
-        DB::transaction(function () use ($request, $karyawan, $periode) {
+        $templates = KpiTemplate::where('posisi_id', $karyawan->posisi_id)
+            ->where('is_active', true)
+            ->get()
+            ->keyBy(fn ($template) => (string) $template->id);
 
-            $evaluation = KpiEvaluation::firstOrCreate(
-                [
+        $submittedIds = array_map('strval', array_keys($request->input('realisasi', [])));
+        $allowedIds = $templates->keys()->all();
+
+        if ($templates->isEmpty() || array_diff($submittedIds, $allowedIds) || array_diff($allowedIds, $submittedIds)) {
+            return back()->withInput()->withErrors([
+                'realisasi' => 'Daftar indikator KPI tidak valid atau sudah berubah. Muat ulang formulir sebelum menyimpan.',
+            ]);
+        }
+
+        DB::transaction(function () use ($request, $karyawan, $templates) {
+            $evaluation = KpiEvaluation::where('karyawan_id', $karyawan->id)
+                ->where('periode', $request->periode)
+                ->lockForUpdate()
+                ->first();
+
+            if ($evaluation && $evaluation->status === 'final') {
+                throw new \RuntimeException('Penilaian sudah difinalisasi. Buka kunci terlebih dahulu untuk mengedit.');
+            }
+
+            if (!$evaluation) {
+                $evaluation = KpiEvaluation::create([
                     'karyawan_id' => $karyawan->id,
-                    'periode'     => $periode,
-                ],
-                [
-                    'status'       => 'draft',
+                    'periode' => $request->periode,
+                    'status' => 'draft',
                     'evaluated_by' => Auth::id(),
-                ]
-            );
+                ]);
+            }
 
             $evaluation->details()->delete();
-
             $totalScore = 0;
 
-            foreach ($request->realisasi as $kpi_template_id => $nilaiRealisasi) {
-                $template = KpiTemplate::findOrFail($kpi_template_id);
+            foreach ($request->input('realisasi') as $templateId => $nilaiRealisasi) {
+                $template = $templates->get((string) $templateId);
+                if (!$template) {
+                    throw new \RuntimeException('Indikator KPI tidak valid.');
+                }
 
-                $skorAkhir = ($nilaiRealisasi * $template->bobot) / 100;
+                $skorAkhir = ((float) $nilaiRealisasi * $template->bobot) / 100;
                 $totalScore += $skorAkhir;
 
                 KpiEvaluationDetail::create([
                     'kpi_evaluation_id' => $evaluation->id,
-                    'kpi_template_id'   => $kpi_template_id,
-                    'realisasi'         => $nilaiRealisasi,
-                    'skor_akhir'        => $skorAkhir,
+                    'kpi_template_id' => $template->id,
+                    'realisasi' => $nilaiRealisasi,
+                    'skor_akhir' => $skorAkhir,
                 ]);
             }
 
             $evaluation->update([
-                'total_score'  => $totalScore,
-                'status'       => $request->status,
+                'total_score' => $totalScore,
+                'status' => $request->status,
                 'evaluated_by' => Auth::id(),
             ]);
         });
 
-        return redirect()->route('hr.kpi.evaluasi.index', ['periode' => $periode])
+        return redirect()->route('hr.kpi.evaluasi.index', ['periode' => $request->periode])
             ->with('success', 'Penilaian KPI untuk ' . $karyawan->nama_lengkap . ' berhasil disimpan.');
     }
 
