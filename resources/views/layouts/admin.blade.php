@@ -161,30 +161,46 @@
         }
     }
 
-    // Loading state untuk semua form submit
-    document.addEventListener('submit', function(e) {
+    // Global anti-double-submit: kunci form sampai navigasi/respons selesai.
+    document.addEventListener('submit', function (e) {
         const form = e.target;
-        if(form.action.includes('logout')) return;
+        if (!(form instanceof HTMLFormElement)) return;
+        if (e.defaultPrevented) return; // Jangan kunci saat dialog/AJAX masih mengambil alih.
+        if (form.action.includes('logout')) return;
 
-        const submitBtn = form.querySelector('button[type="submit"]');
-        
-        if (submitBtn && !submitBtn.classList.contains('is-loading')) {
-            const originalText = submitBtn.innerHTML;
-            submitBtn.classList.add('is-loading', 'opacity-75', 'cursor-not-allowed');
-            submitBtn.disabled = true;
-            
+        if (form.dataset.submitting === 'true') {
+            e.preventDefault();
+            return;
+        }
+
+        const submitBtn = e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+        form.dataset.submitting = 'true';
+
+        // Pastikan nilai tombol submit tetap ikut terkirim saat tombol dinonaktifkan.
+        if (submitBtn && submitBtn.name && submitBtn.value) {
+            let hidden = form.querySelector('input[type="hidden"][data-submit-shadow]');
+            if (!hidden) {
+                hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.dataset.submitShadow = 'true';
+                form.appendChild(hidden);
+            }
+            hidden.name = submitBtn.name;
+            hidden.value = submitBtn.value;
+        }
+
+        form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((button) => {
+            button.disabled = true;
+            button.classList.add('opacity-75', 'cursor-not-allowed');
+        });
+
+        if (submitBtn && submitBtn.tagName === 'BUTTON') {
+            submitBtn.classList.add('is-loading');
             submitBtn.innerHTML = `
-                <div class="flex items-center justify-center gap-2">
-                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <span class="inline-flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                     <span>Memproses...</span>
-                </div>
-            `;
-            
-            setTimeout(() => {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('is-loading', 'opacity-75', 'cursor-not-allowed');
-                submitBtn.innerHTML = originalText;
-            }, 5000);
+                </span>`;
         }
     });
 
