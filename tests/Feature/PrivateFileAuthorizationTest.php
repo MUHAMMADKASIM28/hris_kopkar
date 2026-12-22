@@ -8,6 +8,7 @@ use App\Models\Pengajuan;
 use App\Models\Posisi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PrivateFileAuthorizationTest extends TestCase
@@ -128,5 +129,85 @@ class PrivateFileAuthorizationTest extends TestCase
                 'mode' => 'preview',
             ]))
             ->assertNotFound();
+    }
+
+    public function test_employee_can_preview_their_own_attendance_photo_from_private_storage(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee();
+
+        Storage::disk('b2')->put('absensi/attendance-own.jpg', 'fake-image-content');
+
+        $absensi = Absensi::create([
+            'karyawan_id' => $karyawan->id,
+            'tanggal' => now()->toDateString(),
+            'foto_masuk' => 'attendance-own.jpg',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('files.absensi', [
+                'absensiId' => $absensi->id,
+                'jenis' => 'masuk',
+                'mode' => 'preview',
+            ]))
+            ->assertOk()
+            ->assertHeader('Content-Disposition', 'inline; filename="attendance-own.jpg"')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Cache-Control', 'private, no-store, max-age=0');
+    }
+
+    public function test_employee_can_download_their_own_pengajuan_attachment_from_private_storage(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee();
+
+        Storage::disk('b2')->put('pengajuan/own-attachment.pdf', 'fake-pdf-content');
+
+        $pengajuan = Pengajuan::create([
+            'karyawan_id' => $karyawan->id,
+            'jenis' => 'izin',
+            'tanggal_mulai' => now()->toDateString(),
+            'tanggal_selesai' => now()->toDateString(),
+            'alasan' => 'Pengujian unduh file sendiri',
+            'lampiran' => 'own-attachment.pdf',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('files.pengajuan', [
+                'pengajuanId' => $pengajuan->id,
+                'mode' => 'download',
+            ]))
+            ->assertOk()
+            ->assertHeader('Content-Disposition', 'attachment; filename="own-attachment.pdf"')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Cache-Control', 'private, no-store, max-age=0');
+    }
+
+    public function test_hr_can_preview_another_employees_private_attendance_photo(): void
+    {
+        Storage::fake('b2');
+        [, $owner] = $this->employee();
+        $hr = User::factory()->create([
+            'role' => 'hr',
+            'must_change_password' => false,
+        ]);
+
+        Storage::disk('b2')->put('absensi/hr-review.jpg', 'fake-image-content');
+
+        $absensi = Absensi::create([
+            'karyawan_id' => $owner->id,
+            'tanggal' => now()->toDateString(),
+            'foto_masuk' => 'hr-review.jpg',
+        ]);
+
+        $this->actingAs($hr)
+            ->get(route('files.absensi', [
+                'absensiId' => $absensi->id,
+                'jenis' => 'masuk',
+                'mode' => 'preview',
+            ]))
+            ->assertOk()
+            ->assertHeader('Content-Disposition', 'inline; filename="hr-review.jpg"')
+            ->assertHeader('Cache-Control', 'private, no-store, max-age=0');
     }
 }
