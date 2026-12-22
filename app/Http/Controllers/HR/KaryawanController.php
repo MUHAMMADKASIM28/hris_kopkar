@@ -208,16 +208,23 @@ class KaryawanController extends Controller
         // ==========================================
         try {
             DB::transaction(function () use ($request, $karyawan) {
-                // A. Update Akun Login
-                $user = User::findOrFail($karyawan->user_id);
-                $user->name = $request->nama_lengkap;
-                $user->email = $request->email;
+                // A. Update akun login bila karyawan memang sudah memilikinya.
+                // Karyawan tanpa akun tetap dapat diperbarui melalui form ini.
+                if ($karyawan->user_id) {
+                    $user = User::find($karyawan->user_id);
 
-                if ($request->filled('password')) {
-                    $user->password = Hash::make($request->password);
-                    $user->must_change_password = true;
+                    if ($user) {
+                        $user->name = $request->nama_lengkap;
+                        $user->email = $request->email;
+
+                        if ($request->filled('password')) {
+                            $user->password = Hash::make($request->password);
+                            $user->must_change_password = true;
+                        }
+
+                        $user->save();
+                    }
                 }
-                $user->save();
 
                 // B. Update Data Karyawan
                 $dataKaryawan = $request->except(['password', '_token', '_method']);
