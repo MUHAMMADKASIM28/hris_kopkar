@@ -22,8 +22,8 @@ class UnitKerjaController extends Controller
         $request->validate([
             'divisi_id'        => 'required|exists:divisis,id',
             'nama_unit'        => 'required|string|max:255',
-            'latitude'         => 'nullable|string',
-            'longitude'        => 'nullable|string',
+            'latitude'         => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude'        => 'nullable|required_with:latitude|numeric|between:-180,180',
             'radius_toleransi' => 'required|integer|min:10',
         ]);
 
@@ -45,8 +45,8 @@ class UnitKerjaController extends Controller
         $request->validate([
             'divisi_id'        => 'required|exists:divisis,id',
             'nama_unit'        => 'required|string|max:255',
-            'latitude'         => 'nullable|string',
-            'longitude'        => 'nullable|string',
+            'latitude'         => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude'        => 'nullable|required_with:latitude|numeric|between:-180,180',
             'radius_toleransi' => 'required|integer|min:10',
         ]);
 
