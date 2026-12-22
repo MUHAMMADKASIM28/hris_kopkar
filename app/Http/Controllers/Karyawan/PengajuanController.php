@@ -147,7 +147,7 @@ class PengajuanController extends Controller
             ]);
         } catch (Throwable $e) {
             if ($namaLampiran) {
-                try { Storage::disk('b2')->delete('pengajuan/' . $namaLampiran); } catch (Throwable $cleanupError) { report($cleanupError); }
+                try { B2FilePurger::delete('pengajuan/' . $namaLampiran); } catch (Throwable $cleanupError) { report($cleanupError); }
             }
             throw $e;
         }
@@ -202,13 +202,7 @@ class PengajuanController extends Controller
 
         if ($lampiranPath) {
             try {
-                $disk = Storage::disk('b2');
-                if ($disk->exists($lampiranPath)) {
-                    $disk->delete($lampiranPath);
-                }
-                if ($disk->exists($lampiranPath)) {
-                    throw new \RuntimeException("Lampiran masih ada di B2: {$lampiranPath}");
-                }
+                B2FilePurger::delete($lampiranPath);
             } catch (Throwable $e) {
                 report($e);
                 return redirect()->route('karyawan.pengajuan.index')
