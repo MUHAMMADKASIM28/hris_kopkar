@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Karyawan;
 use App\Models\Absensi;
 use App\Models\Pengajuan;
+use App\Models\KpiEvaluation;
 use App\Support\B2FilePurger;
 use App\Models\Divisi;
 use App\Models\UnitKerja;
@@ -161,6 +162,15 @@ class RecycleBinController extends Controller
                 // tidak meninggalkan record yatim bila salah satu penghapusan gagal.
                 $record->absensis()->withTrashed()->forceDelete();
                 $record->pengajuans()->withTrashed()->forceDelete();
+
+                $evaluations = KpiEvaluation::withTrashed()
+                    ->where('karyawan_id', $record->id)
+                    ->get();
+
+                foreach ($evaluations as $evaluation) {
+                    $evaluation->details()->delete();
+                    $evaluation->forceDelete();
+                }
 
                 if ($record->user_id) {
                     User::withTrashed()->whereKey($record->user_id)->forceDelete();
