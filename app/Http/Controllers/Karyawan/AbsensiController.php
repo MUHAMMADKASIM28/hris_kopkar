@@ -11,6 +11,7 @@ use App\Support\B2FilePurger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Throwable;
 use Carbon\Carbon;
 
@@ -235,7 +236,7 @@ class AbsensiController extends Controller
         if (!in_array($extension, ['jpg', 'jpeg', 'png'], true)) {
             return back()->withErrors(['foto' => 'Format foto tidak valid.'])->withInput();
         }
-        $nama_foto = 'absen_' . $karyawan->nik . '_' . time() . '.' . $extension;
+        $nama_foto = 'absen_' . Str::uuid() . '.' . $extension;
         // Upload dan simpan record sebagai satu alur: jika DB gagal, bersihkan objek B2.
         try {
             $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
@@ -411,7 +412,7 @@ class AbsensiController extends Controller
         if (!in_array($extension, ['jpg', 'jpeg', 'png'], true)) {
             return back()->withErrors(['foto' => 'Format foto tidak valid.'])->withInput();
         }
-        $nama_foto = 'pulang_' . $karyawan->nik . '_' . time() . '.' . $extension;
+        $nama_foto = 'pulang_' . Str::uuid() . '.' . $extension;
         // Upload dan update record; hapus objek baru jika update database gagal.
         try {
             $request->file('foto')->storeAs('absensi', $nama_foto, 'b2');
