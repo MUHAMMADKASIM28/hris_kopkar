@@ -120,9 +120,13 @@
                   <p class="text-[11px] text-slate-500 mt-1">Ditarik otomatis dari data HR.</p>
                 </div>
                 <div>
-                  <label class="block text-[13px] font-semibold text-slate-700 mb-1">Password *</label>
-                  <input type="text" name="password" required value="password123" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-mono text-sm">
-                  <p class="text-[11px] text-slate-500 mt-1">Pegawai akan diminta mengubah sandi ini nanti.</p>
+                  <label class="block text-[13px] font-semibold text-slate-700 mb-1">Password awal *</label>
+                  <input type="password" name="password" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-mono text-sm">
+                  <p class="text-[11px] text-slate-500 mt-1">Gunakan password unik. Pegawai wajib menggantinya saat login pertama.</p>
+                </div>
+                <div>
+                  <label class="block text-[13px] font-semibold text-slate-700 mb-1">Konfirmasi Password *</label>
+                  <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-mono text-sm">
                 </div>
               </div>
             </div>
@@ -150,9 +154,15 @@
             </div>
             <div class="p-6">
               <p class="text-sm text-slate-600 mb-4">Masukkan password baru untuk akun <br><b class="text-slate-800">{{ $pegawai->user->email }}</b>.</p>
-              <div>
-                <label class="block text-[13px] font-semibold text-slate-700 mb-1">Password Baru *</label>
-                <input type="text" name="password" required value="password123" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none font-mono text-sm">
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-[13px] font-semibold text-slate-700 mb-1">Password Baru *</label>
+                  <input type="password" name="password" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none font-mono text-sm">
+                </div>
+                <div>
+                  <label class="block text-[13px] font-semibold text-slate-700 mb-1">Konfirmasi Password Baru *</label>
+                  <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none font-mono text-sm">
+                </div>
               </div>
             </div>
             <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
