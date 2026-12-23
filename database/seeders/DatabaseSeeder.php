@@ -11,6 +11,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->environment('production')) {
+            throw new \\RuntimeException('DatabaseSeeder berisi data dummy dan tidak boleh dijalankan di production.');
+        }
+
         $this->call([
             UserSeeder::class,
             DivisiSeeder::class,
