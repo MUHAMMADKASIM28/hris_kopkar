@@ -8,6 +8,7 @@ use App\Models\Karyawan;
 use App\Models\Absensi;
 use App\Models\Pengajuan;
 use App\Models\KpiEvaluation;
+use App\Models\KpiTemplate;
 use App\Support\B2FilePurger;
 use App\Models\Divisi;
 use App\Models\UnitKerja;
@@ -116,6 +117,13 @@ class RecycleBinController extends Controller
         if (!$modelClass) return back()->with('error', 'Model tidak valid.');
 
         $record = $modelClass::onlyTrashed()->findOrFail($id);
+
+        if ($record instanceof Posisi && KpiTemplate::withTrashed()
+            ->where('posisi_id', $record->id)
+            ->whereHas('evaluationDetails')
+            ->exists()) {
+            return back()->with('error', 'Posisi tidak dapat dihapus permanen karena masih memiliki riwayat penilaian KPI. Data historis harus dipertahankan.');
+        }
 
         if ($record instanceof User && Karyawan::withTrashed()->where('user_id', $record->id)->exists()) {
             return back()->with('error', 'Akun ini terhubung dengan data karyawan. Hapus permanen melalui tab Karyawan agar seluruh data terkait ikut dibersihkan.');
