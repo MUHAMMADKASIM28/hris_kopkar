@@ -156,4 +156,85 @@ class AccountPasswordSecurityTest extends TestCase
             ->get(route('hr.absensi.index', ['unit_kerja_id' => $unit->id]))
             ->assertOk();
     }
+
+    public function test_hr_cannot_set_employee_account_link_or_active_state_during_creation(): void
+    {
+        $hr = User::factory()->create([
+            'role' => 'hr',
+            'must_change_password' => false,
+        ]);
+        $unrelatedUser = User::factory()->create([
+            'role' => 'karyawan',
+            'must_change_password' => false,
+        ]);
+
+        $payload = [
+            'email' => 'employee.whitelist@example.test',
+            'password' => 'UniqueStart88',
+            'password_confirmation' => 'UniqueStart88',
+            'nik' => 'EMP-WHITELIST-001',
+            'nik_ktp' => 'KTP-WHITELIST-001',
+            'nama_lengkap' => 'Pegawai Whitelist',
+            'jenis_kelamin' => 'L',
+            'status_karyawan' => 'OS',
+            'tipe_jabatan' => 'Pengurus',
+            'direktorat' => 'Ketua',
+            'user_id' => $unrelatedUser->id,
+            'is_active' => false,
+        ];
+
+        $this->actingAs($hr)
+            ->post(route('hr.karyawan.store'), $payload)
+            ->assertRedirect(route('hr.karyawan.index'));
+
+        $employee = Karyawan::where('nik', 'EMP-WHITELIST-001')->firstOrFail();
+        $this->assertNotSame($unrelatedUser->id, $employee->user_id);
+        $this->assertTrue($employee->is_active);
+    }
+
+    public function test_hr_cannot_reassign_employee_account_or_change_active_state_by_tampering_with_update_payload(): void
+    {
+        $hr = User::factory()->create([
+            'role' => 'hr',
+            'must_change_password' => false,
+        ]);
+        $employeeUser = User::factory()->create([
+            'role' => 'karyawan',
+            'must_change_password' => false,
+        ]);
+        $unrelatedUser = User::factory()->create([
+            'role' => 'karyawan',
+            'must_change_password' => false,
+        ]);
+        $employee = Karyawan::create([
+            'user_id' => $employeeUser->id,
+            'is_active' => true,
+            'nik' => 'EMP-WHITELIST-UPDATE-001',
+            'nik_ktp' => 'KTP-WHITELIST-UPDATE-001',
+            'nama_lengkap' => 'Pegawai Whitelist Update',
+            'email' => $employeeUser->email,
+            'jenis_kelamin' => 'L',
+            'status_karyawan' => 'OS',
+            'tipe_jabatan' => 'Pengurus',
+            'direktorat' => 'Ketua',
+        ]);
+
+        $this->actingAs($hr)
+            ->put(route('hr.karyawan.update', $employee->id), [
+                'nik' => $employee->nik,
+                'nik_ktp' => $employee->nik_ktp,
+                'email' => $employeeUser->email,
+                'nama_lengkap' => $employee->nama_lengkap,
+                'status_karyawan' => 'OS',
+                'tipe_jabatan' => 'Pengurus',
+                'direktorat' => 'Ketua',
+                'user_id' => $unrelatedUser->id,
+                'is_active' => false,
+            ])
+            ->assertRedirect(route('hr.karyawan.index'));
+
+        $this->assertSame($employeeUser->id, $employee->fresh()->user_id);
+        $this->assertTrue($employee->fresh()->is_active);
+    }
+
 }
