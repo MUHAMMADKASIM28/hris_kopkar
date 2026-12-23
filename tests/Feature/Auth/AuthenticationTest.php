@@ -5,6 +5,8 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -39,6 +41,50 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertGuest();
+    }
+
+    public function test_login_is_rate_limited_after_five_failed_attempts(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+        $key = Str::transliterate(Str::lower($user->email) . '|127.0.0.1');
+        RateLimiter::clear($key);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post('/login', [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ]);
+        }
+
+        $this->from('/login')
+            ->post('/login', [
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        RateLimiter::clear($key);
+    }
+
+    public function test_successful_login_clears_failed_login_attempts(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'must_change_password' => false,
+        ]);
+        $key = Str::transliterate(Str::lower($user->email) . '|127.0.0.1');
+        RateLimiter::clear($key);
+        RateLimiter::hit($key, 60);
+        RateLimiter::hit($key, 60);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/admin/dashboard');
+
+        $this->assertSame(0, RateLimiter::attempts($key));
     }
 
     public function test_forced_password_change_rejects_password_shorter_than_eight_characters(): void
