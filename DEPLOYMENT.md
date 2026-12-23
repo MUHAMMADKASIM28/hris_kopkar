@@ -35,7 +35,7 @@ Pindahkan dump ke server melalui transfer terenkripsi. Jangan letakkan dump di f
 
 ## 3. Siapkan runtime server
 
-Dari `composer.json`, runtime minimum aplikasi adalah PHP 8.3 dan Laravel 13.17. Siapkan juga ekstensi PHP yang diperlukan, termasuk PDO PostgreSQL (`pdo_pgsql`), OpenSSL, Mbstring, Fileinfo, dan ekstensi yang dibutuhkan paket PDF/Excel.
+Aplikasi menggunakan Laravel 13.17. Walaupun constraint root `composer.json` masih `^8.3`, versi paket yang saat ini terkunci di `composer.lock` (termasuk Symfony 8.1) mensyaratkan PHP minimal 8.4.1. Gunakan PHP 8.4.1 atau lebih baru untuk instalasi yang konsisten dengan lockfile. Siapkan juga ekstensi PHP yang diperlukan, termasuk PDO PostgreSQL (`pdo_pgsql`), OpenSSL, Mbstring, Fileinfo, dan ekstensi yang dibutuhkan paket PDF/Excel.
 
 Konfigurasi web server harus:
 
