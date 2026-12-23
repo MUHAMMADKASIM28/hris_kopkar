@@ -94,6 +94,13 @@ class PosisiController extends Controller
 
         $posisi = Posisi::findOrFail($id);
 
+        if ((string) $posisi->unit_kerja_id !== (string) $request->unit_kerja_id
+            && $posisi->karyawans()->withTrashed()->exists()) {
+            return back()->withInput()->withErrors([
+                'unit_kerja_id' => 'Unit kerja posisi tidak dapat diubah selama masih digunakan oleh data karyawan, termasuk yang ada di Tempat Sampah.',
+            ]);
+        }
+
         $dataUpdate = [
             'unit_kerja_id'  => $request->unit_kerja_id,
             'nama_posisi'    => $request->nama_posisi,
@@ -145,6 +152,15 @@ class PosisiController extends Controller
 
         if ($posisi->karyawans()->withTrashed()->count() > 0) {
             return back()->with('error', 'Posisi tidak bisa dihapus karena masih digunakan oleh ' . $posisi->karyawans()->withTrashed()->count() . ' karyawan.');
+        }
+
+        $hasKpiHistory = $posisi->kpiTemplates()
+            ->withTrashed()
+            ->whereHas('evaluationDetails')
+            ->exists();
+
+        if ($hasKpiHistory) {
+            return back()->with('error', 'Posisi tidak dapat dihapus karena masih digunakan dalam riwayat penilaian KPI. Nonaktifkan posisi atau pertahankan data historisnya.');
         }
 
         // Soft delete: file tetap disimpan agar data dapat dipulihkan dari Recycle Bin.
