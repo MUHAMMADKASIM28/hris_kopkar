@@ -47,7 +47,7 @@ class AbsensiController extends Controller
         }
 
         $sudahAbsen = Absensi::where('karyawan_id', $karyawan->id)
-            ->where('tanggal', now()->toDateString())
+            ->whereDate('tanggal', now()->toDateString())
             ->whereNotNull('jam_masuk')
             ->exists();
 
@@ -99,9 +99,9 @@ class AbsensiController extends Controller
             ->whereNotNull('jam_masuk')
             ->whereNull('jam_pulang')
             ->where(function($query) {
-                $query->where('tanggal', now()->toDateString())
+                $query->whereDate('tanggal', now()->toDateString())
                     ->orWhere(function($sub) {
-                        $sub->where('tanggal', now()->subDay()->toDateString())
+                        $sub->whereDate('tanggal', now()->subDay()->toDateString())
                             ->whereHas('shift', function($q) {
                                 $q->where('lintas_hari', true);
                             });
@@ -171,7 +171,7 @@ class AbsensiController extends Controller
         ]);
 
         $sudahAbsen = Absensi::where('karyawan_id', $karyawan->id)
-            ->where('tanggal', now()->toDateString())
+            ->whereDate('tanggal', now()->toDateString())
             ->whereNotNull('jam_masuk')
             ->exists();
 
@@ -248,7 +248,7 @@ class AbsensiController extends Controller
                 Karyawan::whereKey($karyawan->id)->lockForUpdate()->firstOrFail();
 
                 $alreadyRecorded = Absensi::where('karyawan_id', $karyawan->id)
-                    ->where('tanggal', now()->toDateString())
+                    ->whereDate('tanggal', now()->toDateString())
                     ->whereNotNull('jam_masuk')
                     ->exists();
 
@@ -342,9 +342,9 @@ class AbsensiController extends Controller
             ->whereNotNull('jam_masuk')
             ->whereNull('jam_pulang')
             ->where(function($query) {
-                $query->where('tanggal', now()->toDateString())
+                $query->whereDate('tanggal', now()->toDateString())
                     ->orWhere(function($sub) {
-                        $sub->where('tanggal', now()->subDay()->toDateString())
+                        $sub->whereDate('tanggal', now()->subDay()->toDateString())
                             ->whereHas('shift', function($q) {
                                 $q->where('lintas_hari', true);
                             });
