@@ -16,6 +16,8 @@ class PengajuanController extends Controller
 {
     public function index(Request $request)
     {
+        $this->validateReportFilters($request);
+
         // Default: Awal bulan ini sampai hari ini
         $startDate    = $request->get('start_date', now()->startOfMonth()->toDateString());
         $endDate      = $request->get('end_date', now()->toDateString());
@@ -78,7 +80,7 @@ class PengajuanController extends Controller
     public function exportExcel(Request $request)
     {
         $query = $this->buildExportQuery($request);
-        $filename = 'Pengajuan_' . $request->start_date . '_sd_' . $request->end_date . '.xlsx';
+        $filename = 'Pengajuan_' . $request->get('start_date', now()->startOfMonth()->toDateString()) . '_sd_' . $request->get('end_date', now()->toDateString()) . '.xlsx';
         return Excel::download(new PengajuanExport($query), $filename);
     }
 
@@ -86,15 +88,28 @@ class PengajuanController extends Controller
     {
         $query = $this->buildExportQuery($request);
         $pengajuans = $query->get();
-        $startDate = $request->start_date;
-        $endDate = $request->end_date;
+        $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->get('end_date', now()->toDateString());
 
         $pdf = Pdf::loadView('hr.pengajuan.pdf', compact('pengajuans', 'startDate', 'endDate'))->setPaper('a4', 'landscape');
         return $pdf->download('Pengajuan_' . $startDate . '_sd_' . $endDate . '.pdf');
     }
 
+    private function validateReportFilters(Request $request): void
+    {
+        $request->validate([
+            'start_date' => 'nullable|date_format:Y-m-d',
+            'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:start_date',
+            'status' => 'nullable|in:menunggu,disetujui,ditolak,semua',
+            'jenis' => 'nullable|in:izin,sakit,cuti',
+            'q' => 'nullable|string|max:100',
+        ]);
+    }
+
     private function buildExportQuery(Request $request)
     {
+        $this->validateReportFilters($request);
+
         $startDate    = $request->get('start_date', now()->startOfMonth()->toDateString());
         $endDate      = $request->get('end_date', now()->toDateString());
         $filterStatus = $request->get('status', 'semua');
