@@ -111,7 +111,7 @@ class PengajuanApprovalAuthorizationTest extends TestCase
         $this->actingAs($hr)
             ->from(route('hr.pengajuan.show', $pengajuan->id))
             ->post(route('hr.pengajuan.reject', $pengajuan->id), [
-                'catatan_hr' => 'Tidak',
+                'catatan_hr' => 'No',
             ])
             ->assertSessionHasErrors('catatan_hr');
 
