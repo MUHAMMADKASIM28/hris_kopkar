@@ -96,14 +96,19 @@ class KaryawanController extends Controller
                 ]);
 
                 // B. Siapkan Data Karyawan
-                $dataKaryawan = $request->except(['password', 'password_confirmation', '_token']);
+                $dataKaryawan = $request->only([
+                    'nik', 'nik_ktp', 'nama_lengkap', 'tempat_lahir', 'tanggal_lahir',
+                    'jenis_kelamin', 'agama', 'status_pernikahan', 'nama_ibu_kandung',
+                    'alamat', 'no_telp', 'email', 'jenjang_pendidikan', 'jurusan',
+                    'no_bpjs_tk', 'no_bpjs_kesehatan', 'nama_bank', 'nomor_rekening',
+                    'status_karyawan', 'tipe_jabatan', 'tmt_masuk', 'tmt_organik',
+                    'tmt_pensiun', 'tmt_kontrak', 'tmt_habis_kontrak',
+                    'direktorat', 'golongan_id', 'posisi_id', 'unit_kerja_id',
+                ]);
 
                 // Field lama (string) tidak dipakai lagi
-                $dataKaryawan['divisi'] = null;
-                $dataKaryawan['seksi'] = null;
-                $dataKaryawan['unit_kerja'] = null;
-
                 $dataKaryawan['user_id'] = $user->id;
+                $dataKaryawan['is_active'] = true;
 
                 // Logika Kondisional: Status Karyawan
                 if ($request->status_karyawan !== 'Organik') {
@@ -229,12 +234,17 @@ class KaryawanController extends Controller
                 }
 
                 // B. Update Data Karyawan
-                $dataKaryawan = $request->except(['password', 'password_confirmation', '_token', '_method']);
+                $dataKaryawan = $request->only([
+                    'nik', 'nik_ktp', 'nama_lengkap', 'tempat_lahir', 'tanggal_lahir',
+                    'jenis_kelamin', 'agama', 'status_pernikahan', 'nama_ibu_kandung',
+                    'alamat', 'no_telp', 'email', 'jenjang_pendidikan', 'jurusan',
+                    'no_bpjs_tk', 'no_bpjs_kesehatan', 'nama_bank', 'nomor_rekening',
+                    'status_karyawan', 'tipe_jabatan', 'tmt_masuk', 'tmt_organik',
+                    'tmt_pensiun', 'tmt_kontrak', 'tmt_habis_kontrak',
+                    'direktorat', 'golongan_id', 'posisi_id', 'unit_kerja_id',
+                ]);
 
-                $dataKaryawan['divisi'] = null;
-                $dataKaryawan['seksi'] = null;
-                $dataKaryawan['unit_kerja'] = null;
-
+                // user_id dan is_active tidak boleh diubah melalui payload form HR.
                 // Logika Kondisional
                 if ($request->status_karyawan !== 'Organik') {
                     $dataKaryawan['golongan_id'] = null;
