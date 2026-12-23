@@ -265,8 +265,8 @@ class EmployeeDataAuthorizationTest extends TestCase
                 'tanggal_mulai' => now()->addDay()->toDateString(),
                 'tanggal_selesai' => now()->addDay()->toDateString(),
                 'alasan' => 'Pengujian nama lampiran dari server',
-                // Nama asli mengaku PHP, tetapi konten terdeteksi sebagai PDF.
-                'lampiran' => UploadedFile::fake()->create('surat-dokter.php', 100, 'application/pdf'),
+                // Nama asli mengaku PHP, tetapi signature kontennya adalah PDF.
+                'lampiran' => UploadedFile::fake()->createWithContent('surat-dokter.php', "%PDF-1.4\n% Test PDF content\n1 0 obj<</Type/Catalog>>endobj\n%%EOF"),
             ])
             ->assertRedirect(route('karyawan.pengajuan.index'))
             ->assertSessionHas('success');
