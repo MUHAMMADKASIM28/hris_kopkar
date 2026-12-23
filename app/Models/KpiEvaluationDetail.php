@@ -22,6 +22,6 @@ class KpiEvaluationDetail extends Model
 
     public function template()
     {
-        return $this->belongsTo(KpiTemplate::class, 'kpi_template_id');
+        return $this->belongsTo(KpiTemplate::class, 'kpi_template_id')->withTrashed();
     }
 }
