@@ -231,7 +231,10 @@ class AbsensiController extends Controller
         // ==========================================
         // SIMPAN FOTO
         // ==========================================
-        $extension = strtolower($request->file('foto')->getClientOriginalExtension());
+        $extension = strtolower((string) $request->file('foto')->guessExtension());
+        if (!in_array($extension, ['jpg', 'jpeg', 'png'], true)) {
+            return back()->withErrors(['foto' => 'Format foto tidak valid.'])->withInput();
+        }
         $nama_foto = 'absen_' . $karyawan->nik . '_' . time() . '.' . $extension;
         // Upload dan simpan record sebagai satu alur: jika DB gagal, bersihkan objek B2.
         try {
@@ -404,7 +407,10 @@ class AbsensiController extends Controller
         // ==========================================
         // SIMPAN FOTO
         // ==========================================
-        $extension = strtolower($request->file('foto')->getClientOriginalExtension());
+        $extension = strtolower((string) $request->file('foto')->guessExtension());
+        if (!in_array($extension, ['jpg', 'jpeg', 'png'], true)) {
+            return back()->withErrors(['foto' => 'Format foto tidak valid.'])->withInput();
+        }
         $nama_foto = 'pulang_' . $karyawan->nik . '_' . time() . '.' . $extension;
         // Upload dan update record; hapus objek baru jika update database gagal.
         try {
