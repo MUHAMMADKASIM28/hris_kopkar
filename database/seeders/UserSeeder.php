@@ -13,13 +13,17 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->environment('production')) {
+            throw new \\RuntimeException('UserSeeder berisi akun demo dan tidak boleh dijalankan di production.');
+        }
+
         // 1. Akun Admin Sistem
         User::create([
             'name' => 'Admin Sistem',
             'email' => 'admin@hris.com',
             'password' => Hash::make('password123'), // Hash::make wajib digunakan untuk keamanan
             'role' => 'admin',
-            'must_change_password' => false, // Admin tidak dipaksa ganti password
+            'must_change_password' => true, // Admin tidak dipaksa ganti password
         ]);
 
         // 2. Akun HR / SDM
@@ -28,7 +32,7 @@ class UserSeeder extends Seeder
             'email' => 'hr@hris.com',
             'password' => Hash::make('password123'),
             'role' => 'hr',
-            'must_change_password' => false,
+            'must_change_password' => true,
         ]);
 
         // 3. Akun Pegawai (Skenario password default)
