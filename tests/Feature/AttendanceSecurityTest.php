@@ -129,8 +129,8 @@ class AttendanceSecurityTest extends TestCase
     public function test_duplicate_check_in_is_rejected_without_uploading_another_photo(): void
     {
         Storage::fake('b2');
-        [$user, $karyawan] = $this->employee('DUPLICATE-IN');
         $unit = $this->unit('Unit Duplikat Masuk');
+        [$user, $karyawan] = $this->employee('DUPLICATE-IN', $unit);
         $shift = $this->shift($unit);
 
         Absensi::create([
@@ -156,8 +156,8 @@ class AttendanceSecurityTest extends TestCase
     public function test_second_check_out_is_rejected_without_replacing_the_first_photo(): void
     {
         Storage::fake('b2');
-        [$user, $karyawan] = $this->employee('DUPLICATE-OUT');
         $unit = $this->unit('Unit Duplikat Pulang');
+        [$user, $karyawan] = $this->employee('DUPLICATE-OUT', $unit);
         $shift = $this->shift($unit);
 
         $attendance = Absensi::create([
