@@ -26,7 +26,7 @@ class UserController extends Controller
         $request->validate([
             'karyawan_id' => 'required|exists:karyawans,id',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         $created = DB::transaction(function () use ($request) {
@@ -111,7 +111,7 @@ class UserController extends Controller
             'email'                => $request->email,
             'password'             => Hash::make($request->password),
             'role'                 => $request->role,
-            'must_change_password' => false,
+            'must_change_password' => true,
         ]);
 
         return back()->with('success', 'Akun fungsional berhasil dibuat.');
