@@ -29,7 +29,7 @@ class PrivateFileController extends Controller
         // Tidak ada fallback ke disk public agar file lama tidak terekspos melalui /storage.
         $disk = Storage::disk('b2');
         abort_unless($disk->exists($path), 404, 'File tidak ditemukan.');
-        $mime = $disk->mimeType($path) ?: $mime;
+        // Jangan percaya Content-Type metadata dari object storage; tentukan dari tipe yang diizinkan aplikasi.
         $stream = $disk->readStream($path);
         abort_unless(is_resource($stream), 404, 'File tidak dapat dibaca.');
         $safeName = preg_replace('/[^A-Za-z0-9._ -]/', '_', $downloadName) ?: 'document';
@@ -63,7 +63,13 @@ class PrivateFileController extends Controller
         $absensi = Absensi::findOrFail($absensiId);
         $this->authorizeRecord($absensi);
         $filename = $jenis === 'masuk' ? $absensi->foto_masuk : $absensi->foto_pulang;
-        return $this->respond('absensi', $filename, $filename ?: 'foto-absensi.jpg', $mode, 'image/jpeg');
+        $extension = strtolower(pathinfo((string) $filename, PATHINFO_EXTENSION));
+        $mime = match ($extension) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            default => 'application/octet-stream',
+        };
+        return $this->respond('absensi', $filename, $filename ?: 'foto-absensi.jpg', $mode, $mime);
     }
 
     public function pengajuan(string $pengajuanId, string $mode): StreamedResponse
