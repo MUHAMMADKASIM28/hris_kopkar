@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Absensi;
 use App\Models\Karyawan;
 use App\Models\Posisi;
 use App\Models\Shift;
@@ -124,4 +125,74 @@ class AttendanceSecurityTest extends TestCase
         $this->assertDatabaseMissing('absensis', ['karyawan_id' => $karyawan->id]);
         $this->assertEmpty(Storage::disk('b2')->allFiles('absensi'));
     }
+
+    public function test_duplicate_check_in_is_rejected_without_uploading_another_photo(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee('DUPLICATE-IN');
+        $unit = $this->unit('Unit Duplikat Masuk');
+        $shift = $this->shift($unit);
+
+        Absensi::create([
+            'karyawan_id' => $karyawan->id,
+            'shift_id' => $shift->id,
+            'shift_nama' => $shift->nama_shift,
+            'tanggal' => now()->toDateString(),
+            'jam_masuk' => '08:00:00',
+            'status' => 'Hadir',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('karyawan.absen.store'), $this->attendancePayload($shift->id))
+            ->assertRedirect(route('karyawan.dashboard'))
+            ->assertSessionHas('warning', 'Anda sudah absen masuk hari ini.');
+
+        $this->assertDatabaseCount('absensis', 1);
+        $this->assertEmpty(Storage::disk('b2')->allFiles('absensi'));
+    }
+
+    public function test_second_check_out_is_rejected_without_replacing_the_first_photo(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee('DUPLICATE-OUT');
+        $unit = $this->unit('Unit Duplikat Pulang');
+        $shift = $this->shift($unit);
+
+        $attendance = Absensi::create([
+            'karyawan_id' => $karyawan->id,
+            'shift_id' => $shift->id,
+            'shift_nama' => $shift->nama_shift,
+            'tanggal' => now()->toDateString(),
+            'jam_masuk' => '08:00:00',
+            'status' => 'Hadir',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('karyawan.absen.pulang.store'), [
+                'foto' => UploadedFile::fake()->image('pulang-pertama.jpg'),
+                'latitude' => -5.1,
+                'longitude' => 119.4,
+            ])
+            ->assertRedirect(route('karyawan.dashboard'))
+            ->assertSessionHas('success');
+
+        $attendance->refresh();
+        $firstPhoto = $attendance->foto_pulang;
+        $this->assertNotEmpty($firstPhoto);
+        Storage::disk('b2')->assertExists('absensi/' . $firstPhoto);
+
+        $this->actingAs($user)
+            ->post(route('karyawan.absen.pulang.store'), [
+                'foto' => UploadedFile::fake()->image('pulang-kedua.jpg'),
+                'latitude' => -5.1,
+                'longitude' => 119.4,
+            ])
+            ->assertRedirect(route('karyawan.dashboard'))
+            ->assertSessionHas('error', 'Anda belum absen masuk hari ini.');
+
+        $attendance->refresh();
+        $this->assertSame($firstPhoto, $attendance->foto_pulang);
+        $this->assertCount(1, Storage::disk('b2')->allFiles('absensi'));
+    }
+
 }
