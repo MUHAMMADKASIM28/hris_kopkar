@@ -4,6 +4,7 @@ namespace App\Http\Controllers\HR;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\Karyawan;
 use App\Models\User;
 use App\Models\Divisi;
@@ -53,7 +54,7 @@ class KaryawanController extends Controller
             'status_karyawan' => 'required|in:Organik,PKWT,OS',
             'tipe_jabatan' => 'required|in:Pengurus,Karyawan',
 
-            'golongan_id' => 'nullable|required_if:status_karyawan,Organik|exists:golongans,id',
+            'golongan_id' => ['nullable', 'required_if:status_karyawan,Organik', Rule::exists('golongans', 'id')->whereNull('deleted_at')],
 
             'tmt_masuk' => 'nullable|date',
             'tmt_organik' => 'nullable|date',
@@ -62,8 +63,8 @@ class KaryawanController extends Controller
             'tmt_habis_kontrak' => 'nullable|date',
 
             'direktorat' => 'nullable|required_if:tipe_jabatan,Pengurus|in:Ketua,Sekretaris,Bendahara',
-            'unit_kerja_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:unit_kerjas,id',
-            'posisi_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:posisis,id',
+            'unit_kerja_id' => ['nullable', 'required_if:tipe_jabatan,Karyawan', Rule::exists('unit_kerjas', 'id')->whereNull('deleted_at')],
+            'posisi_id' => ['nullable', 'required_if:tipe_jabatan,Karyawan', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
         ]);
 
         if ($request->tipe_jabatan === 'Karyawan' && !Posisi::whereKey($request->posisi_id)
@@ -190,10 +191,10 @@ class KaryawanController extends Controller
             'nama_lengkap' => 'required|string|max:255',
             'status_karyawan' => 'required|in:Organik,PKWT,OS',
             'tipe_jabatan' => 'required|in:Pengurus,Karyawan',
-            'golongan_id' => 'nullable|required_if:status_karyawan,Organik|exists:golongans,id',
+            'golongan_id' => ['nullable', 'required_if:status_karyawan,Organik', Rule::exists('golongans', 'id')->whereNull('deleted_at')],
             'direktorat' => 'nullable|required_if:tipe_jabatan,Pengurus|in:Ketua,Sekretaris,Bendahara',
-            'unit_kerja_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:unit_kerjas,id',
-            'posisi_id' => 'nullable|required_if:tipe_jabatan,Karyawan|exists:posisis,id',
+            'unit_kerja_id' => ['nullable', 'required_if:tipe_jabatan,Karyawan', Rule::exists('unit_kerjas', 'id')->whereNull('deleted_at')],
+            'posisi_id' => ['nullable', 'required_if:tipe_jabatan,Karyawan', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
         ]);
 
         if ($request->tipe_jabatan === 'Karyawan' && !Posisi::whereKey($request->posisi_id)
