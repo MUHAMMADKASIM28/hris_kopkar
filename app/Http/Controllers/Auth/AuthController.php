@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -18,14 +21,22 @@ class AuthController extends Controller
     // 2. Proses Login
     public function processLogin(Request $request)
     {
-        // Validasi input
+        // Batasi percobaan berdasarkan kombinasi email dan IP untuk mencegah brute force.
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required|string'
         ]);
+        $throttleKey = Str::transliterate(Str::lower($credentials['email']) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            throw ValidationException::withMessages([
+                'email' => 'Terlalu banyak percobaan login. Silakan coba lagi dalam ' . RateLimiter::availableIn($throttleKey) . ' detik.',
+            ]);
+        }
 
         $ingatSaya = $request->has('remember');
         if (Auth::attempt($credentials, $ingatSaya)) {
+            RateLimiter::clear($throttleKey);
             // Mencegah Session Fixation (Keamanan Dasar)
             $request->session()->regenerate();
 
@@ -43,7 +54,10 @@ class AuthController extends Controller
             return $this->redirectBerdasarkanRole();
         }
 
-        // Jika login gagal, kembalikan ke halaman login dengan pesan error
+        // Tambahkan satu kegagalan; batas 5 percobaan berlaku selama 60 detik.
+        RateLimiter::hit($throttleKey, 60);
+
+        // Jika login gagal, kembalikan ke halaman login dengan pesan error.
         return back()->with('error', 'Email atau password salah.');
     }
 
