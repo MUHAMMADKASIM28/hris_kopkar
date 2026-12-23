@@ -23,7 +23,7 @@ class UserSeeder extends Seeder
             'email' => 'admin@hris.com',
             'password' => Hash::make('password123'), // Hash::make wajib digunakan untuk keamanan
             'role' => 'admin',
-            'must_change_password' => true, // Admin tidak dipaksa ganti password
+            'must_change_password' => true, // Password demo wajib diganti saat login pertama
         ]);
 
         // 2. Akun HR / SDM
