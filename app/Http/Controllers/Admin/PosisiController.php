@@ -7,6 +7,7 @@ use App\Models\Posisi;
 use App\Models\UnitKerja;
 use App\Support\B2FilePurger;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -29,7 +30,7 @@ class PosisiController extends Controller
         }
 
         $request->validate([
-            'unit_kerja_id'  => 'required|exists:unit_kerjas,id',
+            'unit_kerja_id'  => ['required', Rule::exists('unit_kerjas', 'id')->whereNull('deleted_at')],
             'nama_posisi'    => 'required|string|max:255',
             'utj_file'       => 'nullable|file|mimes:pdf|max:10240',
         ], [
@@ -84,7 +85,7 @@ class PosisiController extends Controller
         }
 
         $request->validate([
-            'unit_kerja_id'  => 'required|exists:unit_kerjas,id',
+            'unit_kerja_id'  => ['required', Rule::exists('unit_kerjas', 'id')->whereNull('deleted_at')],
             'nama_posisi'    => 'required|string|max:255',
             'utj_file'       => 'nullable|file|mimes:pdf|max:10240',
         ], [
