@@ -16,7 +16,7 @@ class KaryawanSeeder extends Seeder
     public function run(): void
     {
         if (app()->environment('production')) {
-            throw new \\RuntimeException('KaryawanSeeder berisi akun demo dan tidak boleh dijalankan di production.');
+            throw new \RuntimeException('KaryawanSeeder berisi akun demo dan tidak boleh dijalankan di production.');
         }
 
         // ==========================================
