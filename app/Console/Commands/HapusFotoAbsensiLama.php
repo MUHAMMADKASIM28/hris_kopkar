@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Absensi;
+use App\Support\B2FilePurger;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +20,6 @@ class HapusFotoAbsensiLama extends Command
         $hari = max(0, (int) $this->option('hari'));
         $batas = Carbon::now()->subDays($hari)->toDateString();
         $public = Storage::disk('public');
-        $b2 = Storage::disk('b2');
 
         $this->info("Memproses foto absensi sebelum {$batas} (lebih dari {$hari} hari)...");
 
@@ -49,19 +49,20 @@ class HapusFotoAbsensiLama extends Command
                 }
 
                 try {
-                    $found = false;
-                    foreach ([$b2, $public] as $disk) {
-                        if ($disk->exists($path)) {
-                            $found = true;
-                            $disk->delete($path);
-                            if ($disk->exists($path)) {
-                                throw new \RuntimeException("Gagal menghapus {$path} dari salah satu disk.");
-                            }
+                    // Hapus semua versi dan delete marker B2, bukan hanya membuat delete marker baru.
+                    $found = B2FilePurger::deleteIfPresent($path);
+
+                    // Bersihkan juga salinan lama di disk public bila masih ada.
+                    if ($public->exists($path)) {
+                        $public->delete($path);
+                        if ($public->exists($path)) {
+                            throw new \RuntimeException("Gagal menghapus {$path} dari disk public.");
                         }
+                        $found = true;
                     }
 
-                    // Null-kan kolom hanya setelah file dipastikan tidak tersisa di kedua disk.
-                    if ($b2->exists($path) || $public->exists($path)) {
+                    // Null-kan kolom hanya setelah kedua lokasi dipastikan bersih.
+                    if ($public->exists($path)) {
                         throw new \RuntimeException("File masih ada setelah proses hapus: {$path}");
                     }
 
