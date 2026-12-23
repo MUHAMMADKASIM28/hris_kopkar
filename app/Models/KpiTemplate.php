@@ -25,4 +25,9 @@ class KpiTemplate extends Model
     {
         return $this->belongsTo(Posisi::class);
     }
+
+    public function evaluationDetails()
+    {
+        return $this->hasMany(KpiEvaluationDetail::class, 'kpi_template_id');
+    }
 }
