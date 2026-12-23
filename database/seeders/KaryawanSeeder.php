@@ -15,6 +15,10 @@ class KaryawanSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->environment('production')) {
+            throw new \\RuntimeException('KaryawanSeeder berisi akun demo dan tidak boleh dijalankan di production.');
+        }
+
         // ==========================================
         // 1. KARYAWAN KASIR TONASA MART (SWALAYAN)
         // ==========================================
@@ -56,7 +60,7 @@ class KaryawanSeeder extends Seeder
                 'name' => 'Andi Kolam Renang',
                 'password' => Hash::make('password123'),
                 'role' => 'karyawan',
-                'must_change_password' => false,
+                'must_change_password' => true,
             ]
         );
 
@@ -97,7 +101,7 @@ class KaryawanSeeder extends Seeder
                 'name' => 'Siti Staf HRD',
                 'password' => Hash::make('password123'),
                 'role' => 'karyawan',
-                'must_change_password' => false,
+                'must_change_password' => true,
             ]
         );
 
