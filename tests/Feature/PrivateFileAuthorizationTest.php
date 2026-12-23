@@ -210,6 +210,33 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertHeader('Content-Disposition', 'inline; filename="hr-review.jpg"')
             ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
     }
+    public function test_private_file_response_does_not_trust_storage_mime_metadata(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee();
+
+        Storage::disk('b2')->put('pengajuan/untrusted.html', '<script>alert(1)</script>');
+
+        $pengajuan = Pengajuan::create([
+            'karyawan_id' => $karyawan->id,
+            'jenis' => 'izin',
+            'tanggal_mulai' => now()->toDateString(),
+            'tanggal_selesai' => now()->toDateString(),
+            'alasan' => 'Pengujian MIME file privat',
+            'lampiran' => 'untrusted.html',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('files.pengajuan', [
+                'pengajuanId' => $pengajuan->id,
+                'mode' => 'preview',
+            ]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/octet-stream')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
+    }
+
     public function test_employee_cannot_access_attachment_after_pengajuan_is_cancelled(): void
     {
         [$user, $karyawan] = $this->employee();
