@@ -26,7 +26,7 @@ class UserController extends Controller
         $request->validate([
             'karyawan_id' => 'required|exists:karyawans,id',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6',
+            'password' => 'required|min:8',
         ]);
 
         $created = DB::transaction(function () use ($request) {
@@ -62,7 +62,7 @@ class UserController extends Controller
     public function resetPassword(Request $request, $id)
     {
         $request->validate([
-            'password' => 'required|min:6',
+            'password' => 'required|min:8',
         ]);
 
         $user = User::findOrFail($id);
@@ -102,7 +102,7 @@ class UserController extends Controller
         $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:6',
+            'password' => 'required|min:8',
             'role'     => 'required|in:admin,hr',
         ]);
 
