@@ -233,6 +233,22 @@
             </div>
         </div>
 
+        <div class="mx-6 mb-6 p-5 rounded-lg border border-amber-200 bg-amber-50">
+            <h2 class="text-sm font-bold text-slate-800 mb-1">Kredensial Awal Akun Login</h2>
+            <p class="text-xs text-slate-600 mb-4">Buat password awal yang unik untuk pegawai ini. Password wajib dikonfirmasi dan pegawai tetap diwajibkan menggantinya saat login pertama.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[13px] font-bold text-slate-700 mb-1">Password Awal <span class="text-red-500">*</span></label>
+                    <input type="password" name="password" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm">
+                    @error('password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="block text-[13px] font-bold text-slate-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
+                    <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm">
+                </div>
+            </div>
+        </div>
+
         <div class="px-6 py-5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 w-full mt-4 rounded-b-lg">
             <a href="{{ route('hr.karyawan.index') }}" class="px-6 py-2.5 rounded-md bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 text-sm">Batal</a>
             <button type="submit" id="btn-submit" class="px-8 py-2.5 rounded-md bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-sm flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
