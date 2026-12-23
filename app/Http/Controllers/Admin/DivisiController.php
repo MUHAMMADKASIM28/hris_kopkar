@@ -63,20 +63,4 @@ class DivisiController extends Controller
         $divisi->delete();
         return back()->with('success', 'Divisi berhasil dipindahkan ke Tempat Sampah.');
     }
-
-        public function bulkDelete(Request $request)
-    {
-        $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'exists:divisis,id'
-        ]);
-
-        // Opsional: Cek jika ada divisi yang terikat ke unit kerja
-        // $hasUnit = Divisi::whereIn('id', $request->ids)->has('unitKerjas')->exists();
-        // if($hasUnit) return response()->json(['success' => false, 'message' => 'Ada divisi yang masih terikat unit kerja.']);
-
-        Divisi::whereIn('id', $request->ids)->delete();
-
-        return response()->json(['success' => true]);
-    }
 }
