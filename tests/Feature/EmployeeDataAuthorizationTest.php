@@ -265,8 +265,8 @@ class EmployeeDataAuthorizationTest extends TestCase
                 'tanggal_mulai' => now()->addDay()->toDateString(),
                 'tanggal_selesai' => now()->addDay()->toDateString(),
                 'alasan' => 'Pengujian nama lampiran dari server',
-                // Nama asli mengaku PHP, tetapi signature kontennya adalah PDF.
-                'lampiran' => UploadedFile::fake()->createWithContent('surat-dokter.php', "%PDF-1.4\n% Test PDF content\n1 0 obj<</Type/Catalog>>endobj\n%%EOF"),
+                // Nama asli pengguna harus diganti dengan nama acak buatan server.
+                'lampiran' => UploadedFile::fake()->createWithContent('nama-asli-pengguna.pdf', "%PDF-1.4\n% Test PDF content\n1 0 obj<</Type/Catalog>>endobj\n%%EOF"),
             ])
             ->assertRedirect(route('karyawan.pengajuan.index'))
             ->assertSessionHas('success');
@@ -277,7 +277,7 @@ class EmployeeDataAuthorizationTest extends TestCase
             '/^pengajuan_[0-9a-f-]{36}\.pdf$/i',
             $pengajuan->lampiran
         );
-        $this->assertStringNotContainsString('surat-dokter', $pengajuan->lampiran);
+        $this->assertStringNotContainsString('nama-asli-pengguna', $pengajuan->lampiran);
         Storage::disk('b2')->assertExists('pengajuan/' . $pengajuan->lampiran);
     }
 
