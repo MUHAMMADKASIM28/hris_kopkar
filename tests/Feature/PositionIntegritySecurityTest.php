@@ -116,4 +116,26 @@ class PositionIntegritySecurityTest extends TestCase
         $this->assertSoftDeleted('posisis', ['id' => $historicalPosition->id]);
         $this->assertDatabaseHas('kpi_evaluation_details', ['id' => $detail->id]);
     }
+
+    public function test_admin_cannot_create_position_under_a_soft_deleted_unit(): void
+    {
+        $admin = $this->admin();
+        $unit = UnitKerja::create([
+            'nama_unit' => 'Unit Sudah Dihapus',
+            'radius_toleransi' => 50,
+        ]);
+        $unit->delete();
+
+        $this->actingAs($admin)
+            ->post(route('admin.posisi.store'), [
+                'unit_kerja_id' => $unit->id,
+                'nama_posisi' => 'Posisi Tidak Valid',
+            ])
+            ->assertSessionHasErrors('unit_kerja_id');
+
+        $this->assertDatabaseMissing('posisis', [
+            'nama_posisi' => 'Posisi Tidak Valid',
+        ]);
+    }
+
 }
