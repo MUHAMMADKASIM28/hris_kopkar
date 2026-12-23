@@ -19,13 +19,16 @@ class KpiController extends Controller
 {
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'posisi_id' => ['sometimes', 'required', 'uuid', 'exists:posisis,id'],
+        ]);
         $posisis = Posisi::withCount('kpiTemplates')->orderBy('nama_posisi')->get();
         $selectedPosisi = null;
         $kpiTemplates = [];
 
-        if ($request->has('posisi_id')) {
-            $selectedPosisi = Posisi::findOrFail($request->posisi_id);
-            $kpiTemplates = KpiTemplate::where('posisi_id', $request->posisi_id)
+        if (isset($filters['posisi_id'])) {
+            $selectedPosisi = Posisi::findOrFail($filters['posisi_id']);
+            $kpiTemplates = KpiTemplate::where('posisi_id', $filters['posisi_id'])
                 ->orderBy('id', 'asc')->get();
         }
 
@@ -35,10 +38,10 @@ class KpiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'posisi_id' => 'required|exists:posisis,id',
-            'nama_kpi'  => 'required|string|max:255',
-            'target'    => 'required|string|max:255',
-            'bobot'     => 'required|integer|min:1|max:100',
+            'posisi_id' => 'required|uuid|exists:posisis,id',
+            'nama_kpi'  => 'sometimes|required|string|max:255',
+            'target'    => 'sometimes|required|string|max:255',
+            'bobot'     => 'sometimes|required|integer|min:1|max:100',
             'area_kinerja' => 'nullable|string|max:255',
             'tujuan'       => 'nullable|string|max:255',
             'rumus'        => 'nullable|string|max:255',
@@ -118,7 +121,10 @@ class KpiController extends Controller
 
     public function evaluasiForm($karyawan_id, Request $request)
     {
-        $periode  = $request->get('periode', now()->format('Y-m'));
+        $validated = $request->validate([
+            'periode' => ['sometimes', 'required', 'date_format:Y-m'],
+        ]);
+        $periode  = $validated['periode'] ?? now()->format('Y-m');
         $karyawan = Karyawan::with('posisi')->findOrFail($karyawan_id);
 
         if (!$karyawan->posisi_id) {
