@@ -18,6 +18,8 @@ class AbsensiController extends Controller
 {
     public function index(Request $request)
     {
+        $this->validateReportFilters($request);
+
         // Default: Awal bulan ini sampai hari ini
         $startDate    = $request->get('start_date', now()->startOfMonth()->toDateString());
         $endDate      = $request->get('end_date', now()->toDateString());
@@ -148,8 +150,22 @@ class AbsensiController extends Controller
         return $pdf->download('Absensi_' . $startDate . '_sd_' . $endDate . '.pdf');
     }
 
+    private function validateReportFilters(Request $request): void
+    {
+        $request->validate([
+            'start_date' => 'nullable|date_format:Y-m-d',
+            'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:start_date',
+            'unit_kerja_id' => 'nullable|integer|exists:unit_kerjas,id',
+            'status_masuk' => 'nullable|in:awal,tepat,telat',
+            'status_lokasi' => 'nullable|in:valid,luar_radius,tanpa_validasi',
+            'q' => 'nullable|string|max:100',
+        ]);
+    }
+
     private function buildExportQuery(Request $request)
     {
+        $this->validateReportFilters($request);
+
         $startDate    = $request->get('start_date', now()->startOfMonth()->toDateString());
         $endDate      = $request->get('end_date', now()->toDateString());
         $unitKerjaId  = $request->get('unit_kerja_id');
