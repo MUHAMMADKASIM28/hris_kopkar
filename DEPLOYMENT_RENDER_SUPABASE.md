@@ -4,7 +4,7 @@
 
 Render dan Supabase hanya menjadi provider sementara. Aplikasi tetap Laravel standar, database PostgreSQL standar, dan file tetap berada di Backblaze B2. Docker image yang sama ditujukan agar bisa dijalankan di Render maupun VPS.
 
-- **Render:** menjalankan container Laravel melalui Apache + PHP 8.3.
+- **Render:** menjalankan container Laravel melalui Apache + PHP 8.4.
 - **Supabase:** hanya menyediakan PostgreSQL. Jangan gunakan Supabase Auth, Storage, Edge Functions, atau fitur database proprietary.
 - **Backblaze B2:** tetap menjadi penyimpanan objek privat melalui Laravel Filesystem S3 driver.
 - **GitHub:** sumber kode dan riwayat perubahan.
@@ -14,7 +14,7 @@ Render dan Supabase hanya menjadi provider sementara. Aplikasi tetap Laravel sta
 - `Dockerfile`: image multi-stage untuk membangun aset Vite dan menjalankan Laravel.
 - `.dockerignore`: mencegah file lokal, secret, dump database, dan dependency lokal masuk ke build context.
 
-Container menggunakan Apache dengan document root ke `public/`, PHP 8.3, PDO PostgreSQL, Intl, Zip, GD, Mbstring, BCMath, OPcache, serta ekstensi XML yang dibutuhkan paket aplikasi.
+Container menggunakan Apache dengan document root ke `public/`, PHP 8.4, PDO PostgreSQL, Intl, Zip, GD, Mbstring, BCMath, OPcache, serta ekstensi XML yang dibutuhkan paket aplikasi.
 
 Tidak ada kredensial yang disimpan di Dockerfile. Tidak ada proses migrasi otomatis saat container mulai.
 
