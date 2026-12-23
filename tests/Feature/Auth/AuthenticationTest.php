@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -74,7 +75,7 @@ class AuthenticationTest extends TestCase
             ->assertRedirect('/admin/dashboard');
 
         $this->assertFalse($user->fresh()->must_change_password);
-        $this->assertTrue(\\Illuminate\\Support\\Facades\\Hash::check('Strong88', $user->fresh()->password));
+        $this->assertTrue(Hash::check('Strong88', $user->fresh()->password));
     }
 
     public function test_users_can_logout(): void
