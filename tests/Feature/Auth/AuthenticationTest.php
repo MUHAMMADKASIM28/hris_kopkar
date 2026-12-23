@@ -40,6 +40,43 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_forced_password_change_rejects_password_shorter_than_eight_characters(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'must_change_password' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('password.change'))
+            ->post(route('password.update'), [
+                'password' => 'short7',
+                'password_confirmation' => 'short7',
+            ])
+            ->assertRedirect(route('password.change'))
+            ->assertSessionHasErrors('password');
+
+        $this->assertTrue($user->fresh()->must_change_password);
+    }
+
+    public function test_forced_password_change_accepts_eight_character_password(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'admin',
+            'must_change_password' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('password.update'), [
+                'password' => 'Strong88',
+                'password_confirmation' => 'Strong88',
+            ])
+            ->assertRedirect('/admin/dashboard');
+
+        $this->assertFalse($user->fresh()->must_change_password);
+        $this->assertTrue(\\Illuminate\\Support\\Facades\\Hash::check('Strong88', $user->fresh()->password));
+    }
+
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create(['role' => 'admin']);
