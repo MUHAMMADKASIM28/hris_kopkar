@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Shift;
 use App\Models\UnitKerja;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ShiftController extends Controller
 {
@@ -26,7 +27,7 @@ class ShiftController extends Controller
     {
         $request->validate([
             'nama_shift'    => 'required|string|max:255',
-            'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
+            'unit_kerja_id' => ['nullable', Rule::exists('unit_kerjas', 'id')->whereNull('deleted_at')],
             'jam_masuk'     => 'required|date_format:H:i',
             'jam_pulang'    => 'required|date_format:H:i',
         ]);
@@ -49,7 +50,7 @@ class ShiftController extends Controller
     {
         $request->validate([
             'nama_shift'    => 'required|string|max:255',
-            'unit_kerja_id' => 'nullable|exists:unit_kerjas,id',
+            'unit_kerja_id' => ['nullable', Rule::exists('unit_kerjas', 'id')->whereNull('deleted_at')],
             'jam_masuk'     => 'required|date_format:H:i',
             'jam_pulang'    => 'required|date_format:H:i',
         ]);
