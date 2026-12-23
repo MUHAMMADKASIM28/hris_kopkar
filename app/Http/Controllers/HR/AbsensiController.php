@@ -155,7 +155,7 @@ class AbsensiController extends Controller
         $request->validate([
             'start_date' => 'nullable|date_format:Y-m-d',
             'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:start_date',
-            'unit_kerja_id' => 'nullable|integer|exists:unit_kerjas,id',
+            'unit_kerja_id' => 'nullable|uuid|exists:unit_kerjas,id',
             'status_masuk' => 'nullable|in:awal,tepat,telat',
             'status_lokasi' => 'nullable|in:valid,luar_radius,tanpa_validasi',
             'q' => 'nullable|string|max:100',
