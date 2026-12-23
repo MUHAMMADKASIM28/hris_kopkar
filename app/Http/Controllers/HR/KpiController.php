@@ -9,6 +9,7 @@ use App\Models\Karyawan;
 use App\Models\KpiEvaluation;
 use App\Models\KpiEvaluationDetail;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Exports\KpiEvaluationExport;
@@ -20,7 +21,7 @@ class KpiController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'posisi_id' => ['sometimes', 'required', 'uuid', 'exists:posisis,id'],
+            'posisi_id' => ['sometimes', 'required', 'uuid', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
         ]);
         $posisis = Posisi::withCount('kpiTemplates')->orderBy('nama_posisi')->get();
         $selectedPosisi = null;
@@ -38,7 +39,7 @@ class KpiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'posisi_id' => 'required|uuid|exists:posisis,id',
+            'posisi_id' => ['required', 'uuid', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
             'nama_kpi'  => 'required|string|max:255',
             'target'    => 'required|string|max:255',
             'bobot'     => 'required|integer|min:1|max:100',
@@ -96,7 +97,7 @@ class KpiController extends Controller
     {
         $filters = $request->validate([
             'periode' => ['sometimes', 'required', 'date_format:Y-m'],
-            'posisi_id' => ['sometimes', 'nullable', 'uuid', 'exists:posisis,id'],
+            'posisi_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
         ]);
         $periode  = $filters['periode'] ?? now()->format('Y-m');
         $posisiId = $filters['posisi_id'] ?? null;
@@ -273,7 +274,7 @@ class KpiController extends Controller
     {
         $filters = $request->validate([
             'periode' => ['sometimes', 'required', 'date_format:Y-m'],
-            'posisi_id' => ['sometimes', 'nullable', 'uuid', 'exists:posisis,id'],
+            'posisi_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
         ]);
         $periode  = $filters['periode'] ?? now()->format('Y-m');
         $posisiId = $filters['posisi_id'] ?? null;
@@ -288,7 +289,7 @@ class KpiController extends Controller
     {
         $filters = $request->validate([
             'periode' => ['sometimes', 'required', 'date_format:Y-m'],
-            'posisi_id' => ['sometimes', 'nullable', 'uuid', 'exists:posisis,id'],
+            'posisi_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
         ]);
         $periode  = $filters['periode'] ?? now()->format('Y-m');
         $posisiId = $filters['posisi_id'] ?? null;
