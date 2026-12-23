@@ -90,7 +90,7 @@ class KaryawanController extends Controller
                 $user = User::create([
                     'name' => $request->nama_lengkap,
                     'email' => $request->email,
-                    'password' => Hash::make($request->password ?? 'password123'),
+                    'password' => Hash::make($request->password),
                     'role' => 'karyawan',
                     'must_change_password' => true,
                 ]);
@@ -179,6 +179,7 @@ class KaryawanController extends Controller
             'nik' => 'required|string|unique:karyawans,nik,' . $karyawan->id,
             'nik_ktp' => 'required|string|unique:karyawans,nik_ktp,' . $karyawan->id,
             'email' => 'required|email|unique:users,email,' . $karyawan->user_id,
+            'password' => 'nullable|string|min:8|confirmed',
             'nama_lengkap' => 'required|string|max:255',
             'status_karyawan' => 'required|in:Organik,PKWT,OS',
             'tipe_jabatan' => 'required|in:Pengurus,Karyawan',
@@ -228,7 +229,7 @@ class KaryawanController extends Controller
                 }
 
                 // B. Update Data Karyawan
-                $dataKaryawan = $request->except(['password', '_token', '_method']);
+                $dataKaryawan = $request->except(['password', 'password_confirmation', '_token', '_method']);
 
                 $dataKaryawan['divisi'] = null;
                 $dataKaryawan['seksi'] = null;
