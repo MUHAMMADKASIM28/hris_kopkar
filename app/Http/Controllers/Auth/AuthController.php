@@ -61,9 +61,9 @@ class AuthController extends Controller
     // 4. Proses Ganti Sandi
     public function processGantiPassword(Request $request)
     {
-        // Validasi password baru (minimal 6 karakter & wajib dikonfirmasi)
+        // Validasi password baru (minimal 8 karakter & wajib dikonfirmasi)
         $request->validate([
-            'password' => 'required|confirmed|min:6',
+            'password' => 'required|confirmed|min:8',
         ]);
 
         // Simpan password baru dan matikan status wajib ganti
@@ -72,6 +72,7 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
             'must_change_password' => false
         ]);
+        $request->session()->regenerate();
 
         // Setelah berhasil ganti sandi, arahkan ke dashboard
         return $this->redirectBerdasarkanRole();
