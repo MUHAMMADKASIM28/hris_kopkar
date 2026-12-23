@@ -146,10 +146,9 @@ class AttendanceSecurityTest extends TestCase
             ->from(route('karyawan.absen.create'))
             ->post(route('karyawan.absen.store'), $this->attendancePayload($shift->id));
 
-        $response->dumpSession();
-
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('karyawan.dashboard'));
+            ->assertRedirect(route('karyawan.dashboard'))
+            ->assertSessionHas('warning', 'Anda sudah absen masuk hari ini.');
 
         $this->assertDatabaseCount('absensis', 1);
         $this->assertEmpty(Storage::disk('b2')->allFiles('absensi'));
@@ -179,10 +178,9 @@ class AttendanceSecurityTest extends TestCase
                 'longitude' => 119.4,
             ]);
 
-        $response->dumpSession();
-
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('karyawan.dashboard'));
+            ->assertRedirect(route('karyawan.dashboard'))
+            ->assertSessionHas('success');
 
         $attendance->refresh();
         $firstPhoto = $attendance->foto_pulang;
