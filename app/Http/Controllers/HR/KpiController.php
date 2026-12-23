@@ -39,9 +39,9 @@ class KpiController extends Controller
     {
         $request->validate([
             'posisi_id' => 'required|uuid|exists:posisis,id',
-            'nama_kpi'  => 'sometimes|required|string|max:255',
-            'target'    => 'sometimes|required|string|max:255',
-            'bobot'     => 'sometimes|required|integer|min:1|max:100',
+            'nama_kpi'  => 'required|string|max:255',
+            'target'    => 'required|string|max:255',
+            'bobot'     => 'required|integer|min:1|max:100',
             'area_kinerja' => 'nullable|string|max:255',
             'tujuan'       => 'nullable|string|max:255',
             'rumus'        => 'nullable|string|max:255',
@@ -57,9 +57,9 @@ class KpiController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'nama_kpi'  => 'required|string|max:255',
-            'target'    => 'required|string|max:255',
-            'bobot'     => 'required|integer|min:1|max:100',
+            'nama_kpi'  => 'sometimes|required|string|max:255',
+            'target'    => 'sometimes|required|string|max:255',
+            'bobot'     => 'sometimes|required|integer|min:1|max:100',
             'area_kinerja' => 'nullable|string|max:255',
             'tujuan'       => 'nullable|string|max:255',
             'rumus'        => 'nullable|string|max:255',
