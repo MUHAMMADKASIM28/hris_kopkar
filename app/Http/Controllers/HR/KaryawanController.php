@@ -43,6 +43,7 @@ class KaryawanController extends Controller
         // ==========================================
         $request->validate([
             'email' => 'required|email|unique:users,email|unique:karyawans,email',
+            ...$this->employeeProfileRules(),
             'password' => 'required|string|min:8|confirmed',
             'nik' => 'required|string|unique:karyawans,nik',
             'nik_ktp' => 'required|string|unique:karyawans,nik_ktp',
@@ -183,7 +184,8 @@ class KaryawanController extends Controller
         $request->validate([
             'nik' => 'required|string|unique:karyawans,nik,' . $karyawan->id,
             'nik_ktp' => 'required|string|unique:karyawans,nik_ktp,' . $karyawan->id,
-            'email' => 'required|email|unique:users,email,' . $karyawan->user_id,
+            'email' => 'required|email|unique:users,email,' . $karyawan->user_id . '|unique:karyawans,email,' . $karyawan->id,
+            ...$this->employeeProfileRules(),
             'password' => 'nullable|string|min:8|confirmed',
             'nama_lengkap' => 'required|string|max:255',
             'status_karyawan' => 'required|in:Organik,PKWT,OS',
@@ -325,4 +327,25 @@ class KaryawanController extends Controller
         $pdf = Pdf::loadView('hr.karyawan.pdf', compact('karyawans'))->setPaper('a4', 'landscape');
         return $pdf->download('Data_Semua_Karyawan_' . date('Ymd') . '.pdf');
     }
+
+    private function employeeProfileRules(): array
+    {
+        return [
+            'tempat_lahir' => 'nullable|string|max:255',
+            'tanggal_lahir' => 'nullable|date|before:today',
+            'jenis_kelamin' => 'required|in:L,P',
+            'agama' => 'nullable|in:Islam,Kristen,Katolik,Hindu,Buddha,Konghucu',
+            'status_pernikahan' => 'nullable|in:Belum Menikah,Menikah,Janda/Duda',
+            'nama_ibu_kandung' => 'nullable|string|max:255',
+            'alamat' => 'nullable|string|max:5000',
+            'no_telp' => 'nullable|string|max:30',
+            'jenjang_pendidikan' => 'nullable|in:SD,SMP,SMA/SMK,D1,D2,D3,D4,S1,S2,S3',
+            'jurusan' => 'nullable|string|max:255',
+            'no_bpjs_tk' => 'nullable|string|max:50',
+            'no_bpjs_kesehatan' => 'nullable|string|max:50',
+            'nama_bank' => 'nullable|in:BCA,Mandiri,BNI,BRI,BSI,BTN,CIMB Niaga,Permata,Danamon,Panin,Maybank,Bank Sulselbar,Lainnya',
+            'nomor_rekening' => 'nullable|string|max:50',
+        ];
+    }
+
 }
