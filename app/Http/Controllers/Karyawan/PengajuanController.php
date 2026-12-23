@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use App\Support\B2FilePurger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class PengajuanController extends Controller
@@ -128,8 +130,16 @@ class PengajuanController extends Controller
         // 4. Upload lampiran (kalau ada)
         $namaLampiran = null;
         if ($request->hasFile('lampiran')) {
-            $ext = strtolower($request->file('lampiran')->getClientOriginalExtension());
-            $namaLampiran = 'pengajuan_' . $karyawan->nik . '_' . time() . '.' . $ext;
+            $file = $request->file('lampiran');
+            $ext = strtolower((string) $file->guessExtension());
+
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'pdf'], true)) {
+                throw ValidationException::withMessages([
+                    'lampiran' => 'Format lampiran tidak valid.',
+                ]);
+            }
+
+            $namaLampiran = 'pengajuan_' . Str::uuid() . '.' . $ext;
         }
 
         // 5. Simpan; jika penulisan database gagal, hapus objek B2 yang baru diunggah.
