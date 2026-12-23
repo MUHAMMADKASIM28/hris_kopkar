@@ -12,6 +12,19 @@ class B2FilePurger
 {
     public static function delete(string $key): void
     {
+        self::purge($key, true);
+    }
+
+    /**
+     * Permanently removes every version when present; returns false only when no version exists.
+     */
+    public static function deleteIfPresent(string $key): bool
+    {
+        return self::purge($key, false);
+    }
+
+    private static function purge(string $key, bool $throwWhenMissing): bool
+    {
         // B2 version listing/deletion can be slower than a normal object upload.
         // Extend this cleanup operation while the HTTP client itself has strict timeouts.
         if (function_exists('set_time_limit')) {
@@ -63,7 +76,11 @@ class B2FilePurger
         } while ($truncated);
 
         if ($objects === []) {
-            throw new RuntimeException("B2 object not found; permanent deletion was not confirmed: {$key}");
+            if ($throwWhenMissing) {
+                throw new RuntimeException("B2 object not found; permanent deletion was not confirmed: {$key}");
+            }
+
+            return false;
         }
 
         foreach (array_chunk($objects, 1000) as $chunk) {
@@ -105,5 +122,7 @@ class B2FilePurger
             $checkKeyMarker = $check['NextKeyMarker'] ?? null;
             $checkVersionIdMarker = $check['NextVersionIdMarker'] ?? null;
         } while ($checkTruncated);
+
+        return true;
     }
 }
