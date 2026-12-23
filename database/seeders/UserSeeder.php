@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         if (app()->environment('production')) {
-            throw new \\RuntimeException('UserSeeder berisi akun demo dan tidak boleh dijalankan di production.');
+            throw new \RuntimeException('UserSeeder berisi akun demo dan tidak boleh dijalankan di production.');
         }
 
         // 1. Akun Admin Sistem
