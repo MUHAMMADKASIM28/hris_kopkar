@@ -37,7 +37,7 @@ class AdoptPrismaSchema extends Command
         '2026_10_02_141249_create_shifts_table',
         '2026_10_02_141315_add_shift_id_to_absensis_table',
         '2026_10_05_110437_drop_check_constraint_from_absensis_shift',
-        '2026_10_05_110938_rename_shift_to_shift_nama_in_absensis_table',
+        '2026_10_05_110938_rename_shift_to_shift_nama_in_absensis',
         '2026_10_05_141622_add_flag_keterlambatan_to_absensis_table',
         '2026_10_05_155821_create_legal_koperasis_table',
         '2026_10_05_155900_create_legal_perizinans_table',
