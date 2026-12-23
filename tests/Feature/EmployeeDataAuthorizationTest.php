@@ -75,4 +75,40 @@ class EmployeeDataAuthorizationTest extends TestCase
             'deleted_at' => null,
         ]);
     }
+    public function test_employee_can_cancel_their_own_pending_pengajuan(): void
+    {
+        [$user, $owner] = $this->employee('CANCEL-OWNER');
+        $pengajuan = $this->pengajuan($owner->id);
+
+        $this->actingAs($user)
+            ->delete(route('karyawan.pengajuan.destroy', $pengajuan->id))
+            ->assertRedirect(route('karyawan.pengajuan.index'))
+            ->assertSessionHas('success');
+
+        $this->assertSoftDeleted('pengajuans', [
+            'id' => $pengajuan->id,
+            'karyawan_id' => $owner->id,
+        ]);
+    }
+
+    public function test_employee_cannot_cancel_pengajuan_already_processed_by_hr(): void
+    {
+        [$user, $owner] = $this->employee('CANCEL-PROCESSED');
+        $pengajuan = $this->pengajuan($owner->id);
+        $pengajuan->update(['status' => 'disetujui']);
+
+        $this->actingAs($user)
+            ->from(route('karyawan.pengajuan.index'))
+            ->delete(route('karyawan.pengajuan.destroy', $pengajuan->id))
+            ->assertRedirect(route('karyawan.pengajuan.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('pengajuans', [
+            'id' => $pengajuan->id,
+            'karyawan_id' => $owner->id,
+            'status' => 'disetujui',
+            'deleted_at' => null,
+        ]);
+    }
+
 }
