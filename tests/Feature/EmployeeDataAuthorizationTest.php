@@ -253,4 +253,32 @@ class EmployeeDataAuthorizationTest extends TestCase
         $this->assertEmpty(Storage::disk('b2')->allFiles('pengajuan'));
     }
 
+
+    public function test_uploaded_attachment_name_and_extension_are_generated_by_server(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee('SERVER-FILENAME');
+
+        $this->actingAs($user)
+            ->post(route('karyawan.pengajuan.store'), [
+                'jenis' => 'izin',
+                'tanggal_mulai' => now()->addDay()->toDateString(),
+                'tanggal_selesai' => now()->addDay()->toDateString(),
+                'alasan' => 'Pengujian nama lampiran dari server',
+                // Nama asli mengaku PHP, tetapi konten terdeteksi sebagai PDF.
+                'lampiran' => UploadedFile::fake()->create('surat-dokter.php', 100, 'application/pdf'),
+            ])
+            ->assertRedirect(route('karyawan.pengajuan.index'))
+            ->assertSessionHas('success');
+
+        $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)->firstOrFail();
+
+        $this->assertMatchesRegularExpression(
+            '/^pengajuan_[0-9a-f-]{36}\.pdf$/i',
+            $pengajuan->lampiran
+        );
+        $this->assertStringNotContainsString('surat-dokter', $pengajuan->lampiran);
+        Storage::disk('b2')->assertExists('pengajuan/' . $pengajuan->lampiran);
+    }
+
 }
