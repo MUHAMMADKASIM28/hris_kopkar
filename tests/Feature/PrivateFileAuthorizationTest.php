@@ -210,4 +210,28 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertHeader('Content-Disposition', 'inline; filename="hr-review.jpg"')
             ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
     }
+    public function test_employee_cannot_access_attachment_after_pengajuan_is_cancelled(): void
+    {
+        [$user, $karyawan] = $this->employee();
+
+        $pengajuan = Pengajuan::create([
+            'karyawan_id' => $karyawan->id,
+            'jenis' => 'izin',
+            'tanggal_mulai' => now()->addDay()->toDateString(),
+            'tanggal_selesai' => now()->addDay()->toDateString(),
+            'alasan' => 'Pengujian file setelah pembatalan',
+            'lampiran' => 'cancelled-attachment.pdf',
+            'status' => 'menunggu',
+        ]);
+
+        $pengajuan->delete();
+
+        $this->actingAs($user)
+            ->get(route('files.pengajuan', [
+                'pengajuanId' => $pengajuan->id,
+                'mode' => 'download',
+            ]))
+            ->assertNotFound();
+    }
+
 }
