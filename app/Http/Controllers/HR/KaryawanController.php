@@ -43,6 +43,7 @@ class KaryawanController extends Controller
         // ==========================================
         $request->validate([
             'email' => 'required|email|unique:users,email|unique:karyawans,email',
+            'password' => 'required|string|min:8|confirmed',
             'nik' => 'required|string|unique:karyawans,nik',
             'nik_ktp' => 'required|string|unique:karyawans,nik_ktp',
             'nama_lengkap' => 'required|string|max:255',
@@ -95,7 +96,7 @@ class KaryawanController extends Controller
                 ]);
 
                 // B. Siapkan Data Karyawan
-                $dataKaryawan = $request->except(['password', '_token']);
+                $dataKaryawan = $request->except(['password', 'password_confirmation', '_token']);
 
                 // Field lama (string) tidak dipakai lagi
                 $dataKaryawan['divisi'] = null;
