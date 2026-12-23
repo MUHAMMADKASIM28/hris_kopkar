@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\UnitKerja;
 use App\Models\Divisi;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UnitKerjaController extends Controller
 {
@@ -20,7 +21,7 @@ class UnitKerjaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'divisi_id'        => 'required|exists:divisis,id',
+            'divisi_id'        => ['required', Rule::exists('divisis', 'id')->whereNull('deleted_at')],
             'nama_unit'        => 'required|string|max:255',
             'latitude'         => 'nullable|required_with:longitude|numeric|between:-90,90',
             'longitude'        => 'nullable|required_with:latitude|numeric|between:-180,180',
@@ -43,7 +44,7 @@ class UnitKerjaController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'divisi_id'        => 'required|exists:divisis,id',
+            'divisi_id'        => ['required', Rule::exists('divisis', 'id')->whereNull('deleted_at')],
             'nama_unit'        => 'required|string|max:255',
             'latitude'         => 'nullable|required_with:longitude|numeric|between:-90,90',
             'longitude'        => 'nullable|required_with:latitude|numeric|between:-180,180',
