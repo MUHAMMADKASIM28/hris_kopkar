@@ -39,6 +39,9 @@ class KpiController extends Controller
             'nama_kpi'  => 'required|string|max:255',
             'target'    => 'required|string|max:255',
             'bobot'     => 'required|integer|min:1|max:100',
+            'area_kinerja' => 'nullable|string|max:255',
+            'tujuan'       => 'nullable|string|max:255',
+            'rumus'        => 'nullable|string|max:255',
         ]);
 
         KpiTemplate::create($request->only([
@@ -54,11 +57,22 @@ class KpiController extends Controller
             'nama_kpi'  => 'required|string|max:255',
             'target'    => 'required|string|max:255',
             'bobot'     => 'required|integer|min:1|max:100',
+            'area_kinerja' => 'nullable|string|max:255',
+            'tujuan'       => 'nullable|string|max:255',
+            'rumus'        => 'nullable|string|max:255',
+            'is_active'    => 'sometimes|boolean',
         ]);
 
         $kpi = KpiTemplate::findOrFail($id);
+
+        if ($kpi->evaluationDetails()->exists() && $request->hasAny(['area_kinerja', 'nama_kpi', 'tujuan', 'target', 'rumus', 'bobot'])) {
+            return back()->withInput()->withErrors([
+                'nama_kpi' => 'Indikator ini sudah dipakai dalam riwayat penilaian. Data indikator tidak dapat diubah; nonaktifkan indikator jika tidak digunakan lagi.',
+            ]);
+        }
+
         $kpi->update($request->only([
-            'area_kinerja', 'nama_kpi', 'tujuan', 'target', 'rumus', 'bobot',
+            'area_kinerja', 'nama_kpi', 'tujuan', 'target', 'rumus', 'bobot', 'is_active',
         ]));
 
         return back()->with('success', 'Indikator KPI berhasil diperbarui.');
@@ -77,8 +91,12 @@ class KpiController extends Controller
 
     public function evaluasiIndex(Request $request)
     {
-        $periode  = $request->get('periode', now()->format('Y-m'));
-        $posisiId = $request->get('posisi_id');
+        $filters = $request->validate([
+            'periode' => ['sometimes', 'required', 'date_format:Y-m'],
+            'posisi_id' => ['sometimes', 'nullable', 'uuid', 'exists:posisis,id'],
+        ]);
+        $periode  = $filters['periode'] ?? now()->format('Y-m');
+        $posisiId = $filters['posisi_id'] ?? null;
 
         $query = Karyawan::with(['posisi', 'unitKerja'])
             ->where('is_active', true);
@@ -247,8 +265,12 @@ class KpiController extends Controller
 
         public function exportExcel(Request $request)
     {
-        $periode  = $request->get('periode', now()->format('Y-m'));
-        $posisiId = $request->get('posisi_id');
+        $filters = $request->validate([
+            'periode' => ['sometimes', 'required', 'date_format:Y-m'],
+            'posisi_id' => ['sometimes', 'nullable', 'uuid', 'exists:posisis,id'],
+        ]);
+        $periode  = $filters['periode'] ?? now()->format('Y-m');
+        $posisiId = $filters['posisi_id'] ?? null;
 
         $evaluations = $this->getEvaluationsForExport($periode, $posisiId);
         $filename    = 'Evaluasi_KPI_' . $periode . '.xlsx';
@@ -258,8 +280,12 @@ class KpiController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $periode  = $request->get('periode', now()->format('Y-m'));
-        $posisiId = $request->get('posisi_id');
+        $filters = $request->validate([
+            'periode' => ['sometimes', 'required', 'date_format:Y-m'],
+            'posisi_id' => ['sometimes', 'nullable', 'uuid', 'exists:posisis,id'],
+        ]);
+        $periode  = $filters['periode'] ?? now()->format('Y-m');
+        $posisiId = $filters['posisi_id'] ?? null;
 
         $evaluations = $this->getEvaluationsForExport($periode, $posisiId);
 
