@@ -7,6 +7,8 @@ use App\Models\Pengajuan;
 use App\Models\Posisi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class EmployeeDataAuthorizationTest extends TestCase
@@ -138,5 +140,74 @@ class EmployeeDataAuthorizationTest extends TestCase
         $this->assertDatabaseCount('pengajuans', 0);
     }
 
+
+    public function test_sick_pengajuan_requires_medical_attachment(): void
+    {
+        [$user, $karyawan] = $this->employee('SICK-NO-FILE');
+
+        $this->actingAs($user)
+            ->from(route('karyawan.pengajuan.create'))
+            ->post(route('karyawan.pengajuan.store'), [
+                'jenis' => 'sakit',
+                'tanggal_mulai' => now()->addDay()->toDateString(),
+                'tanggal_selesai' => now()->addDay()->toDateString(),
+                'alasan' => 'Tidak masuk karena kondisi kesehatan',
+            ])
+            ->assertRedirect(route('karyawan.pengajuan.create'))
+            ->assertSessionHasErrors('lampiran');
+
+        $this->assertDatabaseMissing('pengajuans', [
+            'karyawan_id' => $karyawan->id,
+            'jenis' => 'sakit',
+        ]);
+    }
+
+    public function test_employee_cannot_submit_overlapping_active_pengajuan(): void
+    {
+        [$user, $karyawan] = $this->employee('OVERLAP');
+        $existing = $this->pengajuan($karyawan->id);
+
+        $this->actingAs($user)
+            ->from(route('karyawan.pengajuan.create'))
+            ->post(route('karyawan.pengajuan.store'), [
+                'jenis' => 'izin',
+                'tanggal_mulai' => $existing->tanggal_mulai,
+                'tanggal_selesai' => $existing->tanggal_selesai,
+                'alasan' => 'Pengajuan kedua dengan tanggal yang sama',
+            ])
+            ->assertRedirect(route('karyawan.pengajuan.create'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('pengajuans', 1);
+        $this->assertDatabaseHas('pengajuans', [
+            'id' => $existing->id,
+            'karyawan_id' => $karyawan->id,
+            'status' => 'menunggu',
+            'deleted_at' => null,
+        ]);
+    }
+
+    public function test_employee_can_submit_sick_pengajuan_with_private_medical_attachment(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee('SICK-WITH-FILE');
+
+        $this->actingAs($user)
+            ->post(route('karyawan.pengajuan.store'), [
+                'jenis' => 'sakit',
+                'tanggal_mulai' => now()->addDay()->toDateString(),
+                'tanggal_selesai' => now()->addDay()->toDateString(),
+                'alasan' => 'Tidak masuk karena kondisi kesehatan',
+                'lampiran' => UploadedFile::fake()->create('surat-dokter.pdf', 100, 'application/pdf'),
+            ])
+            ->assertRedirect(route('karyawan.pengajuan.index'))
+            ->assertSessionHas('success');
+
+        $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)->firstOrFail();
+
+        $this->assertSame('sakit', $pengajuan->jenis);
+        $this->assertNotEmpty($pengajuan->lampiran);
+        Storage::disk('b2')->assertExists('pengajuan/' . $pengajuan->lampiran);
+    }
 
 }
