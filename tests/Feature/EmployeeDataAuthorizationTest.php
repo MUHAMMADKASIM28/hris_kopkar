@@ -210,4 +210,47 @@ class EmployeeDataAuthorizationTest extends TestCase
         Storage::disk('b2')->assertExists('pengajuan/' . $pengajuan->lampiran);
     }
 
+
+    public function test_employee_cannot_upload_unsupported_attachment_type(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee('INVALID-FILE-TYPE');
+
+        $this->actingAs($user)
+            ->from(route('karyawan.pengajuan.create'))
+            ->post(route('karyawan.pengajuan.store'), [
+                'jenis' => 'izin',
+                'tanggal_mulai' => now()->addDay()->toDateString(),
+                'tanggal_selesai' => now()->addDay()->toDateString(),
+                'alasan' => 'Pengajuan dengan lampiran tidak valid',
+                'lampiran' => UploadedFile::fake()->create('script.php', 100, 'application/x-php'),
+            ])
+            ->assertRedirect(route('karyawan.pengajuan.create'))
+            ->assertSessionHasErrors('lampiran');
+
+        $this->assertDatabaseCount('pengajuans', 0);
+        $this->assertEmpty(Storage::disk('b2')->allFiles('pengajuan'));
+    }
+
+    public function test_employee_cannot_upload_attachment_larger_than_five_megabytes(): void
+    {
+        Storage::fake('b2');
+        [$user] = $this->employee('OVERSIZED-FILE');
+
+        $this->actingAs($user)
+            ->from(route('karyawan.pengajuan.create'))
+            ->post(route('karyawan.pengajuan.store'), [
+                'jenis' => 'izin',
+                'tanggal_mulai' => now()->addDay()->toDateString(),
+                'tanggal_selesai' => now()->addDay()->toDateString(),
+                'alasan' => 'Pengajuan dengan lampiran terlalu besar',
+                'lampiran' => UploadedFile::fake()->create('dokumen.pdf', 5121, 'application/pdf'),
+            ])
+            ->assertRedirect(route('karyawan.pengajuan.create'))
+            ->assertSessionHasErrors('lampiran');
+
+        $this->assertDatabaseCount('pengajuans', 0);
+        $this->assertEmpty(Storage::disk('b2')->allFiles('pengajuan'));
+    }
+
 }
