@@ -111,4 +111,32 @@ class EmployeeDataAuthorizationTest extends TestCase
         ]);
     }
 
+    public function test_employee_without_linked_employee_record_cannot_access_pengajuan_routes(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'karyawan',
+            'must_change_password' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('karyawan.pengajuan.index'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->get(route('karyawan.pengajuan.create'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->post(route('karyawan.pengajuan.store'), [
+                'jenis' => 'izin',
+                'tanggal_mulai' => now()->addDay()->toDateString(),
+                'tanggal_selesai' => now()->addDay()->toDateString(),
+                'alasan' => 'Alasan pengajuan untuk pengujian',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('pengajuans', 0);
+    }
+
+
 }
