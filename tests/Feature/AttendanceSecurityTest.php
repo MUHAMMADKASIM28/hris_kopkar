@@ -143,7 +143,9 @@ class AttendanceSecurityTest extends TestCase
         ]);
 
         $this->actingAs($user)
+            ->from(route('karyawan.absen.create'))
             ->post(route('karyawan.absen.store'), $this->attendancePayload($shift->id))
+            ->assertSessionHasNoErrors()
             ->assertRedirect(route('karyawan.dashboard'))
             ->assertSessionHas('warning', 'Anda sudah absen masuk hari ini.');
 
@@ -168,11 +170,13 @@ class AttendanceSecurityTest extends TestCase
         ]);
 
         $this->actingAs($user)
+            ->from(route('karyawan.absen.pulang'))
             ->post(route('karyawan.absen.pulang.store'), [
                 'foto' => UploadedFile::fake()->image('pulang-pertama.jpg'),
                 'latitude' => -5.1,
                 'longitude' => 119.4,
             ])
+            ->assertSessionHasNoErrors()
             ->assertRedirect(route('karyawan.dashboard'))
             ->assertSessionHas('success');
 
