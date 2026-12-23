@@ -119,9 +119,13 @@
 
         {{-- Input Password --}}
         <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1">Password *</label>
-          <input type="text" name="password" required value="{{ old('password', 'password123') }}" class="w-full h-10 px-3 rounded-lg border @error('password') border-red-500 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none font-mono text-sm">
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Password awal *</label>
+          <input type="password" name="password" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border @error('password') border-red-500 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none font-mono text-sm">
           @error('password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Konfirmasi Password *</label>
+          <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-mono text-sm">
         </div>
 
         {{-- Input Role --}}
