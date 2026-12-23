@@ -25,8 +25,8 @@ Tidak ada kredensial yang disimpan di Dockerfile. Tidak ada proses migrasi otoma
 3. Karena Apache di image mendengarkan pada port `80` (`EXPOSE 80`), tambahkan environment variable `PORT=80` di pengaturan Render agar port yang diharapkan Render sama dengan port container.
 4. Health Check Path: `/up`.
 5. Jangan menambahkan disk lokal untuk menyimpan dokumen HRIS. Filesystem container bersifat sementara; semua file HRIS tetap di B2.
-5. Jangan membuat Render PostgreSQL untuk aplikasi ini.
-6. Atur environment variables di dashboard Render. Jangan memasukkan secret ke repository atau chat.
+6. Jangan membuat Render PostgreSQL untuk aplikasi ini.
+7. Atur environment variables di dashboard Render. Jangan memasukkan secret ke repository atau chat.
 
 Render Free menidurkan web service setelah 15 menit tanpa trafik masuk; saat ada request baru, service perlu cold start (sekitar satu menit). Ini hanya untuk pengujian, bukan layanan HRIS yang harus selalu tersedia.
 
