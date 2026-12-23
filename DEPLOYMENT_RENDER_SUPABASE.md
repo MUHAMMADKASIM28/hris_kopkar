@@ -22,12 +22,13 @@ Tidak ada kredensial yang disimpan di Dockerfile. Tidak ada proses migrasi otoma
 
 1. Buat Web Service baru dari repository GitHub ini dan pilih branch `rebuild`.
 2. Pilih runtime **Docker** dan gunakan `Dockerfile` di root repository.
-3. Health Check Path: `/up`.
-4. Jangan menambahkan disk lokal untuk menyimpan dokumen HRIS. Filesystem container bersifat sementara; semua file HRIS tetap di B2.
+3. Karena Apache di image mendengarkan pada port `80` (`EXPOSE 80`), tambahkan environment variable `PORT=80` di pengaturan Render agar port yang diharapkan Render sama dengan port container.
+4. Health Check Path: `/up`.
+5. Jangan menambahkan disk lokal untuk menyimpan dokumen HRIS. Filesystem container bersifat sementara; semua file HRIS tetap di B2.
 5. Jangan membuat Render PostgreSQL untuk aplikasi ini.
 6. Atur environment variables di dashboard Render. Jangan memasukkan secret ke repository atau chat.
 
-Render Free dapat menidurkan web service setelah tidak aktif. Ini hanya untuk pengujian, bukan layanan HRIS yang harus selalu tersedia.
+Render Free menidurkan web service setelah 15 menit tanpa trafik masuk; saat ada request baru, service perlu cold start (sekitar satu menit). Ini hanya untuk pengujian, bukan layanan HRIS yang harus selalu tersedia.
 
 ## Supabase PostgreSQL
 
@@ -74,7 +75,7 @@ B2_USE_PATH_STYLE_ENDPOINT=true
 ```
 
 Catatan koneksi database:
-- Gunakan connection string/host/port yang direkomendasikan Supabase untuk aplikasi server-side. Jika memakai Supavisor transaction pooler, ikuti format username dan port yang ditampilkan Supabase.
+- Gunakan host, port, dan username persis dari connection string **Session pooler** yang ditampilkan Supabase; username pooler biasanya berbeda dari koneksi langsung. Jangan mengarang host atau menyusun username sendiri.
 - TLS harus aktif. Jangan menaruh connection string lengkap atau password di repository.
 - Pastikan user yang dipakai memiliki hak akses yang diperlukan Laravel pada schema `public`.
 - Karena Laravel memakai session dan cache database, tabel `sessions`, `cache`, dan `cache_locks` harus tersedia.
