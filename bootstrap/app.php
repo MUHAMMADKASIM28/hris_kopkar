@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust only the immediate local Docker connection (Cloudflare Tunnel origin).
+        $middleware->trustProxies(at: 'REMOTE_ADDR');
+
         // ==========================================
         // SEMUA MIDDLEWARE ALIAS DI SINI (GABUNG)
         // ==========================================
