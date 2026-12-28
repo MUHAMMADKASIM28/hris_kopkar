@@ -5,7 +5,7 @@
 {{-- ============================================================ --}}
 
 <div id="toast-container"
-     class="fixed top-3 right-3 z-[9999] flex flex-col gap-2 pointer-events-none w-auto sm:w-96 max-w-[calc(100vw-1.5rem)]"></div>
+     class="ui-toast-container fixed top-3 right-3 z-[9999] flex flex-col gap-2 pointer-events-none max-w-md"></div>
 
 <script>
     (function() {

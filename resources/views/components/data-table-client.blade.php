@@ -10,8 +10,8 @@
 
 <div class="space-y-3" data-dt-wrapper="{{ $uniqueId }}" data-dt-per-page="{{ $perPage }}">
     {{-- FILTER BAR --}}
-    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200">
-        <div class="w-full sm:flex-1 sm:min-w-[240px]">
+    <div class="ui-filter-bar bg-white rounded-xl shadow-sm border border-slate-200">
+        <div class="ui-filter-search">
             <div class="relative">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
                 <input type="text" data-dt-search="{{ $uniqueId }}" placeholder="{{ $searchPlaceholder }}" class="w-full h-10 pl-10 pr-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] focus:border-[#0b5e35] outline-none text-sm">
@@ -19,12 +19,12 @@
         </div>
 
         @foreach($filters as $filter)
-            <div class="w-full sm:w-auto sm:min-w-[170px]">
+            <div class="ui-filter-field">
                 <x-select :data-dt-filter="$uniqueId" :data-dt-field="$filter['field']" :placeholder="$filter['placeholder'] ?? 'Semua'" :options="$filter['options']" />
             </div>
         @endforeach
 
-        <button type="button" data-dt-reset="{{ $uniqueId }}" class="hidden w-full sm:w-auto h-10 px-4 justify-center inline-flex items-center gap-1.5 text-sm font-bold text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm">
+        <button type="button" data-dt-reset="{{ $uniqueId }}" class="ui-filter-reset hidden h-10 px-4 text-sm font-bold text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm">
             <span class="material-symbols-outlined text-[16px]">close</span> Reset
         </button>
     </div>
@@ -33,7 +33,7 @@
     <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <p class="ui-table-hint px-3 pt-3 sm:hidden"><span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span> Geser tabel ke samping untuk melihat semua kolom</p>
         <div class="ui-table-scroll overflow-x-auto" role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
-            <table class="w-full min-w-[44rem] sm:min-w-full text-sm text-left">
+            <table class="w-full text-sm text-left">
                 {{ $header }}
                 <tbody data-dt-body="{{ $uniqueId }}" class="[&_tr:last-child]:border-0">
                     {{ $slot }}

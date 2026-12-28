@@ -1,8 +1,8 @@
 {{-- Global Confirm Dialog --}}
 <div id="global-confirm-modal" class="opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity duration-300">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden transform scale-95 transition-transform duration-300" id="global-confirm-box">
+    <div class="ui-dialog-box bg-white rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="global-confirm-box">
         
-        <div class="p-5 sm:p-6 text-center">
+        <div class="ui-dialog-content">
             {{-- Ikon (Akan berubah warna sesuai tipe) --}}
             <div id="global-confirm-icon-bg" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border-[6px]">
                 <span id="global-confirm-icon" class="material-symbols-outlined text-3xl">help</span>
@@ -13,7 +13,7 @@
             <p id="global-confirm-message" class="text-sm text-slate-500 mb-6">Apakah Anda yakin?</p>
             
             {{-- Tombol --}}
-            <div class="flex flex-col-reverse sm:flex-row items-stretch justify-center gap-2 sm:gap-3">
+            <div class="ui-dialog-actions">
                 <button type="button" onclick="closeConfirm()" class="ui-btn ui-btn--secondary w-full">
                     Batal
                 </button>

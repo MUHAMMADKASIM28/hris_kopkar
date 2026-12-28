@@ -39,7 +39,7 @@
 
     {{-- Trigger --}}
     <button type="button" data-select-trigger
-        class="ui-control ui-select-trigger w-full h-[42px] px-3 text-sm bg-white hover:border-slate-400 disabled:opacity-60 disabled:bg-slate-50 disabled:cursor-not-allowed">
+        class="ui-control ui-select-trigger w-full h-10 px-3 text-sm bg-white hover:border-slate-400 disabled:opacity-60 disabled:bg-slate-50 disabled:cursor-not-allowed">
         <span data-select-value class="truncate text-slate-400">{{ $placeholder }}</span>
         <span class="material-symbols-outlined text-slate-400 text-[18px] transition-transform duration-150"
               data-select-arrow>expand_more</span>
