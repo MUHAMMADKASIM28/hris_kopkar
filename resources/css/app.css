@@ -452,3 +452,43 @@ div[class~="bg-white"][class~="border"][class~="shadow-sm"]:not([class~="p-1"]) 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { border-width: 1px; }
 }
+
+
+/* Keep modal actions available while the dialog body is being scrolled. */
+.modal form > .flex.justify-end.gap-2,
+.modal > :first-child > .flex.justify-end.gap-2 {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: #fff;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Confirmation dialog is also viewport-safe for unusually long messages. */
+#global-confirm-modal {
+    overflow-x: hidden;
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+}
+#global-confirm-box {
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+.ui-primary-action-group > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+@media (max-width: 639px) {
+    .ui-primary-action-group > a {
+        width: 100%;
+        min-height: 2.75rem;
+    }
+}
