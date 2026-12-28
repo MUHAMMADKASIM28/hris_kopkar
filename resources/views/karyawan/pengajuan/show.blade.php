@@ -6,8 +6,7 @@
 
 @push('styles')
 <style>
-    /* Menghilangkan scrollbar halaman */
-    body.form-page { overflow: hidden; }
+    body.form-page { overflow-x: hidden; }
 </style>
 @endpush
 
@@ -15,7 +14,7 @@
 <script>document.body.classList.add('form-page');</script>
 
 {{-- Container Utama: Memaksa tinggi pas layar --}}
-<div class="w-full max-w-4xl mx-auto h-[calc(100vh-8rem)] flex flex-col gap-3 pb-4">
+<div class="w-full max-w-4xl min-w-0 mx-auto flex flex-col gap-3 pb-4">
 
     {{-- Header (Ringkas) --}}
     <div class="flex items-center gap-3 shrink-0">
@@ -30,16 +29,16 @@
 
     {{-- Form Utama (Mengisi sisa layar) --}}
     <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data" 
-          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-0 overflow-hidden">
+          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col min-w-0">
         @csrf
 
         {{-- Area Input (Bisa scroll internal jika layar sangat kecil) --}}
-        <div class="p-4 md:p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+        <div class="p-4 md:p-5 flex flex-col gap-4">
             
             {{-- 1. Pilih Jenis Pengajuan --}}
             <div>
                 <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Jenis Pengajuan <span class="text-red-500">*</span></label>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
                     {{-- Izin --}}
                     <label class="cursor-pointer relative">
                         <input type="radio" name="jenis" value="izin" class="peer sr-only" {{ old('jenis') == 'izin' ? 'checked' : '' }} required>
@@ -107,11 +106,11 @@
         </div>
 
         {{-- Tombol Aksi (Selalu di Bawah) --}}
-        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
-            <a href="{{ route('karyawan.pengajuan.index') }}" class="px-5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[13px] hover:bg-slate-100 transition-colors">
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3">
+            <a href="{{ route('karyawan.pengajuan.index') }}" class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-100 transition-colors">
                 Batal
             </a>
-            <button type="submit" class="px-6 py-2 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-[13px] shadow-sm transition-colors flex items-center gap-1.5">
+            <button type="submit" class="w-full sm:w-auto justify-center px-6 py-2.5 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-[13px] shadow-sm transition-colors flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[16px]">send</span> Kirim Pengajuan
             </button>
         </div>

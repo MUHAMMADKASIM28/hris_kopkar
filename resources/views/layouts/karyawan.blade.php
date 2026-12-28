@@ -38,7 +38,7 @@
   <!-- SIDEBAR KARYAWAN (Responsive Drawer) -->
   <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
          class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
-    <div class="flex flex-col">
+    <div class="min-h-0 flex-1 flex flex-col overflow-y-auto">
       <div class="h-16 lg:h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
         <div class="h-10 w-10 lg:h-11 lg:w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
             <img src="{{ asset('images/logo_kopkar.png') }}" alt="Logo" class="h-full w-full object-contain">

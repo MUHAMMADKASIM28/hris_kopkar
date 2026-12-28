@@ -59,7 +59,7 @@
                     </div>
 
                     {{-- Tanggal & Durasi --}}
-                    <div class="grid grid-cols-3 gap-3 border-t border-slate-100 pt-3 shrink-0">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-100 pt-3 shrink-0">
                         <div>
                             <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Mulai</div>
                             <div class="text-sm font-bold text-slate-800">{{ $pengajuan->tanggal_mulai->translatedFormat('d M Y') }}</div>
@@ -120,7 +120,7 @@
                     <div class="flex items-start gap-2">
                         <span class="material-symbols-outlined text-slate-400 text-[16px] mt-0.5">corporate_fare</span>
                         <div>
-                            <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Unit Kerja</div>
+                            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Unit Kerja</div>
                             <div class="font-medium text-slate-800">{{ $pengajuan->karyawan->unitKerja->nama_unit ?? '-' }}</div>
                         </div>
                     </div>
@@ -163,11 +163,11 @@
                         class="flex-1 flex flex-col gap-1.5 bg-emerald-50/50 p-3 rounded-lg border border-emerald-100">
                         @csrf
                         <label class="block text-[10px] font-bold text-emerald-800">Catatan Persetujuan (Opsional)</label>
-                        <div class="flex gap-2">
-                            <input type="text" name="catatan_hr" maxlength="500" class="flex-1 h-8 px-2.5 rounded-lg border border-emerald-200 focus:ring-2 focus:ring-emerald-500 outline-none text-xs" placeholder="Contoh: Disetujui, semoga lekas sembuh.">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" name="catatan_hr" maxlength="500" class="w-full min-w-0 flex-1 h-10 sm:h-8 px-2.5 rounded-lg border border-emerald-200 focus:ring-2 focus:ring-emerald-500 outline-none text-xs" placeholder="Contoh: Disetujui, semoga lekas sembuh.">
                             
                             {{-- Tombol submit tanpa onclick --}}
-                            <button type="submit" class="shrink-0 h-8 px-4 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm">
+                            <button type="submit" class="w-full sm:w-auto shrink-0 h-10 sm:h-8 px-4 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm">
                                 <span class="material-symbols-outlined text-[16px]">check_circle</span> Setujui
                             </button>
                         </div>
