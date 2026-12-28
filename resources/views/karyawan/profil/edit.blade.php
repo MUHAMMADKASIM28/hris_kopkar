@@ -26,7 +26,6 @@
  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">Data kepegawaian · Hanya-baca</h2><p class="mt-1 text-xs text-slate-500">Data ini dikelola oleh HR/Admin.</p><div class="mt-4 grid grid-cols-2 gap-4 text-sm"><div><p class="text-xs text-slate-500">NIK internal</p>{{ $karyawan->nik }}</div><div><p class="text-xs text-slate-500">Status</p>{{ $karyawan->status_karyawan ?: '—' }}</div><div><p class="text-xs text-slate-500">Unit kerja</p>{{ $karyawan->unitKerja->nama_unit ?? '—' }}</div><div><p class="text-xs text-slate-500">Posisi</p>{{ $karyawan->posisi->nama_posisi ?? '—' }}</div><div><p class="text-xs text-slate-500">Golongan</p>{{ $karyawan->golongan->nama_golongan ?? '—' }}</div></div></section>
  <div class="sticky bottom-20 flex justify-end rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg"><button class="w-full rounded-xl bg-[#0b5e35] px-6 py-3 text-sm font-bold text-white sm:w-auto" type="submit">Simpan perubahan</button></div>
  </form>
-</form>
 
  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
   <div class="flex items-start gap-3">
