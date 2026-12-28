@@ -115,6 +115,7 @@
       </div>
       
       <div class="flex items-center gap-2 lg:gap-3">
+        <button id="pwa-install-button" type="button" hidden class="inline-flex items-center gap-1.5 rounded-lg bg-[#0b5e35] px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#063826]" aria-label="Instal aplikasi HRIS Kopkar"><span class="material-symbols-outlined text-base">download</span><span>Instal</span></button>
         <span class="text-xs lg:text-sm text-slate-800 font-semibold hidden sm:block">{{ Auth::user()->name ?? 'Karyawan' }}</span>
         <div class="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-emerald-100 flex items-center justify-center text-[#0b5e35] font-bold border border-emerald-200 text-sm">
           {{ strtoupper(substr(Auth::user()->name ?? 'K', 0, 1)) }}
@@ -123,7 +124,7 @@
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="flex-1 w-full px-4 lg:px-6 py-4 lg:py-6 flex flex-col gap-4 relative">
+    <main class="flex-1 w-full px-4 lg:px-6 py-4 pb-24 lg:pb-6 flex flex-col gap-4 relative">
       @yield('content')
     </main>
   </div>
