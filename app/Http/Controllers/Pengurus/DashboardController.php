@@ -77,7 +77,7 @@ class DashboardController extends Controller
 
         foreach ($semuaKaryawan as $karyawan) {
             if ($karyawan->tanggal_lahir) {
-                $umur = \\Carbon\\Carbon::parse($karyawan->tanggal_lahir)->age;
+                $umur = \Carbon\Carbon::parse($karyawan->tanggal_lahir)->age;
                 if ($umur < 25) $komposisiUmur['< 25 Tahun']++;
                 elseif ($umur <= 34) $komposisiUmur['25-34 Tahun']++;
                 elseif ($umur <= 44) $komposisiUmur['35-44 Tahun']++;
