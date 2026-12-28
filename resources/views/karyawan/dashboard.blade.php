@@ -143,7 +143,7 @@
         <div class="mb-4 flex items-center justify-between">
             <div><h2 class="font-bold text-slate-900">Akses cepat</h2><p class="mt-1 text-xs text-slate-500">Menu yang sering Anda gunakan</p></div>
         </div>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <a href="{{ route('karyawan.absen.riwayat') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3 hover:border-emerald-200">
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><span class="material-symbols-outlined">history</span></span><span class="text-sm font-semibold text-slate-700">Riwayat</span>
             </a>
@@ -156,6 +156,7 @@
             <a href="{{ route('karyawan.utj.index') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3 hover:border-amber-200">
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><span class="material-symbols-outlined">account_balance_wallet</span></span><span class="text-sm font-semibold text-slate-700">UTJ</span>
             </a>
+            <a href="{{ route('karyawan.profil.edit') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3"><span class="material-symbols-outlined">person</span><span class="text-sm font-semibold">Profil</span></a>
         </div>
     </section>
 

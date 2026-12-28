@@ -89,7 +89,7 @@
           <span class="material-symbols-outlined text-[20px]">history</span>
           <span class="text-sm">Riwayat Absensi</span>
         </a>
-        <a href="{{ route('karyawan.utj.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.utj.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('karyawan.utj.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.profil.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
           <span class="text-sm">Uraian Tugas (UTJ)</span>
         </a>
@@ -101,6 +101,7 @@
           <span class="material-symbols-outlined text-[20px]">leaderboard</span>
           <span class="text-sm">Penilaian KPI</span>
         </a>
+        <a href="{{ route('karyawan.profil.edit') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.profil.*') ? 'bg-[#0b5e35] text-white' : 'text-emerald-100/75' }}"><span class="material-symbols-outlined">person</span><span class="text-sm">Profil Saya</span></a>
       </nav>
     </div>
     
@@ -154,7 +155,7 @@
       <a href="{{ route('karyawan.pengajuan.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.pengajuan.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">description</span><span>Pengajuan</span></a>
       <a href="{{ route($routeAbsensiMobile) }}" class="mobile-nav-attendance {{ $sudahCheckInLayout && !$sudahCheckOutLayout && !$sedangCuti ? 'is-checkout' : '' }} {{ $sudahCheckOutLayout || $sedangCuti ? 'is-complete' : '' }}" aria-label="{{ $labelAbsensiMobile }}"><span class="mobile-nav-attendance-icon"><span class="material-symbols-outlined">{{ $ikonAbsensiMobile }}</span></span><span class="mobile-nav-attendance-label">{{ $labelAbsensiMobile }}</span></a>
       <a href="{{ route('karyawan.kpi.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.kpi.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">leaderboard</span><span>KPI</span></a>
-      <a href="{{ route('karyawan.utj.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.utj.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">folder_open</span><span>UTJ</span></a>
+      <a href="{{ route('karyawan.profil.edit') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.utj.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">person</span><span>Profil</span></a>
     </div>
   </nav>
 

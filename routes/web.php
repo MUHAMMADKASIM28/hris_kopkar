@@ -20,6 +20,7 @@ use App\Http\Controllers\HR\AbsensiController as HRAbsensiController;
 use App\Http\Controllers\Karyawan\AbsensiController;
 use App\Http\Controllers\Karyawan\PengajuanController;
 use App\Http\Controllers\Karyawan\UtjController;
+use App\Http\Controllers\Karyawan\ProfilController;
 use App\Http\Controllers\PrivateFileController;
 use App\Models\Absensi;
 use App\Models\Pengajuan;
@@ -285,6 +286,9 @@ Route::middleware(['auth', 'force.password'])->group(function () {
                 Route::get('/{id}',    [PengajuanController::class, 'show'])->name('show');
                 Route::delete('/{id}', [PengajuanController::class, 'destroy'])->name('destroy');
             });
+
+            Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+            Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
             // UTJ
             Route::get('/utj', [UtjController::class, 'index'])->name('utj.index');
