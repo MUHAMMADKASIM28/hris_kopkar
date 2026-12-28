@@ -314,3 +314,141 @@ div[class~="bg-white"][class~="border"][class~="shadow-sm"]:not([class~="p-1"]) 
     border-radius: var(--hris-radius-card);
     box-shadow: var(--hris-shadow-card);
 }
+
+
+/* Viewport-safe modal layout: panels remain reachable on short screens. */
+.modal {
+    box-sizing: border-box;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-top: max(0.75rem, env(safe-area-inset-top)) !important;
+    padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+}
+.modal > :first-child {
+    box-sizing: border-box;
+    min-width: 0;
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+.modal form { min-width: 0; }
+.modal form > .flex.justify-end.gap-2 { flex-wrap: wrap; }
+
+@media (max-width: 639px) {
+    .modal > :first-child {
+        max-height: calc(100vh - 1.5rem);
+        max-height: calc(100dvh - 1.5rem);
+        border-radius: 0.875rem;
+    }
+    .modal form > .flex.justify-end.gap-2 {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+    .modal form > .flex.justify-end.gap-2 > button {
+        width: 100%;
+        min-height: 2.75rem;
+        justify-content: center;
+    }
+}
+
+/* Consistent primary action: centered label with icon anchored to the left. */
+.ui-action-button {
+    position: relative;
+    display: inline-flex;
+    width: auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hris-primary);
+    border-radius: 0.75rem;
+    background: var(--hris-primary);
+    padding: 0.625rem 1rem;
+    color: #fff;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    cursor: pointer;
+}
+.ui-action-button:hover {
+    border-color: var(--hris-primary-dark);
+    background: var(--hris-primary-dark);
+}
+.ui-action-button:active { transform: translateY(1px); }
+.ui-action-button > .material-symbols-outlined {
+    position: absolute;
+    left: 1rem;
+    flex: 0 0 auto;
+    font-size: 1.125rem;
+    line-height: 1;
+}
+.ui-action-button > span:not(.material-symbols-outlined) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+}
+.ui-primary-action-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+@media (max-width: 639px) {
+    .ui-action-button {
+        width: 100%;
+        min-height: 2.875rem;
+        padding-inline: 3rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+    }
+    .ui-primary-action-group {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .ui-primary-action-group > .ui-export-actions,
+    .ui-primary-action-group > .ui-action-button { width: 100%; }
+}
+
+/* Slim and rounded scrollbars, without hiding scroll affordance. */
+:where(html, body, *, *::before, *::after) {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: rgb(148 163 184 / 0.48);
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgb(100 116 139 / 0.72);
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-corner { background: transparent; }
+@media (max-width: 639px) {
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { border-width: 1px; }
+}
