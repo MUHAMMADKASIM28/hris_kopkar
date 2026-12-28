@@ -26,5 +26,25 @@
  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">Data kepegawaian · Hanya-baca</h2><p class="mt-1 text-xs text-slate-500">Data ini dikelola oleh HR/Admin.</p><div class="mt-4 grid grid-cols-2 gap-4 text-sm"><div><p class="text-xs text-slate-500">NIK internal</p>{{ $karyawan->nik }}</div><div><p class="text-xs text-slate-500">Status</p>{{ $karyawan->status_karyawan ?: '—' }}</div><div><p class="text-xs text-slate-500">Unit kerja</p>{{ $karyawan->unitKerja->nama_unit ?? '—' }}</div><div><p class="text-xs text-slate-500">Posisi</p>{{ $karyawan->posisi->nama_posisi ?? '—' }}</div><div><p class="text-xs text-slate-500">Golongan</p>{{ $karyawan->golongan->nama_golongan ?? '—' }}</div></div></section>
  <div class="sticky bottom-20 flex justify-end rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg"><button class="w-full rounded-xl bg-[#0b5e35] px-6 py-3 text-sm font-bold text-white sm:w-auto" type="submit">Simpan perubahan</button></div>
  </form>
+</form>
+
+ <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <div class="flex items-start gap-3">
+   <span class="material-symbols-outlined rounded-xl bg-emerald-50 p-2 text-emerald-700">manage_accounts</span>
+   <div class="min-w-0 flex-1"><h2 class="font-bold text-slate-900">Akun & Keamanan</h2><p class="mt-1 text-xs text-slate-500">Informasi akun yang digunakan untuk masuk ke HRIS.</p></div>
+  </div>
+  <div class="mt-4 rounded-xl bg-slate-50 p-4">
+   <p class="text-xs text-slate-500">Email akun</p>
+   <p class="mt-1 break-all text-sm font-semibold text-slate-800">{{ auth()->user()->email }}</p>
+   <p class="mt-3 text-xs text-slate-500">Nama akun</p>
+   <p class="mt-1 text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</p>
+  </div>
+  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+   <div><p class="text-sm font-semibold text-slate-800">Keluar dari aplikasi</p><p class="mt-1 text-xs text-slate-500">Akhiri sesi HRIS pada perangkat ini.</p></div>
+   <form method="POST" action="{{ route('logout') }}" class="w-full sm:w-auto">@csrf
+    <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-100 sm:w-auto"><span class="material-symbols-outlined text-lg">logout</span>Keluar Aplikasi</button>
+   </form>
+  </div>
+ </section>
 </div>
 @endsection
