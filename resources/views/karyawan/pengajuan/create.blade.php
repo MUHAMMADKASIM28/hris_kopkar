@@ -17,7 +17,7 @@
 <script>document.body.classList.add('form-page');</script>
 
 {{-- Container Utama --}}
-<div class="w-full max-w-[1400px] mx-auto min-h-[calc(100dvh-7rem)] flex flex-col gap-3 pb-2">
+<div class="w-full max-w-[1400px] mx-auto min-h-screen flex flex-col gap-3 pb-2">
 
     {{-- Header --}}
     <div class="flex items-center gap-3 shrink-0">

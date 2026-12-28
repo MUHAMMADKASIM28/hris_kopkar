@@ -15,7 +15,7 @@
 <script>document.body.classList.add('dashboard-page');</script>
 
 {{-- Container Utama: Memaksa tinggi pas layar (dikurangi header) --}}
-<div class="w-full max-w-7xl mx-auto min-h-[calc(100dvh-6rem)] flex flex-col gap-3 pb-4">
+<div class="w-full max-w-7xl mx-auto min-h-screen flex flex-col gap-3 pb-4">
 
     {{-- CARD ATAS: SAMBUTAN, TANGGAL, JAM & STATUS (Shrink-0 agar tidak mengecil) --}}
     <div class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
