@@ -488,17 +488,17 @@
 {{-- ========================================================= --}}
 {{-- MODAL PREVIEW UTJ                                         --}}
 {{-- ========================================================= --}}
-<div class="modal opacity-0 pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm" id="modal-preview-utj">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl overflow-hidden transform transition-all m-auto">
-        <div class="bg-[#063826] px-6 py-4 border-b border-emerald-950 flex justify-between items-center">
+<div class="modal opacity-0 pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-4" id="modal-preview-utj">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[96dvh] overflow-hidden flex flex-col transform transition-all m-auto">
+        <div class="bg-[#063826] px-3 sm:px-6 py-3 sm:py-4 border-b border-emerald-950 flex justify-between items-center gap-3 shrink-0">
             <div class="flex items-center gap-2 text-white">
                 <span class="material-symbols-outlined">picture_as_pdf</span>
                 <h3 class="font-['Plus_Jakarta_Sans'] font-bold text-lg" id="preview-utj-title">Preview UTJ</h3>
             </div>
             <button type="button" onclick="closePreviewUtj()" class="text-emerald-200 hover:text-white"><span class="material-symbols-outlined">close</span></button>
         </div>
-        <iframe id="preview-utj-frame" class="w-full" style="height: 75vh; border: none;" src=""></iframe>
-        <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <iframe id="preview-utj-frame" class="block w-full flex-1 min-h-0" style="height: 78dvh; border: none;" src=""></iframe>
+        <div class="px-3 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0">
             <a id="preview-utj-download" href="" download class="px-4 py-2 rounded-lg bg-[#0b5e35] text-white font-medium hover:bg-[#004424] inline-flex items-center gap-1.5 text-sm">
                 <span class="material-symbols-outlined text-[18px]">download</span>
                 Download

@@ -109,11 +109,11 @@
                                 <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Foto</div>
                                 @if($absensi->foto_masuk_url)
                                     <a href="{{ $absensi->foto_masuk_url }}" target="_blank"
-                                       class="block aspect-square rounded-lg overflow-hidden border-2 border-slate-200 hover:border-[#0b5e35] transition-colors">
+                                       class="block w-full aspect-[4/3] sm:aspect-square min-h-[180px] sm:min-h-0 rounded-lg overflow-hidden border-2 border-slate-200 hover:border-[#0b5e35] transition-colors">
                                         <img src="{{ $absensi->foto_masuk_url }}" class="w-full h-full object-cover">
                                     </a>
                                 @else
-                                    <div class="aspect-square rounded-lg bg-slate-100 flex items-center justify-center border-2 border-dashed border-slate-200">
+                                    <div class="w-full aspect-[4/3] sm:aspect-square min-h-[180px] sm:min-h-0 rounded-lg bg-slate-100 flex items-center justify-center border-2 border-dashed border-slate-200">
                                         <span class="material-symbols-outlined text-3xl text-slate-300">image_not_supported</span>
                                     </div>
                                 @endif
