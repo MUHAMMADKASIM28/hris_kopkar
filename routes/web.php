@@ -62,6 +62,16 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'force.password'])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/akun', function () {
+        $layout = match (Auth::user()->role ?? '') {
+            'admin' => 'layouts.admin',
+            'hr' => 'layouts.hr',
+            'pengurus' => 'layouts.pengurus',
+            default => 'layouts.karyawan',
+        };
+        return view('akun.profil', compact('layout'));
+    })->name('akun.profil');
+
     Route::get('/pengaturan', function () {
         $layout = match (Auth::user()->role ?? '') {
             'admin' => 'layouts.admin',

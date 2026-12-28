@@ -146,7 +146,7 @@
             @if((Auth::user()->role ?? '') === 'karyawan')
               <a href="{{ route('karyawan.profil.edit') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">person</span>Profil saya</a>
             @else
-              <a href="{{ route('akun.pengaturan') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">person</span>Profil akun</a>
+              <a href="{{ route('akun.profil') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">person</span>Profil akun</a>
             @endif
             <a href="{{ route('akun.pengaturan') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">settings</span>Pengaturan</a>
           </div>
