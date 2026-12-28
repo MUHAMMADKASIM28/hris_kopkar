@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Karyawan;
 use App\Models\LegalKetenagakerjaan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -52,33 +53,52 @@ class LegalDocumentController extends Controller
             'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
-        $document = null;
+        $kategori = in_array($data['jenis_dokumen'], self::HR_TYPES, true) ? 'Kepegawaian' : 'Pribadi';
         if (!empty($data['document_id'])) {
-            $document = LegalKetenagakerjaan::where('id', $data['document_id'])->where('karyawan_id', $karyawan->id)->firstOrFail();
-            abort_unless($isHr || $document->kategori === 'Pribadi', 403);
+            $previous = LegalKetenagakerjaan::where('id', $data['document_id'])
+                ->where('karyawan_id', $karyawan->id)->firstOrFail();
+            abort_unless($previous->kategori === 'Pribadi' || $isHr, 403);
+            abort_unless($previous->jenis_dokumen === $data['jenis_dokumen'], 422);
+            abort_unless($previous->status === 'Aktif', 422, 'Dokumen ini sudah digantikan. Unggah sebagai dokumen baru.');
         }
 
         $file = $request->file('file');
         $extension = strtolower($file->getClientOriginalExtension());
         $storedName = Str::uuid() . '.' . $extension;
-        $path = 'legal/' . $karyawan->id . '/' . $storedName;
-        Storage::disk('b2')->putFileAs('legal/' . $karyawan->id, $file, $storedName, ['visibility' => 'private']);
+        $directory = 'legal/' . $karyawan->id;
+        $path = $directory . '/' . $storedName;
+        Storage::disk('b2')->putFileAs($directory, $file, $storedName, ['visibility' => 'private']);
 
-        $kategori = in_array($data['jenis_dokumen'], self::HR_TYPES, true) ? 'Kepegawaian' : 'Pribadi';
-        $oldPath = $document?->file_path;
-        $attributes = [
-            'kategori' => $kategori, 'jenis_dokumen' => $data['jenis_dokumen'],
-            'nomor_dokumen' => $data['nomor_dokumen'] ?? null, 'karyawan_id' => $karyawan->id,
-            'jabatan' => $karyawan->posisi->nama_posisi ?? null, 'tanggal_dokumen' => $data['tanggal_dokumen'] ?? null,
-            'status' => 'Aktif', 'file_path' => $path, 'file_name' => $file->getClientOriginalName(),
-            'file_size' => $file->getSize(), 'file_mime' => $file->getMimeType(),
-            'keterangan' => $data['keterangan'] ?? null, 'uploaded_by' => $request->user()->id,
-        ];
-        if ($document) $document->update($attributes);
-        else LegalKetenagakerjaan::create($attributes);
-        if ($oldPath && $oldPath !== $path) Storage::disk('b2')->delete($oldPath);
+        try {
+            DB::transaction(function () use ($data, $file, $path, $karyawan, $request, $kategori) {
+                LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)
+                    ->where('kategori', $kategori)
+                    ->where('jenis_dokumen', $data['jenis_dokumen'])
+                    ->where('status', 'Aktif')
+                    ->update(['status' => 'Digantikan', 'updated_at' => now()]);
 
-        return redirect()->back()->with('success', 'Dokumen berhasil disimpan.');
+                LegalKetenagakerjaan::create([
+                    'kategori' => $kategori,
+                    'jenis_dokumen' => $data['jenis_dokumen'],
+                    'nomor_dokumen' => $data['nomor_dokumen'] ?? null,
+                    'karyawan_id' => $karyawan->id,
+                    'jabatan' => $karyawan->posisi->nama_posisi ?? null,
+                    'tanggal_dokumen' => $data['tanggal_dokumen'] ?? null,
+                    'status' => 'Aktif',
+                    'file_path' => $path,
+                    'file_name' => $file->getClientOriginalName(),
+                    'file_size' => $file->getSize(),
+                    'file_mime' => $file->getMimeType(),
+                    'keterangan' => $data['keterangan'] ?? null,
+                    'uploaded_by' => $request->user()->id,
+                ]);
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('b2')->delete($path);
+            throw $exception;
+        }
+
+        return redirect()->back()->with('success', 'Dokumen berhasil disimpan. Versi sebelumnya tetap tersimpan di riwayat.');
     }
 
     public function download(string $document, string $mode)
@@ -102,7 +122,8 @@ class LegalDocumentController extends Controller
         }, 200, [
             'Content-Type' => in_array($record->file_mime, ['application/pdf', 'image/jpeg', 'image/png'], true) ? $record->file_mime : 'application/octet-stream',
             'Content-Disposition' => ($mode === 'preview' ? 'inline' : 'attachment') . '; filename="' . $name . '"',
-            'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, max-age=0',
         ]);
     }
 }

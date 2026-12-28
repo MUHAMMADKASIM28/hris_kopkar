@@ -101,7 +101,7 @@
           <span class="material-symbols-outlined text-[20px]">leaderboard</span>
           <span class="text-sm">Penilaian KPI</span>
         </a>
-        <a href="{{ route('karyawan.profil.edit') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.profil.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors"><span class="material-symbols-outlined">person</span><span class="text-sm">Profil Saya</span></a>
+        <a href="{{ route('karyawan.profil.show') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.profil.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors"><span class="material-symbols-outlined">person</span><span class="text-sm">Profil Saya</span></a>
       </nav>
     </div>
     
@@ -143,7 +143,7 @@
           <div class="border-b border-slate-100 px-4 py-3"><p class="truncate text-sm font-bold text-slate-900">{{ Auth::user()->name ?? 'Pengguna' }}</p><p class="mt-0.5 truncate text-xs text-slate-500">{{ Auth::user()->email }}</p><p class="mt-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">KARYAWAN</p></div>
           <div class="p-1.5">
             @if((Auth::user()->role ?? '') === 'karyawan')
-              <a href="{{ route('karyawan.profil.edit') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">person</span>Profil saya</a>
+              <a href="{{ route('karyawan.profil.show') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">person</span>Profil saya</a>
             @else
               <a href="{{ route('akun.profil') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">person</span>Profil akun</a>
             @endif
@@ -167,7 +167,7 @@
       <a href="{{ route('karyawan.pengajuan.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.pengajuan.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">description</span><span>Pengajuan</span></a>
       <a href="{{ route($routeAbsensiMobile) }}" class="mobile-nav-attendance {{ $sudahCheckInLayout && !$sudahCheckOutLayout && !$sedangCuti ? 'is-checkout' : '' }} {{ $sudahCheckOutLayout || $sedangCuti ? 'is-complete' : '' }}" aria-label="{{ $labelAbsensiMobile }}"><span class="mobile-nav-attendance-icon"><span class="material-symbols-outlined">{{ $ikonAbsensiMobile }}</span></span><span class="mobile-nav-attendance-label">{{ $labelAbsensiMobile }}</span></a>
       <a href="{{ route('karyawan.kpi.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.kpi.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">leaderboard</span><span>KPI</span></a>
-      <a href="{{ route('karyawan.profil.edit') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.profil.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">person</span><span>Profil</span></a>
+      <a href="{{ route('karyawan.profil.show') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.profil.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">person</span><span>Profil</span></a>
     </div>
   </nav>
 

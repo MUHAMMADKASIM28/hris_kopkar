@@ -316,7 +316,8 @@ Route::middleware(['auth', 'force.password'])->group(function () {
                 Route::delete('/{id}', [PengajuanController::class, 'destroy'])->name('destroy');
             });
 
-            Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+            Route::get('/profil', [ProfilController::class, 'show'])->name('profil.show');
+            Route::get('/profil/edit', [ProfilController::class, 'edit'])->name('profil.edit');
             Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
             // UTJ

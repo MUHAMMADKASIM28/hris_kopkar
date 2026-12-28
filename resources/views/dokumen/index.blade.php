@@ -8,12 +8,14 @@
 <div class="mx-auto w-full max-w-6xl space-y-5 pb-10">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div><h1 class="text-xl font-bold text-slate-900">{{ $karyawan->nama_lengkap }}</h1><p class="text-sm text-slate-500">NIK {{ $karyawan->nik ?: '—' }}</p></div>
-        @if($isHr)<a href="{{ route('hr.karyawan.show', $karyawan->id) }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">Kembali ke detail</a>@else<a href="{{ route('karyawan.profil.edit') }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">Kembali ke profil</a>@endif
+        @if($isHr)<a href="{{ route('hr.karyawan.show', $karyawan->id) }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">Kembali ke detail</a>@else<a href="{{ route('karyawan.profil.show') }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">Kembali ke profil</a>@endif
     </div>
     @if(session('success'))<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>@endif
     @if($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
+
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 class="font-bold text-slate-900">Unggah dokumen</h2><p class="mt-1 text-xs text-slate-500">PDF, JPG, PNG · Maksimal 5 MB · Penyimpanan privat.</p>
+        <h2 class="font-bold text-slate-900">Unggah dokumen</h2>
+        <p class="mt-1 text-xs text-slate-500">PDF, JPG, PNG · Maksimal 5 MB · Penyimpanan privat. {{ $isHr ? 'HR dapat mengunggah dokumen pribadi dan dokumen resmi kepegawaian.' : 'Anda dapat mengunggah dokumen pribadi. Kontrak dan dokumen resmi dikelola HR.' }}</p>
         <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.store', $karyawan->id) : route('karyawan.dokumen.store') }}" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             @csrf
             <div><label class="mb-1 block text-xs font-semibold text-slate-600">Jenis dokumen</label><select name="jenis_dokumen" required class="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">@foreach(['KTP','Kartu Keluarga','BPJS Ketenagakerjaan','BPJS Kesehatan','NPWP','Ijazah','Sertifikat','Buku Nikah','Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @if($isHr)@foreach(['Kontrak Kerja','Perjanjian Kerja','SK Pengangkatan','Surat Mutasi','Surat Peringatan','Dokumen Kepegawaian Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @endif</select></div>
@@ -24,15 +26,21 @@
             <div class="sm:col-span-2"><button class="rounded-xl bg-[#0b5e35] px-5 py-3 text-sm font-bold text-white">Simpan dokumen</button></div>
         </form>
     </section>
+
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">Daftar dokumen</h2><p class="mt-1 text-xs text-slate-500">Dokumen pribadi dikelola karyawan dan HR. Dokumen resmi kepegawaian dikelola HR.</p></div>
+        <div class="border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">Daftar dokumen & riwayat</h2><p class="mt-1 text-xs text-slate-500">Versi lama tetap tersedia sebagai riwayat. Karyawan hanya dapat mengganti dokumen kategori pribadi.</p></div>
         @forelse($documents as $document)
             <div class="flex flex-col gap-3 border-b border-slate-100 p-4 last:border-0 sm:flex-row sm:items-center">
-                <div class="flex min-w-0 flex-1 items-start gap-3"><span class="material-symbols-outlined rounded-xl bg-slate-100 p-2 text-slate-600">description</span><div class="min-w-0"><p class="font-semibold text-slate-800">{{ $document->jenis_dokumen }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $document->kategori }} · {{ $document->file_name }} · {{ $document->created_at->format('d/m/Y') }}</p>@if($document->nomor_dokumen)<p class="mt-1 text-xs text-slate-500">Nomor: {{ $document->nomor_dokumen }}</p>@endif</div></div>
+                <div class="flex min-w-0 flex-1 items-start gap-3"><span class="material-symbols-outlined rounded-xl bg-slate-100 p-2 text-slate-600">description</span><div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2"><p class="font-semibold text-slate-800">{{ $document->jenis_dokumen }}</p><span class="rounded-full px-2 py-1 text-[10px] font-bold {{ $document->status === 'Aktif' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $document->status }}</span></div>
+                    <p class="mt-0.5 break-all text-xs text-slate-500">{{ $document->kategori }} · {{ $document->file_name }} · {{ $document->created_at->format('d/m/Y') }}</p>
+                    @if($document->nomor_dokumen)<p class="mt-1 text-xs text-slate-500">Nomor: {{ $document->nomor_dokumen }}</p>@endif
+                    @if($document->keterangan)<p class="mt-1 text-xs text-slate-500">{{ $document->keterangan }}</p>@endif
+                </div></div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Lihat</a>
+                    <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Lihat</a>
                     <a href="{{ route('files.legal', [$document->id, 'download']) }}" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">Unduh</a>
-                    @if($isHr || $document->kategori === 'Pribadi')
+                    @if($document->status === 'Aktif' && ($isHr || $document->kategori === 'Pribadi'))
                         <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.store', $karyawan->id) : route('karyawan.dokumen.store') }}" class="flex flex-wrap items-center gap-2">
                             @csrf
                             <input type="hidden" name="document_id" value="{{ $document->id }}">
