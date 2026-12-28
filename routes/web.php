@@ -62,6 +62,16 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'force.password'])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/pengaturan', function () {
+        $layout = match (Auth::user()->role ?? '') {
+            'admin' => 'layouts.admin',
+            'hr' => 'layouts.hr',
+            'pengurus' => 'layouts.pengurus',
+            default => 'layouts.karyawan',
+        };
+
+        return view('akun.pengaturan', compact('layout'));
+    })->name('akun.pengaturan');
     Route::get('/wajib-ganti-sandi', [AuthController::class, 'showGantiPassword'])->name('password.change');
     Route::post('/wajib-ganti-sandi', [AuthController::class, 'processGantiPassword'])->name('password.update');
 
