@@ -131,7 +131,7 @@ Route::middleware(['auth', 'force.password'])->group(function () {
     // HR — hanya role:hr
     // ==========================================
     Route::prefix('hr')->name('hr.')
-        ->middleware('role:hr')
+        ->middleware('role:admin,hr')
         ->group(function () {
 
             Route::get('/dashboard', [HRController::class, 'dashboard'])->name('dashboard');
@@ -150,8 +150,8 @@ Route::middleware(['auth', 'force.password'])->group(function () {
                 Route::get('/export/pdf',    [HRPengajuanController::class, 'exportPdf'])->name('export-pdf');
                 
                 Route::get('/{id}',          [HRPengajuanController::class, 'show'])->name('show');
-                Route::post('/{id}/approve', [HRPengajuanController::class, 'approve'])->name('approve');
-                Route::post('/{id}/reject',  [HRPengajuanController::class, 'reject'])->name('reject');
+                Route::post('/{id}/approve', [HRPengajuanController::class, 'approve'])->middleware('role:hr')->name('approve');
+                Route::post('/{id}/reject',  [HRPengajuanController::class, 'reject'])->middleware('role:hr')->name('reject');
             });
 
             // ABSENSI

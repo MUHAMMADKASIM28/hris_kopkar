@@ -32,11 +32,11 @@ class RoleAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_admin_cannot_access_hr_dashboard(): void
+    public function test_super_admin_can_access_hr_dashboard(): void
     {
         $this->actingAs($this->userWithRole('admin'))
             ->get(route('hr.dashboard'))
-            ->assertForbidden();
+            ->assertOk();
     }
 
     public function test_employee_cannot_access_hr_dashboard(): void

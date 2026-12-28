@@ -151,7 +151,7 @@
         </div>
         
         <div class="p-4">
-            @if($pengajuan->status === 'menunggu')
+            @if($pengajuan->status === 'menunggu' && Auth::user()->role === 'hr')
                 <div class="flex flex-col sm:flex-row gap-4">
                     
                     {{-- Form Setujui --}}
@@ -192,6 +192,11 @@
                         </div>
                     </form>
 
+                </div>
+            @elseif($pengajuan->status === 'menunggu')
+                <div class="text-center py-3 flex items-center justify-center gap-2 bg-blue-50 rounded-lg border border-blue-200">
+                    <span class="material-symbols-outlined text-xl text-blue-500">visibility</span>
+                    <p class="text-sm text-blue-800 font-medium">Pengajuan menunggu keputusan Admin HR. Hanya akun Admin HR yang dapat menyetujui atau menolak.</p>
                 </div>
             @else
                 <div class="text-center py-3 flex items-center justify-center gap-2 bg-slate-50 rounded-lg border border-slate-200">

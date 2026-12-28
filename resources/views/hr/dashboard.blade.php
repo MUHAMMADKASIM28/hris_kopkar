@@ -160,10 +160,10 @@
         </div>
         <div class="flex-1 min-w-0">
             <div class="font-bold text-amber-900 text-base">
-                {{ $pengajuanMenunggu }} pengajuan menunggu persetujuan Anda
+                {{ $pengajuanMenunggu }} pengajuan menunggu persetujuan {{ Auth::user()->role === 'hr' ? 'Anda' : 'Admin HR' }}
             </div>
             <div class="text-sm text-amber-700">
-                Klik untuk melihat dan memproses pengajuan karyawan.
+                {{ Auth::user()->role === 'hr' ? 'Klik untuk meninjau dan memproses pengajuan.' : 'Super Admin dapat memantau; keputusan tetap dilakukan Admin HR.' }}
             </div>
         </div>
         <span class="material-symbols-outlined text-amber-700 shrink-0">arrow_forward</span>
