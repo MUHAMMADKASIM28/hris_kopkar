@@ -207,22 +207,68 @@ Route::middleware(['auth', 'force.password'])->group(function () {
         ->group(function () {
 
             Route::get('/dashboard', function () {
-                $karyawan         = Auth::user()->karyawan;
-                $absenHariIni     = null;
-                $pengajuanHariIni = null;
+                $karyawan = Auth::user()->karyawan;
+                $hariIni = now()->toDateString();
+                $awalBulan = now()->startOfMonth()->toDateString();
+                $akhirBulan = now()->endOfMonth()->toDateString();
 
-                if ($karyawan) {
-                    $absenHariIni = Absensi::where('karyawan_id', $karyawan->id)
-                        ->where('tanggal', now()->toDateString())
-                        ->latest('jam_masuk')
-                        ->first();
+                $absenHariIni = Absensi::with('shift')
+                    ->where('karyawan_id', $karyawan->id)
+                    ->where('tanggal', $hariIni)
+                    ->latest('jam_masuk')
+                    ->first();
 
-                    $pengajuanHariIni = Pengajuan::where('karyawan_id', $karyawan->id)
-                        ->disetujuiPada(now()->toDateString())
-                        ->first();
-                }
+                $pengajuanHariIni = Pengajuan::where('karyawan_id', $karyawan->id)
+                    ->disetujuiPada($hariIni)
+                    ->first();
 
-                return view('karyawan.dashboard', compact('absenHariIni', 'pengajuanHariIni'));
+                $absensiBulanIni = Absensi::where('karyawan_id', $karyawan->id)
+                    ->whereBetween('tanggal', [$awalBulan, $akhirBulan]);
+
+                $hadirBulanIni = (clone $absensiBulanIni)->whereNotNull('jam_masuk')->count();
+                $terlambatBulanIni = (clone $absensiBulanIni)->where('status_masuk', 'telat')->count();
+                $izinCutiBulanIni = Pengajuan::where('karyawan_id', $karyawan->id)
+                    ->whereIn('jenis', ['izin', 'cuti', 'sakit'])
+                    ->whereIn('status', ['menunggu', 'disetujui'])
+                    ->whereDate('tanggal_mulai', '<=', $akhirBulan)
+                    ->whereDate('tanggal_selesai', '>=', $awalBulan)
+                    ->count();
+                $pengajuanDiproses = Pengajuan::where('karyawan_id', $karyawan->id)
+                    ->where('status', 'menunggu')
+                    ->count();
+
+                $aktivitasTerbaru = collect()
+                    ->concat(Absensi::where('karyawan_id', $karyawan->id)
+                        ->whereNotNull('jam_masuk')
+                        ->latest('tanggal')->latest('jam_masuk')->take(3)->get()
+                        ->map(fn ($item) => [
+                            'judul' => 'Absensi masuk',
+                            'waktu' => $item->tanggal->translatedFormat('d M Y') . ' · ' . substr((string) $item->jam_masuk, 0, 5),
+                            'status' => 'Berhasil',
+                            'jenis' => 'absensi',
+                            'urutan' => $item->tanggal->format('Y-m-d') . ' ' . $item->jam_masuk,
+                        ]))
+                    ->concat(Pengajuan::where('karyawan_id', $karyawan->id)
+                        ->latest('created_at')->take(3)->get()
+                        ->map(fn ($item) => [
+                            'judul' => 'Pengajuan ' . ucfirst($item->jenis),
+                            'waktu' => $item->created_at->translatedFormat('d M Y · H:i'),
+                            'status' => match ($item->status) {
+                                'menunggu' => 'Menunggu pemeriksaan HR',
+                                'disetujui' => 'Disetujui',
+                                'ditolak' => 'Ditolak',
+                                default => ucfirst($item->status),
+                            },
+                            'jenis' => 'pengajuan',
+                            'urutan' => $item->created_at->format('Y-m-d H:i:s'),
+                        ]))
+                    ->sortByDesc('urutan')->take(5)->values();
+
+                return view('karyawan.dashboard', compact(
+                    'absenHariIni', 'pengajuanHariIni', 'hadirBulanIni',
+                    'terlambatBulanIni', 'izinCutiBulanIni', 'pengajuanDiproses',
+                    'aktivitasTerbaru'
+                ));
             })->name('dashboard');
 
             Route::get('/absen',         [AbsensiController::class, 'create'])->name('absen.create');
