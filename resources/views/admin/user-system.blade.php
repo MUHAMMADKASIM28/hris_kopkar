@@ -12,7 +12,7 @@
         <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold">Akun Fungsional (Super Admin, Admin HR & Pengurus)</h1>
         <p class="text-sm text-slate-500 mt-1">Akun khusus untuk akses sistem. Pengurus hanya mendapat akses baca pada ringkasan dan laporan.</p>
       </div>
-      <button type="button" onclick="toggleModal('modal-tambah-sistem')" class="flex items-center gap-1.5 px-4 h-9 rounded-md bg-[#0b5e35] hover:bg-[#004424] text-white font-medium text-sm">
+      <button type="button" onclick="toggleModal('modal-tambah-sistem')" class="ui-action-button">
         <span class="material-symbols-outlined text-[18px]">person_add</span>
         <span>Buat Akun Fungsional</span>
       </button>

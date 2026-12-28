@@ -10,7 +10,7 @@
       <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold">Master Unit Kerja</h1>
       <p class="text-sm text-slate-500 mt-1">Kelola data cabang, lokasi kerja, dan koordinat titik absensi.</p>
     </div>
-    <button type="button" onclick="toggleModal('modal-tambah')" class="flex items-center gap-1.5 px-4 h-9 rounded-md bg-[#0b5e35] hover:bg-[#004424] text-white font-medium text-sm">
+    <button type="button" onclick="toggleModal('modal-tambah')" class="ui-action-button">
       <span class="material-symbols-outlined text-[18px]">add</span>
       <span>Tambah Unit Baru</span>
     </button>
