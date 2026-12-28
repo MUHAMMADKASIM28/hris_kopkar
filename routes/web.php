@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\HR\HRController;
 use App\Http\Controllers\Pengurus\DashboardController as PengurusDashboardController;
+use App\Http\Controllers\Pengurus\MonitoringController as PengurusMonitoringController;
 use App\Http\Controllers\HR\KaryawanController;
 use App\Http\Controllers\HR\PengajuanController as HRPengajuanController;
 use App\Http\Controllers\HR\AbsensiController as HRAbsensiController;
@@ -191,6 +192,11 @@ Route::middleware(['auth', 'force.password'])->group(function () {
         ->middleware('role:pengurus')
         ->group(function () {
             Route::get('/dashboard', [PengurusDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/karyawan', [PengurusMonitoringController::class, 'karyawan'])->name('karyawan.index');
+            Route::get('/absensi', [PengurusMonitoringController::class, 'absensi'])->name('absensi.index');
+            Route::get('/pengajuan', [PengurusMonitoringController::class, 'pengajuan'])->name('pengajuan.index');
+            Route::get('/kpi', [PengurusMonitoringController::class, 'kpi'])->name('kpi.index');
+            Route::get('/laporan', [PengurusMonitoringController::class, 'laporan'])->name('laporan.index');
         });
 
     // ==========================================

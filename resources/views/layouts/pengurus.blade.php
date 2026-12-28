@@ -26,11 +26,19 @@
         </div>
       </div>
       <div class="px-4 py-3"><span class="text-[11px] text-emerald-300/60 uppercase px-1 tracking-wider font-semibold">Monitoring</span></div>
-      <nav class="px-3">
-        <a href="{{ route('pengurus.dashboard') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('pengurus.dashboard') ? 'bg-[#0b5e35] text-white font-medium border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }}">
-          <span class="material-symbols-outlined text-[20px]">space_dashboard</span>
-          <span class="text-sm">Dashboard & Laporan</span>
-        </a>
+      <nav class="px-3 space-y-1">
+        @foreach([
+          ['pengurus.dashboard','Dashboard','space_dashboard','pengurus.dashboard'],
+          ['pengurus.karyawan.index','Data Karyawan','groups','pengurus.karyawan.*'],
+          ['pengurus.absensi.index','Monitoring Absensi','co_present','pengurus.absensi.*'],
+          ['pengurus.pengajuan.index','Pengajuan','description','pengurus.pengajuan.*'],
+          ['pengurus.kpi.index','Kinerja (KPI)','leaderboard','pengurus.kpi.*'],
+          ['pengurus.laporan.index','Laporan HR','summarize','pengurus.laporan.*'],
+        ] as [$routeName,$label,$icon,$active])
+          <a href="{{ route($routeName) }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs($active) ? 'bg-[#0b5e35] text-white font-medium border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }}">
+            <span class="material-symbols-outlined text-[20px]">{{ $icon }}</span><span class="text-sm">{{ $label }}</span>
+          </a>
+        @endforeach
       </nav>
     </div>
     <div class="p-4 border-t border-emerald-950/60">
