@@ -7,8 +7,11 @@ use Illuminate\Validation\Rule;
 class AccountSettingsController extends Controller {
  public function updateEmail(Request $request) {
   $user=$request->user();
+  $emailRules=['required','email','max:255',Rule::unique('users','email')->ignore($user->id)];
+  $employee=$user->karyawan;
+  if($employee) $emailRules[]=Rule::unique('karyawans','email')->ignore($employee->id);
   $data=$request->validate([
-   'email'=>['required','email','max:255',Rule::unique('users','email')->ignore($user->id)],
+   'email'=>$emailRules,
    'current_password'=>['required','current_password'],
   ]);
   DB::transaction(function() use($user,$data) {
