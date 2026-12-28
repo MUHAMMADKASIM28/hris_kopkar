@@ -54,12 +54,29 @@
         </div>
     </div>
 
+    {{-- Ringkasan utama kehadiran --}}
+    <section class="flex flex-wrap items-center justify-between gap-3 px-1 pt-1">
+        <div>
+            <h2 class="font-['Plus_Jakarta_Sans'] text-lg font-bold tracking-tight text-slate-900">Kehadiran Hari Ini</h2>
+            <p class="mt-0.5 text-xs text-slate-500">Pantau status masuk dan pulang kerja Anda.</p>
+        </div>
+        @if(isset($pengajuanHariIni) && $pengajuanHariIni)
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700"><span class="h-1.5 w-1.5 rounded-full bg-purple-500"></span>{{ ucfirst($pengajuanHariIni->jenis) }} hari ini</span>
+        @elseif($absenHariIni && $absenHariIni->jam_pulang)
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700"><span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>Absensi selesai</span>
+        @elseif($absenHariIni && $absenHariIni->jam_masuk)
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Sudah absen masuk</span>
+        @else
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Menunggu absen masuk</span>
+        @endif
+    </section>
+
     {{-- AREA KARTU ABSEN (Flex-1 agar mengisi sisa ruang kosong) --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         
         {{-- 1. KARTU ABSEN MASUK --}}
         @if($absenHariIni && $absenHariIni->jam_masuk)
-            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center gap-2 min-h-[210px] h-full">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center gap-2 min-h-[210px] h-full">
                 <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1">
                     <span class="material-symbols-outlined text-2xl">check_circle</span>
                 </div>
@@ -117,7 +134,7 @@
         {{-- 2. KARTU ABSEN PULANG --}}
         @if($absenHariIni && $absenHariIni->jam_masuk)
             @if($absenHariIni->jam_pulang)
-                <div class="bg-white rounded-xl p-4 shadow-sm border border-blue-200 flex flex-col items-center justify-center text-center gap-2 h-full">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-blue-200 flex flex-col items-center justify-center text-center gap-2 h-full">
                     <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1">
                         <span class="material-symbols-outlined text-2xl">task_alt</span>
                     </div>

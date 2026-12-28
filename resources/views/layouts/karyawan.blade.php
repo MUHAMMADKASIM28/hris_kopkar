@@ -129,6 +129,21 @@
     </main>
   </div>
   
+  <!-- Navigasi bawah khusus layar mobile -->
+  <nav aria-label="Navigasi utama mobile" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden">
+    <div class="mx-auto grid max-w-xl grid-cols-5 gap-1">
+      <a href="{{ route('karyawan.dashboard') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.dashboard') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}" aria-current="{{ request()->routeIs('karyawan.dashboard') ? 'page' : 'false' }}"><span class="material-symbols-outlined text-[21px]">space_dashboard</span><span class="text-[10px] font-semibold">Beranda</span></a>
+      @if(!$sedangCuti)
+      <a href="{{ route('karyawan.absen.create') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.absen.create') || request()->routeIs('karyawan.absen.pulang') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}" aria-current="{{ request()->routeIs('karyawan.absen.create') || request()->routeIs('karyawan.absen.pulang') ? 'page' : 'false' }}"><span class="material-symbols-outlined text-[21px]">fingerprint</span><span class="text-[10px] font-semibold">Absensi</span></a>
+      @else
+      <a href="{{ route('karyawan.absen.riwayat') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.absen.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">history</span><span class="text-[10px] font-semibold">Riwayat</span></a>
+      @endif
+      <a href="{{ route('karyawan.pengajuan.index') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.pengajuan.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">description</span><span class="text-[10px] font-semibold">Pengajuan</span></a>
+      <a href="{{ route('karyawan.kpi.index') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.kpi.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">leaderboard</span><span class="text-[10px] font-semibold">KPI</span></a>
+      <a href="{{ route('karyawan.utj.index') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.utj.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">folder_open</span><span class="text-[10px] font-semibold">UTJ</span></a>
+    </div>
+  </nav>
+
   @stack('modals')
   @stack('scripts')
 

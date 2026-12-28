@@ -76,10 +76,17 @@
         </div>
       </div>
     </header>
-    <main class="flex-1 min-w-0 w-full px-3 sm:px-4 lg:px-6 py-4 sm:py-5 lg:py-6 flex flex-col gap-4">
+    <main class="flex-1 min-w-0 w-full px-3 sm:px-4 lg:px-6 pt-4 pb-24 sm:pt-5 lg:py-6 flex flex-col gap-4">
       @yield('content')
     </main>
   </div>
+  <nav aria-label="Navigasi utama mobile" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden"><div class="mx-auto grid max-w-xl grid-cols-4 gap-1">
+      <a href="{{ route('pengurus.dashboard') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('pengurus.dashboard') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">space_dashboard</span><span class="text-[10px] font-semibold">Beranda</span></a>
+      <a href="{{ route('pengurus.karyawan.index') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('pengurus.karyawan.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">groups</span><span class="text-[10px] font-semibold">Karyawan</span></a>
+      <a href="{{ route('pengurus.absensi.index') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('pengurus.absensi.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">co_present</span><span class="text-[10px] font-semibold">Absensi</span></a>
+      <a href="{{ route('pengurus.laporan.index') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('pengurus.laporan.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">summarize</span><span class="text-[10px] font-semibold">Laporan</span></a>
+    </div></nav>
+
   @stack('scripts')
   @include('components.toast')
   <script>
