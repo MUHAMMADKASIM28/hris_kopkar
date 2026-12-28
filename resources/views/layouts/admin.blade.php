@@ -32,7 +32,7 @@
         </div>
         <div class="flex flex-col min-w-0">
           <span class="font-['Plus_Jakarta_Sans'] text-[15px] leading-tight text-white font-bold tracking-tight truncate">HRIS KOPKAR</span>
-          <span class="text-[11px] text-emerald-300/80 uppercase tracking-wider truncate font-medium">{{ Auth::user()->role ?? 'Administrator' }}</span>
+          <span class="text-[11px] text-emerald-300/80 uppercase tracking-wider truncate font-medium">{{ match(Auth::user()->role ?? '') { 'admin' => 'Super Admin', 'hr' => 'Admin HR', 'pengurus' => 'Pengurus', 'karyawan' => 'Karyawan', default => 'Administrator' } }}</span>
         </div>
       </div>
       

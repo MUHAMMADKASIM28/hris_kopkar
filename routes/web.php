@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\UnitKerjaController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\HR\HRController;
+use App\Http\Controllers\Pengurus\DashboardController as PengurusDashboardController;
 use App\Http\Controllers\HR\KaryawanController;
 use App\Http\Controllers\HR\PengajuanController as HRPengajuanController;
 use App\Http\Controllers\HR\AbsensiController as HRAbsensiController;
@@ -28,7 +29,9 @@ Route::get('/', function () {
         $role = Auth::user()->role;
         if ($role === 'admin') return redirect()->route('admin.dashboard');
         if ($role === 'hr') return redirect()->route('hr.dashboard');
-        return redirect()->route('karyawan.dashboard');
+        if ($role === 'pengurus') return redirect()->route('pengurus.dashboard');
+        if ($role === 'karyawan') return redirect()->route('karyawan.dashboard');
+        abort(403, 'Role akun tidak dikenali.');
     }
     return redirect()->route('login');
 });
@@ -38,7 +41,9 @@ Route::get('/home', function () {
     $role = Auth::user()->role;
     if ($role === 'admin') return redirect()->route('admin.dashboard');
     if ($role === 'hr') return redirect()->route('hr.dashboard');
-    return redirect()->route('karyawan.dashboard');
+    if ($role === 'pengurus') return redirect()->route('pengurus.dashboard');
+    if ($role === 'karyawan') return redirect()->route('karyawan.dashboard');
+    abort(403, 'Role akun tidak dikenali.');
 })->middleware('auth');
 
 // ==========================================
@@ -180,7 +185,16 @@ Route::middleware(['auth', 'force.password'])->group(function () {
 
         
     // ==========================================
-    // KARYAWAN — role:admin,hr,karyawan + punya record karyawan
+    // PENGURUS — hanya dapat melihat ringkasan dan laporan agregat
+    // Tidak memiliki route pengelolaan data atau persetujuan pengajuan.
+    Route::prefix('pengurus')->name('pengurus.')
+        ->middleware('role:pengurus')
+        ->group(function () {
+            Route::get('/dashboard', [PengurusDashboardController::class, 'index'])->name('dashboard');
+        });
+
+    // ==========================================
+    // KARYAWAN — hanya role:karyawan + punya record karyawan
     // ==========================================
     Route::prefix('karyawan')->name('karyawan.')
         ->middleware(['role:karyawan', 'has.karyawan'])

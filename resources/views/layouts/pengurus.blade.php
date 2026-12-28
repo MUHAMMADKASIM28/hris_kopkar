@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@yield('title', 'Portal Pengurus - HRIS')</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  @stack('styles')
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen" x-data="{ sidebarOpen: false }">
+  <x-page-skeleton />
+  <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="display:none"></div>
+
+  <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
+    <div>
+      <div class="h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
+        <div class="h-11 w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
+          <img src="{{ asset('images/logo_kopkar.png') }}" alt="Logo Kopkar" class="h-full w-full object-contain">
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-['Plus_Jakarta_Sans'] text-[15px] text-white font-bold tracking-tight">HRIS KOPKAR</span>
+          <span class="text-[11px] text-emerald-300/80 uppercase tracking-wider font-medium">Portal Pengurus</span>
+        </div>
+      </div>
+      <div class="px-4 py-3"><span class="text-[11px] text-emerald-300/60 uppercase px-1 tracking-wider font-semibold">Monitoring</span></div>
+      <nav class="px-3">
+        <a href="{{ route('pengurus.dashboard') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('pengurus.dashboard') ? 'bg-[#0b5e35] text-white font-medium border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }}">
+          <span class="material-symbols-outlined text-[20px]">space_dashboard</span>
+          <span class="text-sm">Dashboard & Laporan</span>
+        </a>
+      </nav>
+    </div>
+    <div class="p-4 border-t border-emerald-950/60">
+      <div class="text-[11px] text-emerald-100/60 text-center mb-3">Akses hanya untuk melihat ringkasan.</div>
+      <form action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button type="submit" class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors text-sm font-semibold">
+          <span class="material-symbols-outlined text-[18px]">logout</span>
+          <span>Keluar Aplikasi</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="lg:pl-64 flex flex-col min-h-screen">
+    <header class="sticky top-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-30 flex items-center justify-between px-4 lg:px-6">
+      <div class="flex items-center gap-3">
+        <button @click="sidebarOpen = true" class="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+        <div class="flex items-center gap-2 text-sm text-slate-500">
+          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg">@yield('header_title')</span>
+          <span class="hidden sm:inline">/</span>
+          <span class="hidden sm:inline">@yield('header_subtitle')</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-slate-800 font-semibold hidden sm:block">{{ Auth::user()->name ?? 'Pengurus' }}</span>
+        <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-[#0b5e35] font-bold border border-emerald-200">
+          {{ strtoupper(substr(Auth::user()->name ?? 'P', 0, 1)) }}
+        </div>
+      </div>
+    </header>
+    <main class="flex-1 w-full px-4 lg:px-6 py-5 lg:py-6 flex flex-col gap-4">
+      @yield('content')
+    </main>
+  </div>
+  @stack('scripts')
+  @include('components.toast')
+  <script>
+    window.addEventListener('load', function () {
+      const skeleton = document.getElementById('global-skeleton');
+      if (!skeleton) return;
+      skeleton.style.transition = 'opacity 0.4s ease';
+      skeleton.style.opacity = '0';
+      setTimeout(() => skeleton.remove(), 400);
+    });
+  </script>
+</body>
+</html>

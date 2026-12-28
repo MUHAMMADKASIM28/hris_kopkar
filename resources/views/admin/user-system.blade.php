@@ -2,15 +2,15 @@
 
 @section('title', 'Akun Fungsional - HRIS')
 @section('header_title', 'Sistem Akses')
-@section('header_subtitle', 'Akun HR & Admin')
+@section('header_subtitle', 'Akun Sistem')
 
 @section('content')
   {{-- Grup Header & Tab (Dibuat rapat) --}}
   <div class="flex flex-col gap-2 mb-2">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold">Akun Fungsional (HR & Admin)</h1>
-        <p class="text-sm text-slate-500 mt-1">Akun khusus untuk mengelola sistem. Tidak terikat pada absensi karyawan.</p>
+        <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold">Akun Fungsional (Super Admin, Admin HR & Pengurus)</h1>
+        <p class="text-sm text-slate-500 mt-1">Akun khusus untuk akses sistem. Pengurus hanya mendapat akses baca pada ringkasan dan laporan.</p>
       </div>
       <button type="button" onclick="toggleModal('modal-tambah-sistem')" class="flex items-center gap-1.5 px-4 h-9 rounded-md bg-[#0b5e35] hover:bg-[#004424] text-white font-medium text-sm">
         <span class="material-symbols-outlined text-[18px]">person_add</span>
@@ -34,7 +34,7 @@
     :per-page="10"
     search-placeholder="Cari nama akun atau email..."
     :filters="[
-        ['field' => 'role', 'placeholder' => 'Semua Role', 'options' => ['admin' => 'Administrator', 'hr' => 'HR Manager']]
+        ['field' => 'role', 'placeholder' => 'Semua Role', 'options' => ['admin' => 'Super Admin', 'hr' => 'Admin HR', 'pengurus' => 'Pengurus']]
     ]"
   >
     <x-slot:header>
@@ -55,11 +55,15 @@
         <td class="p-4">
           @if($user->role === 'admin')
             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-50 text-red-700 text-[11px] font-bold border border-red-200">
-              <span class="material-symbols-outlined text-[14px]">shield_person</span> ADMIN
+              <span class="material-symbols-outlined text-[14px]">shield_person</span> SUPER ADMIN
+            </span>
+          @elseif($user->role === 'hr')
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-200">
+              <span class="material-symbols-outlined text-[14px]">support_agent</span> ADMIN HR
             </span>
           @else
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-200">
-              <span class="material-symbols-outlined text-[14px]">support_agent</span> HR MANAGER
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 text-[11px] font-bold border border-amber-200">
+              <span class="material-symbols-outlined text-[14px]">visibility</span> PENGURUS
             </span>
           @endif
         </td>
@@ -93,14 +97,14 @@
       <div class="bg-[#063826] px-6 py-4 border-b border-emerald-950 flex justify-between items-center">
         <div class="flex items-center gap-2 text-white">
           <span class="material-symbols-outlined">admin_panel_settings</span>
-          <h3 class="font-bold text-lg">Buat Akun Fungsional</h3>
+          <h3 class="font-bold text-lg">Buat Akun Sistem</h3>
         </div>
         <button type="button" onclick="toggleModal('modal-tambah-sistem')" class="text-emerald-200 hover:text-white"><span class="material-symbols-outlined">close</span></button>
       </div>
       <form action="{{ route('admin.users.system.store') }}" method="POST" class="p-6 space-y-4">
         @csrf
         <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 mb-2">
-            <p class="text-[11px] text-blue-800 leading-relaxed">Akun ini bersifat fungsional. Jika staf HR diganti, cukup alihkan email dan password akun ini ke staf baru tersebut.</p>
+            <p class="text-[11px] text-blue-800 leading-relaxed">Pilih akses sesuai tugas. Pengurus hanya dapat melihat ringkasan dan laporan, tanpa akses mengubah data atau memproses persetujuan.</p>
         </div>
         
         {{-- Input Nama --}}
@@ -136,7 +140,7 @@
               required 
               placeholder="-- Pilih Role --" 
               :value="old('role')"
-              :options="['hr' => 'HR Manager', 'admin' => 'Administrator']" 
+              :options="['admin' => 'Super Admin', 'hr' => 'Admin HR', 'pengurus' => 'Pengurus']" 
               class="font-bold"
           />
           @error('role')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror

@@ -107,15 +107,12 @@ class AuthController extends Controller
     // --- Fungsi Bantuan Internal (Private) ---
     private function redirectBerdasarkanRole()
     {
-        $role = Auth::user()->role;
-        
-        if ($role === 'admin') {
-            return redirect('/admin/dashboard');
-        } elseif ($role === 'hr') {
-            return redirect('/hr/dashboard');
-        }
-        
-        // Default untuk pegawai
-        return redirect('/karyawan/dashboard');
+        return match (Auth::user()->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'hr' => redirect()->route('hr.dashboard'),
+            'pengurus' => redirect()->route('pengurus.dashboard'),
+            'karyawan' => redirect()->route('karyawan.dashboard'),
+            default => abort(403, 'Role akun tidak dikenali.'),
+        };
     }
 }

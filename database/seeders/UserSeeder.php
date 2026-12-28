@@ -35,7 +35,16 @@ class UserSeeder extends Seeder
             'must_change_password' => true,
         ]);
 
-        // 3. Akun Pegawai (Skenario password default)
+        // 3. Akun Pengurus (akses baca ringkasan dan laporan)
+        User::create([
+            'name' => 'Pengurus Koperasi',
+            'email' => 'pengurus@hris.com',
+            'password' => Hash::make('password123'),
+            'role' => 'pengurus',
+            'must_change_password' => true,
+        ]);
+
+        // 4. Akun Pegawai (Skenario password default)
         User::create([
             'name' => 'Pegawai Kasim',
             'email' => 'kasim@hris.com',

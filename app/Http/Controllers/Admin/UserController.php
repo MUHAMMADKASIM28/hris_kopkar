@@ -86,8 +86,8 @@ class UserController extends Controller
      */
     public function systemUsers()
     {
-        // Hanya ambil user yang role-nya hr atau admin
-        $users = User::whereIn('role', ['admin', 'hr'])
+        // Akun sistem: Super Admin, Admin HR, dan Pengurus.
+        $users = User::whereIn('role', ['admin', 'hr', 'pengurus'])
             ->orderBy('role', 'asc')
             ->get();
 
@@ -103,7 +103,7 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'role'     => 'required|in:admin,hr',
+            'role'     => 'required|in:admin,hr,pengurus',
         ]);
 
         User::create([
@@ -124,7 +124,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        if (!in_array($user->role, ['admin', 'hr'], true)) {
+        if (!in_array($user->role, ['admin', 'hr', 'pengurus'], true)) {
             return back()->with('error', 'Akun karyawan tidak dapat dihapus melalui menu akun fungsional.');
         }
 

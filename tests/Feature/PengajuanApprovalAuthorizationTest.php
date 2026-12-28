@@ -152,6 +152,33 @@ class PengajuanApprovalAuthorizationTest extends TestCase
         $this->assertEquals($approvedAt, $pengajuan->fresh()->approved_at);
     }
 
+    public function test_pengurus_cannot_approve_or_reject_pengajuan(): void
+    {
+        [, $karyawan] = $this->employee();
+        $pengurus = User::factory()->create([
+            'role' => 'pengurus',
+            'must_change_password' => false,
+        ]);
+        $pengajuan = $this->pendingPengajuan($karyawan->id);
+
+        $this->actingAs($pengurus)
+            ->post(route('hr.pengajuan.approve', $pengajuan->id))
+            ->assertForbidden();
+
+        $this->actingAs($pengurus)
+            ->post(route('hr.pengajuan.reject', $pengajuan->id), [
+                'catatan_hr' => 'Tidak berwenang',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('pengajuans', [
+            'id' => $pengajuan->id,
+            'status' => 'menunggu',
+            'approved_by' => null,
+            'approved_at' => null,
+        ]);
+    }
+
     public function test_non_hr_cannot_approve_or_reject_pengajuan(): void
     {
         [, $karyawan] = $this->employee();

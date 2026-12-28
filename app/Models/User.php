@@ -73,6 +73,11 @@ class User extends Authenticatable
         return $this->role === 'hr';
     }
 
+    public function isPengurus(): bool
+    {
+        return $this->role === 'pengurus';
+    }
+
     public function isKaryawan(): bool
     {
         return $this->role === 'karyawan';

@@ -16,8 +16,8 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
 
-            // Role standar: hanya 3 — admin, hr, karyawan
-            $table->enum('role', ['admin', 'hr', 'karyawan'])->default('karyawan');
+            // Empat role aplikasi: Super Admin, Admin HR, Pengurus, dan Karyawan.
+            $table->enum('role', ['admin', 'hr', 'pengurus', 'karyawan'])->default('karyawan');
 
             $table->boolean('must_change_password')->default(true);
             $table->timestamp('last_login_at')->nullable();
