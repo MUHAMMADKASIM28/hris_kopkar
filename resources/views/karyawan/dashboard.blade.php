@@ -74,13 +74,13 @@
             </span>
         </div>
 
-        <div class="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div class="px-5 py-5 sm:px-6">
+        <div class="grid grid-cols-2 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div class="order-1 px-5 py-5 sm:px-6">
                 <p class="text-xs font-medium text-slate-500">Jam masuk</p>
                 <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ $sudahMasuk ? $formatJam($absenHariIni->jam_masuk) : '—:—' }}</p>
                 <p class="mt-1 text-xs text-slate-500">{{ $sudahMasuk ? 'Tercatat hari ini' : 'Belum tercatat' }}</p>
             </div>
-            <div class="px-5 py-5 sm:px-6">
+            <div class="order-3 col-span-2 px-5 py-5 sm:order-2 sm:col-span-1 sm:px-6">
                 <p class="text-xs font-medium text-slate-500">Jadwal shift</p>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
                     @if($shiftHariIni) {{ $formatJam($shiftHariIni->jam_masuk) }} – {{ $formatJam($shiftHariIni->jam_pulang) }}
@@ -88,7 +88,7 @@
                 </p>
                 <p class="mt-1 text-xs text-slate-500">{{ $shiftHariIni?->nama_shift ?? 'Shift ditentukan saat check-in' }}</p>
             </div>
-            <div class="px-5 py-5 sm:px-6">
+            <div class="order-2 px-5 py-5 sm:order-3 sm:px-6">
                 <p class="text-xs font-medium text-slate-500">Jam pulang</p>
                 <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ $sudahPulang ? $formatJam($absenHariIni->jam_pulang) : '—:—' }}</p>
                 <p class="mt-1 text-xs text-slate-500">{{ $sudahPulang ? 'Check-out tercatat' : 'Belum check-out' }}</p>
