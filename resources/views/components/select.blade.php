@@ -39,7 +39,7 @@
 
     {{-- Trigger --}}
     <button type="button" data-select-trigger
-        class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] focus:border-[#0b5e35] outline-none text-sm bg-white flex items-center justify-between gap-2 text-left transition-colors hover:border-slate-400 disabled:opacity-60 disabled:bg-slate-50 disabled:cursor-not-allowed">
+        class="ui-control ui-select-trigger w-full h-[42px] px-3 text-sm bg-white hover:border-slate-400 disabled:opacity-60 disabled:bg-slate-50 disabled:cursor-not-allowed">
         <span data-select-value class="truncate text-slate-400">{{ $placeholder }}</span>
         <span class="material-symbols-outlined text-slate-400 text-[18px] transition-transform duration-150"
               data-select-arrow>expand_more</span>
@@ -47,7 +47,7 @@
 
     {{-- Dropdown panel (fixed supaya tidak ke-clip modal overflow) --}}
     <div data-select-content
-        class="hidden fixed z-[9999] bg-white border border-slate-200 rounded-lg shadow-xl max-h-64 overflow-y-auto p-1">
+        class="ui-select-panel hidden fixed z-[9999] max-h-64 overflow-y-auto p-1">
         <div class="py-1">
             @forelse($normalized as $opt)
                 <button type="button" data-select-item data-value="{{ $opt['value'] }}"
@@ -152,9 +152,13 @@
                 }
             });
             const rect = trigger.getBoundingClientRect();
-            content.style.top      = (rect.bottom + 4) + 'px';
-            content.style.left     = rect.left + 'px';
-            content.style.minWidth = rect.width + 'px';
+            const viewportPadding = 8;
+            const panelWidth = Math.min(rect.width, window.innerWidth - (viewportPadding * 2));
+            const panelLeft = Math.max(viewportPadding, Math.min(rect.left, window.innerWidth - panelWidth - viewportPadding));
+            content.style.top = (rect.bottom + 4) + 'px';
+            content.style.left = panelLeft + 'px';
+            content.style.minWidth = panelWidth + 'px';
+            content.style.maxWidth = 'calc(100vw - 16px)';
             content.classList.remove('hidden');
             wrapper.dataset.selectOpen = '1';
             if (arrow) arrow.style.transform = 'rotate(180deg)';

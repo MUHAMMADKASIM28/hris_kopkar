@@ -8,52 +8,10 @@
     $uniqueId = 'dt-' . uniqid();
 @endphp
 
-<style>
-    [data-dt-wrapper] table > thead { background-color: #0b5e35; }
-    [data-dt-wrapper] table > thead > tr { background-color: transparent; border-bottom: 0; }
-    [data-dt-wrapper] table > thead > tr > th {
-        color: #ffffff;
-        font-weight: 700;
-        text-transform: uppercase;
-        font-size: 11px;
-        letter-spacing: 0.05em;
-        padding-top: 14px;
-        padding-bottom: 14px;
-        transition: background-color 0.2s ease;
-    }
-
-    /* Header Sortable */
-    [data-dt-wrapper] th.sortable {
-        cursor: pointer;
-        user-select: none;
-    }
-    [data-dt-wrapper] th.sortable:hover {
-        background-color: #094d2b !important;
-    }
-    [data-dt-wrapper] th.sortable .sort-icon {
-        opacity: 0.4;
-        font-size: 14px;
-        transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    [data-dt-wrapper] th.sortable:hover .sort-icon {
-        opacity: 1;
-    }
-    [data-dt-wrapper] th.sort-asc .sort-icon,
-    [data-dt-wrapper] th.sort-desc .sort-icon {
-        opacity: 1;
-        color: #a7f3d0;
-    }
-    [data-dt-wrapper] th.sort-asc .sort-icon { transform: rotate(0deg); }
-    [data-dt-wrapper] th.sort-desc .sort-icon { transform: rotate(180deg); }
-
-    [data-dt-reset] { transition: all 0.15s ease; }
-    [data-dt-reset]:active { transform: scale(0.95); }
-</style>
-
 <div class="space-y-3" data-dt-wrapper="{{ $uniqueId }}" data-dt-per-page="{{ $perPage }}">
     {{-- FILTER BAR --}}
-    <div class="flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <div class="flex-1 min-w-[240px]">
+    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200">
+        <div class="w-full sm:flex-1 sm:min-w-[240px]">
             <div class="relative">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
                 <input type="text" data-dt-search="{{ $uniqueId }}" placeholder="{{ $searchPlaceholder }}" class="w-full h-10 pl-10 pr-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] focus:border-[#0b5e35] outline-none text-sm">
@@ -61,20 +19,21 @@
         </div>
 
         @foreach($filters as $filter)
-            <div class="min-w-[170px]">
+            <div class="w-full sm:w-auto sm:min-w-[170px]">
                 <x-select :data-dt-filter="$uniqueId" :data-dt-field="$filter['field']" :placeholder="$filter['placeholder'] ?? 'Semua'" :options="$filter['options']" />
             </div>
         @endforeach
 
-        <button type="button" data-dt-reset="{{ $uniqueId }}" class="hidden h-10 px-4 inline-flex items-center gap-1.5 text-sm font-bold text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm">
+        <button type="button" data-dt-reset="{{ $uniqueId }}" class="hidden w-full sm:w-auto h-10 px-4 justify-center inline-flex items-center gap-1.5 text-sm font-bold text-white bg-red-500 hover:bg-red-600 rounded-lg shadow-sm">
             <span class="material-symbols-outlined text-[16px]">close</span> Reset
         </button>
     </div>
 
     {{-- TABLE --}}
-    <div class="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
+    <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <p class="ui-table-hint px-3 pt-3 sm:hidden"><span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span> Geser tabel ke samping untuk melihat semua kolom</p>
+        <div class="ui-table-scroll overflow-x-auto" role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
+            <table class="w-full min-w-[44rem] sm:min-w-full text-sm text-left">
                 {{ $header }}
                 <tbody data-dt-body="{{ $uniqueId }}" class="[&_tr:last-child]:border-0">
                     {{ $slot }}

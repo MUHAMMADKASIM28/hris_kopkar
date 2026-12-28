@@ -1,8 +1,8 @@
 {{-- Global Confirm Dialog --}}
 <div id="global-confirm-modal" class="opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity duration-300">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform scale-95 transition-transform duration-300" id="global-confirm-box">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden transform scale-95 transition-transform duration-300" id="global-confirm-box">
         
-        <div class="p-6 text-center">
+        <div class="p-5 sm:p-6 text-center">
             {{-- Ikon (Akan berubah warna sesuai tipe) --}}
             <div id="global-confirm-icon-bg" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border-[6px]">
                 <span id="global-confirm-icon" class="material-symbols-outlined text-3xl">help</span>
@@ -13,11 +13,11 @@
             <p id="global-confirm-message" class="text-sm text-slate-500 mb-6">Apakah Anda yakin?</p>
             
             {{-- Tombol --}}
-            <div class="flex items-center justify-center gap-3">
-                <button type="button" onclick="closeConfirm()" class="px-4 py-2.5 w-full rounded-lg bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-colors">
+            <div class="flex flex-col-reverse sm:flex-row items-stretch justify-center gap-2 sm:gap-3">
+                <button type="button" onclick="closeConfirm()" class="ui-btn ui-btn--secondary w-full">
                     Batal
                 </button>
-                <button type="button" id="global-confirm-btn" onclick="executeConfirm()" class="px-4 py-2.5 w-full rounded-lg text-white font-bold shadow-md transition-colors">
+                <button type="button" id="global-confirm-btn" onclick="executeConfirm()" class="ui-btn ui-btn--primary w-full">
                     Ya, Lanjutkan
                 </button>
             </div>
@@ -64,16 +64,16 @@
             let colorClass = '';
             if (type === 'danger') {
                 iconBg.className = 'w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border-[6px] bg-red-50 border-red-100 text-red-600';
-                btn.className = 'px-4 py-2.5 w-full rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold shadow-md transition-colors';
+                btn.className = 'ui-btn w-full bg-red-600 hover:bg-red-700 text-white';
                 iconEl.textContent = 'delete_forever';
             } else if (type === 'success') {
                 iconBg.className = 'w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border-[6px] bg-emerald-50 border-emerald-100 text-emerald-600';
-                btn.className = 'px-4 py-2.5 w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition-colors';
+                btn.className = 'ui-btn ui-btn--primary w-full';
                 iconEl.textContent = 'check_circle';
             } else {
                 // Default Warning
                 iconBg.className = 'w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border-[6px] bg-amber-50 border-amber-100 text-amber-600';
-                btn.className = 'px-4 py-2.5 w-full rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-md transition-colors';
+                btn.className = 'ui-btn w-full bg-amber-500 hover:bg-amber-600 text-white';
                 iconEl.textContent = 'warning';
             }
 

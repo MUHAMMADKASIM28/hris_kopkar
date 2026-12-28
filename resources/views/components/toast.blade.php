@@ -5,7 +5,7 @@
 {{-- ============================================================ --}}
 
 <div id="toast-container"
-     class="fixed top-4 right-4 z-[9999] flex flex-col gap-3 pointer-events-none max-w-md"></div>
+     class="fixed top-3 right-3 z-[9999] flex flex-col gap-2 pointer-events-none w-auto sm:w-96 max-w-[calc(100vw-1.5rem)]"></div>
 
 <script>
     (function() {
@@ -84,22 +84,40 @@
             const toast = document.createElement('div');
             toast.className = 'pointer-events-auto transform translate-x-full opacity-0 transition-all duration-300 ease-out';
 
-            toast.innerHTML = `
-                <div class="bg-white ${config.borderColor} border rounded-xl shadow-lg p-4 min-w-[320px] flex items-start gap-3 backdrop-blur-sm">
-                    <div class="${config.iconBg} rounded-lg w-9 h-9 flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined ${config.iconColor} text-[20px]">${config.icon}</span>
-                    </div>
-                    <div class="flex-1 min-w-0 pt-0.5">
-                        <div class="font-bold ${config.titleColor} text-sm leading-tight">${finalTitle}</div>
-                        ${description ? `<div class="text-xs text-slate-500 mt-1 leading-relaxed break-words">${description}</div>` : ''}
-                    </div>
-                    <button type="button"
-                            class="text-slate-400 hover:text-slate-600 transition-colors shrink-0 -mt-1 -mr-1 p-1"
-                            onclick="this.closest('.pointer-events-auto').__removeToast()">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-            `;
+            const card = document.createElement('div');
+            card.className = 'bg-white ' + config.borderColor + ' border rounded-xl shadow-lg p-3 sm:p-4 w-full min-w-0 flex items-start gap-3';
+
+            const iconWrap = document.createElement('div');
+            iconWrap.className = config.iconBg + ' rounded-lg w-9 h-9 flex items-center justify-center shrink-0';
+            const icon = document.createElement('span');
+            icon.className = 'material-symbols-outlined ' + config.iconColor + ' text-[20px]';
+            icon.textContent = config.icon;
+            icon.setAttribute('aria-hidden', 'true');
+            iconWrap.appendChild(icon);
+
+            const body = document.createElement('div');
+            body.className = 'flex-1 min-w-0 pt-0.5';
+            const titleEl = document.createElement('div');
+            titleEl.className = 'font-bold ' + config.titleColor + ' text-sm leading-tight break-words';
+            titleEl.textContent = finalTitle;
+            body.appendChild(titleEl);
+
+            if (description) {
+                const descriptionEl = document.createElement('div');
+                descriptionEl.className = 'text-xs text-slate-500 mt-1 leading-relaxed break-words';
+                descriptionEl.textContent = description;
+                body.appendChild(descriptionEl);
+            }
+
+            const closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.className = 'text-slate-400 hover:text-slate-600 transition-colors shrink-0 -mt-1 -mr-1 p-1';
+            closeButton.setAttribute('aria-label', 'Tutup notifikasi');
+            closeButton.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>';
+            closeButton.addEventListener('click', () => toast.__removeToast());
+
+            card.append(iconWrap, body, closeButton);
+            toast.appendChild(card);
 
             // Fungsi close
             toast.__removeToast = function() {
