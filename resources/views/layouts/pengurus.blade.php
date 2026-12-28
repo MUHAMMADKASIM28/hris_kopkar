@@ -42,7 +42,6 @@
       </nav>
     </div>
     <div class="p-4 border-t border-emerald-950/60">
-      <div class="text-[11px] text-emerald-100/60 text-center mb-3">Akses hanya untuk melihat ringkasan.</div>
       <form action="{{ route('logout') }}" method="POST">
         @csrf
         <button type="submit" class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors text-sm font-semibold">
