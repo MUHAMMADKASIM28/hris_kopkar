@@ -38,7 +38,7 @@
   <!-- SIDEBAR KARYAWAN (Responsive Drawer) -->
   <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
          class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
-    <div class="min-h-0 flex-1 flex flex-col overflow-y-auto">
+    <div class="flex flex-col">
       <div class="h-16 lg:h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
         <div class="h-10 w-10 lg:h-11 lg:w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
             <img src="{{ asset('images/logo_kopkar.png') }}" alt="Logo" class="h-full w-full object-contain">
@@ -182,30 +182,34 @@
         }
     });
 
-        // Skeleton awal disembunyikan setelah halaman siap dan dipakai ulang saat submit.
-    window.addEventListener('load', function () {
+        // Skeleton Loading Logic
+    window.addEventListener('load', function() {
         const skeleton = document.getElementById('global-skeleton');
-        if (!skeleton) return;
-        skeleton.style.transition = 'opacity 0.3s ease';
-        skeleton.style.opacity = '0';
-        setTimeout(() => { skeleton.style.display = 'none'; }, 300);
+        if (skeleton) {
+            // Tambahkan efek fade out
+            skeleton.style.transition = 'opacity 0.4s ease';
+            skeleton.style.opacity = '0';
+            
+            // Hapus elemen setelah transisi selesai
+            setTimeout(() => {
+                skeleton.remove();
+            }, 400);
+        }
     });
 
-    // Skeleton tampil kembali saat form valid dikirim.
-    document.addEventListener('submit', function (e) {
-        const form = e.target;
-        if (!(form instanceof HTMLFormElement)) return;
-        if (form.action.includes('logout')) return;
+        // Tampilkan Skeleton saat pindah halaman / submit form
+    document.addEventListener('submit', function(e) {
+        // Jangan tampilkan jika form logout
+        if(e.target.action.includes('logout')) return;
 
-        const skeleton = document.getElementById('global-skeleton');
-        if (!skeleton) return;
-
-        skeleton.style.transition = 'none';
-        skeleton.style.display = 'flex';
-        skeleton.style.opacity = '1';
-        requestAnimationFrame(() => {
-            skeleton.style.transition = 'opacity 0.2s ease';
-        });
+        const skeletonHtml = document.getElementById('global-skeleton-template').innerHTML;
+        const div = document.createElement('div');
+        div.id = 'global-skeleton';
+        div.className = 'fixed inset-0 z-[99999] bg-slate-50 flex';
+        div.innerHTML = skeletonHtml;
+        
+        // Kita hanya menampilkan versi kontennya saja (tanpa sidebar) agar tidak berat
+        // (Bisa disesuaikan dengan menambahkan template lain)
     });
   </script>
 </body>

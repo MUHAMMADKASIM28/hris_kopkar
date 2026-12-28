@@ -222,6 +222,14 @@
         setTimeout(() => { skeleton.style.display = 'none'; }, 300);
     });
 
+    window.addEventListener('load', function () {
+        const skeleton = document.getElementById('global-skeleton');
+        if (!skeleton) return;
+        skeleton.style.transition = 'opacity 0.3s ease';
+        skeleton.style.opacity = '0';
+        setTimeout(() => { skeleton.style.display = 'none'; }, 300);
+    });
+
     // Skeleton tampil kembali saat form valid dikirim.
     document.addEventListener('submit', function (e) {
         const form = e.target;
