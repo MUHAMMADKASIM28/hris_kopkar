@@ -48,6 +48,44 @@ class DashboardController extends Controller
             ? min(100, (int) round(($kpiSelesai / $totalKaryawan) * 100))
             : 0;
 
+        // Data agregat grafik dashboard, mengikuti visualisasi pada dashboard HR.
+        $semuaKaryawan = Karyawan::with('unitKerja.divisi')->where('is_active', true)->get();
+
+        $komposisiDivisi = $semuaKaryawan->groupBy(function ($karyawan) {
+            return $karyawan->unitKerja->divisi->nama_divisi ?? 'Lainnya';
+        })->map->count();
+
+        $komposisiUnit = $semuaKaryawan->groupBy(function ($karyawan) {
+            return $karyawan->unitKerja->nama_unit ?? 'Tidak disebutkan';
+        })->map->count()->sortDesc()->take(7);
+
+        $komposisiGender = $semuaKaryawan->groupBy(function ($karyawan) {
+            return $karyawan->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan';
+        })->map->count();
+
+        $komposisiPendidikan = $semuaKaryawan->groupBy(function ($karyawan) {
+            return $karyawan->jenjang_pendidikan ?? 'Tidak Disebutkan';
+        })->map->count();
+
+        $komposisiUmur = [
+            '< 25 Tahun' => 0,
+            '25-34 Tahun' => 0,
+            '35-44 Tahun' => 0,
+            '45-54 Tahun' => 0,
+            '≥ 55 Tahun' => 0,
+        ];
+
+        foreach ($semuaKaryawan as $karyawan) {
+            if ($karyawan->tanggal_lahir) {
+                $umur = \\Carbon\\Carbon::parse($karyawan->tanggal_lahir)->age;
+                if ($umur < 25) $komposisiUmur['< 25 Tahun']++;
+                elseif ($umur <= 34) $komposisiUmur['25-34 Tahun']++;
+                elseif ($umur <= 44) $komposisiUmur['35-44 Tahun']++;
+                elseif ($umur <= 54) $komposisiUmur['45-54 Tahun']++;
+                else $komposisiUmur['≥ 55 Tahun']++;
+            }
+        }
+
         $komposisiStatus = Karyawan::where('is_active', true)
             ->selectRaw("COALESCE(status_karyawan, 'Tidak disebutkan') as label, COUNT(*) as total")
             ->groupBy('status_karyawan')
@@ -67,6 +105,11 @@ class DashboardController extends Controller
             'persentaseKpi' => $persentaseKpi,
             'periode' => $periode,
             'komposisiStatus' => $komposisiStatus,
+            'komposisiDivisi' => $komposisiDivisi,
+            'komposisiUnit' => $komposisiUnit,
+            'komposisiGender' => $komposisiGender,
+            'komposisiPendidikan' => $komposisiPendidikan,
+            'komposisiUmur' => $komposisiUmur,
         ]);
     }
 }
