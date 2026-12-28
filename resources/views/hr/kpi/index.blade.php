@@ -83,8 +83,8 @@
     </div>
 </div>
 
-              <div class="overflow-auto flex-1">
-                  <table class="w-full text-sm text-left">
+              <div class="ui-table-scroll overflow-auto flex-1" data-scroll-hint role="region" aria-label="Tabel indikator KPI. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
+                  <table class="ui-data-table w-full text-sm text-left">
                       <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider sticky top-0 z-10">
                           <tr>
                               <th class="py-3 px-4 font-bold">Indikator KPI</th>

@@ -33,7 +33,7 @@
     <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <p class="ui-table-hint px-3 pt-3 sm:hidden"><span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span> Geser tabel ke samping untuk melihat semua kolom</p>
         <div class="ui-table-scroll overflow-x-auto" role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
-            <table class="w-full text-sm text-left">
+            <table class="ui-data-table w-full text-sm text-left">
                 {{ $header }}
                 <tbody data-dt-body="{{ $uniqueId }}" class="[&_tr:last-child]:border-0">
                     {{ $slot }}

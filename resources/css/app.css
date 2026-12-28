@@ -251,3 +251,59 @@ body.font-sans {
     .ui-table-hint { display: flex; }
     .ui-toast-container { width: auto; }
 }
+
+
+/* Baseline for native form controls, including controls in older Blade forms. */
+form input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='range']),
+form select:not(.sr-only),
+form textarea {
+    min-height: 2.625rem;
+    border-radius: var(--hris-radius-control);
+    font-family: inherit;
+}
+form input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='range']):focus,
+form select:not(.sr-only):focus,
+form textarea:focus {
+    outline: none;
+    border-color: var(--hris-primary);
+    box-shadow: 0 0 0 3px rgb(11 94 53 / 0.12);
+}
+
+.ui-data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+    text-align: left;
+}
+.ui-data-table thead th {
+    padding: 0.875rem 1rem;
+    background: var(--hris-primary);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.ui-data-table tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+.ui-data-table tbody tr:hover { background: #f8fafc; }
+.ui-data-table tbody tr:last-child td { border-bottom: 0; }
+.ui-data-table tfoot td { background: #f8fafc; }
+.ui-table-scroll[data-scroll-hint]::before {
+    display: none;
+    content: 'Geser tabel ke samping untuk melihat kolom lainnya';
+    padding: 0.75rem 0.75rem 0.25rem;
+    color: var(--hris-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+@media (max-width: 639px) {
+    .ui-table-scroll .ui-data-table { min-width: 44rem; }
+    .ui-table-scroll[data-scroll-hint]::before { display: block; }
+}

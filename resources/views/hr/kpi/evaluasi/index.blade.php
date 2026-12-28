@@ -51,8 +51,8 @@
 
   {{-- Tabel Karyawan --}}
   <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
+      <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
+        <table class="ui-data-table w-full text-sm text-left">
           <thead>
             <tr class="bg-[#0b5e35] text-white text-[11px] uppercase tracking-wider border-b border-[#0b5e35]">
               <th class="py-3.5 px-4 font-bold">Karyawan</th>
