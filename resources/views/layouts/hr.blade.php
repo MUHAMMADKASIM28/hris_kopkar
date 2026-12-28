@@ -70,7 +70,7 @@
         </a>
 
         {{-- Data Karyawan --}}
-        <a href="{{ route('hr.karyawan.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->is('hr/karyawan*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('hr.karyawan.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.karyawan.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">badge</span>
           <span class="text-sm">Data Karyawan</span>
         </a>
@@ -172,7 +172,7 @@
   </div>
 
   <nav aria-label="Navigasi utama mobile" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden"><div class="mx-auto grid max-w-xl grid-cols-4 gap-1">
-      <a href="{{ route('hr.dashboard') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[#0b5e35] {{ request()->routeIs('hr.dashboard') ? 'bg-emerald-50' : '' }}"><span class="material-symbols-outlined text-[21px]">space_dashboard</span><span class="text-[10px] font-semibold">Beranda</span></a>
+      <a href="{{ route('hr.dashboard') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('hr.dashboard') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">space_dashboard</span><span class="text-[10px] font-semibold">Beranda</span></a>
       <a href="{{ route('hr.karyawan.index') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('hr.karyawan.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">groups</span><span class="text-[10px] font-semibold">Karyawan</span></a>
       <a href="{{ route('hr.absensi.index') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('hr.absensi.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">co_present</span><span class="text-[10px] font-semibold">Absensi</span></a>
       <a href="{{ route('hr.pengajuan.index') }}" class="flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 {{ request()->routeIs('hr.pengajuan.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">assignment</span><span class="text-[10px] font-semibold">Pengajuan</span></a>
