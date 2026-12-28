@@ -60,7 +60,7 @@
 
   <!-- SIDEBAR KARYAWAN (Responsive Drawer) -->
   <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
-         class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
+         class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 hidden lg:flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
     <div class="flex flex-col">
       <div class="h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e] shrink-0">
         <div class="h-10 w-10 lg:h-11 lg:w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
@@ -122,7 +122,7 @@
     <header class="sticky top-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-30 flex items-center justify-between px-4 lg:px-6">
       <div class="flex items-center gap-3">
         <!-- Tombol Hamburger (Hanya di HP) -->
-        <button @click="sidebarOpen = true" class="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <button @click="sidebarOpen = true" class="hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
           <span class="material-symbols-outlined text-2xl">menu</span>
         </button>
 
