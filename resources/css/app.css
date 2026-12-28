@@ -307,3 +307,10 @@ form textarea:focus {
     .ui-table-scroll .ui-data-table { min-width: 44rem; }
     .ui-table-scroll[data-scroll-hint]::before { display: block; }
 }
+
+
+/* Shared surface tokens for the standard white card pattern used across views. */
+div[class~="bg-white"][class~="border"][class~="shadow-sm"]:not([class~="p-1"]) {
+    border-radius: var(--hris-radius-card);
+    box-shadow: var(--hris-shadow-card);
+}
