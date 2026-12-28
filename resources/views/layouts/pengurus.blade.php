@@ -86,29 +86,17 @@
         setTimeout(() => { skeleton.style.display = 'none'; }, 300);
     });
 
-    window.addEventListener('load', function () {
-        const skeleton = document.getElementById('global-skeleton');
-        if (!skeleton) return;
-        skeleton.style.transition = 'opacity 0.3s ease';
-        skeleton.style.opacity = '0';
-        setTimeout(() => { skeleton.style.display = 'none'; }, 300);
-    });
-
-    // Skeleton tampil kembali saat form valid dikirim.
+    // Gunakan skeleton yang sama saat form valid dikirim; tidak perlu template/clone.
     document.addEventListener('submit', function (e) {
         const form = e.target;
-        if (!(form instanceof HTMLFormElement)) return;
-        if (form.action.includes('logout')) return;
-
+        if (!(form instanceof HTMLFormElement) || form.action.includes('logout')) return;
         const skeleton = document.getElementById('global-skeleton');
         if (!skeleton) return;
-
         skeleton.style.transition = 'none';
         skeleton.style.display = 'flex';
         skeleton.style.opacity = '1';
-        requestAnimationFrame(() => {
-            skeleton.style.transition = 'opacity 0.2s ease';
-        });
-    });</script>
+        requestAnimationFrame(() => { skeleton.style.transition = 'opacity 0.2s ease'; });
+    });
+  </script>
 </body>
 </html>

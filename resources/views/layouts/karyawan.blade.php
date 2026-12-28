@@ -183,33 +183,24 @@
     });
 
         // Skeleton Loading Logic
-    window.addEventListener('load', function() {
+    window.addEventListener('load', function () {
         const skeleton = document.getElementById('global-skeleton');
-        if (skeleton) {
-            // Tambahkan efek fade out
-            skeleton.style.transition = 'opacity 0.4s ease';
-            skeleton.style.opacity = '0';
-            
-            // Hapus elemen setelah transisi selesai
-            setTimeout(() => {
-                skeleton.remove();
-            }, 400);
-        }
+        if (!skeleton) return;
+        skeleton.style.transition = 'opacity 0.3s ease';
+        skeleton.style.opacity = '0';
+        setTimeout(() => { skeleton.style.display = 'none'; }, 300);
     });
 
-        // Tampilkan Skeleton saat pindah halaman / submit form
-    document.addEventListener('submit', function(e) {
-        // Jangan tampilkan jika form logout
-        if(e.target.action.includes('logout')) return;
-
-        const skeletonHtml = document.getElementById('global-skeleton-template').innerHTML;
-        const div = document.createElement('div');
-        div.id = 'global-skeleton';
-        div.className = 'fixed inset-0 z-[99999] bg-slate-50 flex';
-        div.innerHTML = skeletonHtml;
-        
-        // Kita hanya menampilkan versi kontennya saja (tanpa sidebar) agar tidak berat
-        // (Bisa disesuaikan dengan menambahkan template lain)
+    // Gunakan skeleton yang sama saat form valid dikirim; tidak perlu template/clone.
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || form.action.includes('logout')) return;
+        const skeleton = document.getElementById('global-skeleton');
+        if (!skeleton) return;
+        skeleton.style.transition = 'none';
+        skeleton.style.display = 'flex';
+        skeleton.style.opacity = '1';
+        requestAnimationFrame(() => { skeleton.style.transition = 'opacity 0.2s ease'; });
     });
   </script>
 </body>

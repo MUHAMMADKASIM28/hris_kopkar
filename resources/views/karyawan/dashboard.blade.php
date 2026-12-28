@@ -15,7 +15,7 @@
 <script>document.body.classList.add('dashboard-page');</script>
 
 {{-- Container Utama: Memaksa tinggi pas layar (dikurangi header) --}}
-<div class="w-full max-w-7xl mx-auto min-h-screen flex flex-col gap-3 pb-4">
+<div class="w-full max-w-7xl mx-auto min-h-[calc(100dvh-4rem)] flex flex-col gap-3 pb-4">
 
     {{-- CARD ATAS: SAMBUTAN, TANGGAL, JAM & STATUS (Shrink-0 agar tidak mengecil) --}}
     <div class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
@@ -40,14 +40,14 @@
                 <span class="material-symbols-outlined text-slate-400 text-[16px]">schedule</span>
                 <div class="flex items-baseline gap-1">
                     <span id="live-clock" class="font-mono text-sm font-bold text-slate-800 tracking-wider">--.--.--</span>
-                    <span class="text-[9px] font-bold text-slate-500">WITA</span>
+                    <span class="text-[11px] font-bold text-slate-500">WITA</span>
                 </div>
             </div>
 
             @if(isset($pengajuanHariIni) && $pengajuanHariIni)
                 <div class="inline-flex items-center gap-1.5 bg-purple-50 px-2.5 py-1 rounded-md border border-purple-200 w-fit">
                     <span class="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse"></span>
-                    <span class="text-[10px] uppercase tracking-wider font-bold text-purple-700">Sedang {{ $pengajuanHariIni->jenis }}</span>
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-purple-700">Sedang {{ $pengajuanHariIni->jenis }}</span>
                 </div>
             @else
             @endif
@@ -68,25 +68,25 @@
                 
                 <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
                     @if($absenHariIni->status_masuk === 'telat')
-                        <span class="inline-flex items-center gap-1 text-[9px] font-bold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200">
                             <span class="material-symbols-outlined text-[12px]">schedule</span> TELAT {{ $absenHariIni->menit_terlambat }}m
                         </span>
                     @elseif($absenHariIni->status_masuk === 'awal')
-                        <span class="inline-flex items-center gap-1 text-[9px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
                             <span class="material-symbols-outlined text-[12px]">bolt</span> AWAL {{ abs($absenHariIni->menit_terlambat) }}m
                         </span>
                     @else
-                        <span class="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                             <span class="material-symbols-outlined text-[12px]">check_circle</span> TEPAT
                         </span>
                     @endif
 
                     @if($absenHariIni->status_lokasi_masuk === 'luar_radius')
-                        <span class="inline-flex items-center gap-1 text-[9px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
                             <span class="material-symbols-outlined text-[12px]">wrong_location</span> Luar ({{ number_format($absenHariIni->jarak_masuk ?? 0, 0, ',', '.') }}m)
                         </span>
                     @elseif($absenHariIni->status_lokasi_masuk === 'valid')
-                        <span class="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                             <span class="material-symbols-outlined text-[12px]">my_location</span> Valid
                         </span>
                     @endif
@@ -158,7 +158,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-slate-800 text-xs">Buat Pengajuan</h3>
-                    <p class="text-[10px] text-slate-500">Ajukan Izin, Sakit, atau Cuti.</p>
+                    <p class="text-[11px] text-slate-500">Ajukan Izin, Sakit, atau Cuti.</p>
                 </div>
             </div>
             <span class="material-symbols-outlined text-slate-300 group-hover:text-purple-500 transition-colors text-[18px]">chevron_right</span>
@@ -172,7 +172,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-slate-800 text-xs">Riwayat Pengajuan</h3>
-                    <p class="text-[10px] text-slate-500">Pantau status pengajuan Anda.</p>
+                    <p class="text-[11px] text-slate-500">Pantau status pengajuan Anda.</p>
                 </div>
             </div>
             <span class="material-symbols-outlined text-slate-300 group-hover:text-blue-500 transition-colors text-[18px]">chevron_right</span>
