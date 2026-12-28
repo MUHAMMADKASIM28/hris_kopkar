@@ -135,7 +135,16 @@
   <div class="min-w-0 lg:pl-64 flex flex-col min-h-screen">
     <!-- HEADER ATAS -->
     <header class="sticky top-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-30 flex items-center justify-between gap-3 px-4 lg:px-6">
-<div class="relative flex shrink-0 items-center gap-2 sm:gap-3" x-data="{ accountMenuOpen: false }">
+      <div class="flex min-w-0 items-center gap-2 sm:gap-4">
+        <button type="button" @click="sidebarOpen = true" class="lg:hidden shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-slate-100" aria-label="Buka menu"><span class="material-symbols-outlined text-2xl">menu</span></button>
+        <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
+          <span class="truncate font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base sm:text-lg">@yield('header_title')</span>
+          <span class="hidden sm:inline">/</span>
+          <span class="hidden sm:inline truncate">@yield('header_subtitle')</span>
+        </div>
+      </div>
+
+      <div class="relative flex shrink-0 items-center gap-2 sm:gap-3" x-data="{ accountMenuOpen: false }">
         
         <button type="button" @click="accountMenuOpen = !accountMenuOpen" @keydown.escape.window="accountMenuOpen = false" :aria-expanded="accountMenuOpen.toString()" aria-haspopup="true" class="flex min-w-0 items-center gap-2 rounded-xl border border-transparent py-1 pl-2 pr-1.5 text-left transition hover:border-slate-200 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
           <span class="hidden max-w-40 truncate text-sm font-semibold text-slate-800 sm:block">{{ Auth::user()->name ?? 'Pengguna' }}</span>

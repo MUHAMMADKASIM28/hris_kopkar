@@ -69,7 +69,6 @@ Route::middleware(['auth', 'force.password'])->group(function () {
             'pengurus' => 'layouts.pengurus',
             default => 'layouts.karyawan',
         };
-
         return view('akun.pengaturan', compact('layout'));
     })->name('akun.pengaturan');
     Route::get('/wajib-ganti-sandi', [AuthController::class, 'showGantiPassword'])->name('password.change');
