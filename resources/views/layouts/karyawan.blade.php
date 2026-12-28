@@ -17,6 +17,18 @@
   @stack('styles')
   
   <style>
+    .mobile-nav-item { display:flex; min-width:0; min-height:3.1rem; flex-direction:column; align-items:center; justify-content:center; gap:.18rem; border-radius:.8rem; padding:.35rem .15rem; color:#64748b; font-size:.65rem; font-weight:700; transition:color .16s ease,background .16s ease; }
+    .mobile-nav-item .material-symbols-outlined { font-size:1.35rem; line-height:1.25rem; }
+    .mobile-nav-item.is-active { color:#0b5e35; background:#ecfdf5; }
+    .mobile-nav-attendance { position:relative; display:flex; min-width:0; flex-direction:column; align-items:center; justify-content:flex-end; gap:.22rem; margin-top:-1.55rem; padding:0 .1rem .25rem; color:#0b5e35; font-size:.63rem; font-weight:800; line-height:1.1; text-align:center; }
+    .mobile-nav-attendance-icon { display:flex; width:3.45rem; height:3.45rem; align-items:center; justify-content:center; border:4px solid #fff; border-radius:9999px; background:linear-gradient(145deg,#0f8a50,#07532f); color:#fff; box-shadow:0 5px 14px rgb(7 83 47 / .28),0 0 0 1px rgb(11 94 53 / .08); }
+    .mobile-nav-attendance-icon .material-symbols-outlined { font-size:1.8rem; }
+    .mobile-nav-attendance-label { max-width:100%; white-space:nowrap; }
+    .mobile-nav-attendance.is-checkout .mobile-nav-attendance-icon { background:linear-gradient(145deg,#f59e0b,#ea580c); box-shadow:0 5px 14px rgb(234 88 12 / .25); }
+    .mobile-nav-attendance.is-checkout { color:#c2410c; }
+    .mobile-nav-attendance.is-complete .mobile-nav-attendance-icon { background:linear-gradient(145deg,#64748b,#475569); box-shadow:0 5px 14px rgb(71 85 105 / .2); }
+    .mobile-nav-attendance.is-complete { color:#475569; }
+    @media (max-width:360px) { .mobile-nav-attendance-icon { width:3.1rem; height:3.1rem; } .mobile-nav-item { font-size:.6rem; } }
     .modal { transition: opacity 0.25s ease; }
     body.modal-active { overflow: hidden !important; }
   </style>
@@ -31,6 +43,12 @@
         ->where('tanggal_mulai', '<=', now()->toDateString())
         ->where('tanggal_selesai', '>=', now()->toDateString())
         ->exists() : false;
+    $absensiHariIniLayout = $karyawanLayout ? \App\Models\Absensi::where('karyawan_id', $karyawanLayout->id)->whereDate('tanggal', now()->toDateString())->first() : null;
+    $sudahCheckInLayout = (bool) $absensiHariIniLayout?->jam_masuk;
+    $sudahCheckOutLayout = (bool) $absensiHariIniLayout?->jam_pulang;
+    $routeAbsensiMobile = $sedangCuti || ($sudahCheckInLayout && $sudahCheckOutLayout) ? 'karyawan.absen.riwayat' : ($sudahCheckInLayout ? 'karyawan.absen.pulang' : 'karyawan.absen.create');
+    $labelAbsensiMobile = $sedangCuti ? 'Riwayat' : ($sudahCheckOutLayout ? 'Selesai' : ($sudahCheckInLayout ? 'Absen Pulang' : 'Absen Masuk'));
+    $ikonAbsensiMobile = $sedangCuti || $sudahCheckOutLayout ? 'task_alt' : ($sudahCheckInLayout ? 'logout' : 'fingerprint');
   @endphp
 
   <!-- Overlay Gelap di HP saat Sidebar terbuka -->
@@ -130,17 +148,13 @@
   </div>
   
   <!-- Navigasi bawah khusus layar mobile -->
-  <nav aria-label="Navigasi utama mobile" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden">
-    <div class="mx-auto grid max-w-xl grid-cols-5 gap-1">
-      <a href="{{ route('karyawan.dashboard') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.dashboard') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}" aria-current="{{ request()->routeIs('karyawan.dashboard') ? 'page' : 'false' }}"><span class="material-symbols-outlined text-[21px]">space_dashboard</span><span class="text-[10px] font-semibold">Beranda</span></a>
-      @if(!$sedangCuti)
-      <a href="{{ route('karyawan.absen.create') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.absen.create') || request()->routeIs('karyawan.absen.pulang') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}" aria-current="{{ request()->routeIs('karyawan.absen.create') || request()->routeIs('karyawan.absen.pulang') ? 'page' : 'false' }}"><span class="material-symbols-outlined text-[21px]">fingerprint</span><span class="text-[10px] font-semibold">Absensi</span></a>
-      @else
-      <a href="{{ route('karyawan.absen.riwayat') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.absen.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">history</span><span class="text-[10px] font-semibold">Riwayat</span></a>
-      @endif
-      <a href="{{ route('karyawan.pengajuan.index') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.pengajuan.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">description</span><span class="text-[10px] font-semibold">Pengajuan</span></a>
-      <a href="{{ route('karyawan.kpi.index') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.kpi.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">leaderboard</span><span class="text-[10px] font-semibold">KPI</span></a>
-      <a href="{{ route('karyawan.utj.index') }}" class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center {{ request()->routeIs('karyawan.utj.*') ? 'bg-emerald-50 text-[#0b5e35]' : 'text-slate-500' }}"><span class="material-symbols-outlined text-[21px]">folder_open</span><span class="text-[10px] font-semibold">UTJ</span></a>
+  <nav aria-label="Navigasi utama mobile" class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden">
+    <div class="mx-auto grid max-w-xl grid-cols-5 items-end gap-1">
+      <a href="{{ route('karyawan.dashboard') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.dashboard') ? 'is-active' : '' }}"><span class="material-symbols-outlined">space_dashboard</span><span>Beranda</span></a>
+      <a href="{{ route('karyawan.pengajuan.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.pengajuan.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">description</span><span>Pengajuan</span></a>
+      <a href="{{ route($routeAbsensiMobile) }}" class="mobile-nav-attendance {{ $sudahCheckInLayout && !$sudahCheckOutLayout && !$sedangCuti ? 'is-checkout' : '' }} {{ $sudahCheckOutLayout || $sedangCuti ? 'is-complete' : '' }}" aria-label="{{ $labelAbsensiMobile }}"><span class="mobile-nav-attendance-icon"><span class="material-symbols-outlined">{{ $ikonAbsensiMobile }}</span></span><span class="mobile-nav-attendance-label">{{ $labelAbsensiMobile }}</span></a>
+      <a href="{{ route('karyawan.kpi.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.kpi.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">leaderboard</span><span>KPI</span></a>
+      <a href="{{ route('karyawan.utj.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.utj.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">folder_open</span><span>UTJ</span></a>
     </div>
   </nav>
 
