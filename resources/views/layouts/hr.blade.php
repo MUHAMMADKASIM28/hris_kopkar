@@ -217,10 +217,26 @@
     window.addEventListener('load', function () {
         const skeleton = document.getElementById('global-skeleton');
         if (!skeleton) return;
-        skeleton.style.transition = 'opacity 0.4s ease';
+        skeleton.style.transition = 'opacity 0.3s ease';
         skeleton.style.opacity = '0';
-        setTimeout(() => skeleton.remove(), 400);
+        setTimeout(() => { skeleton.style.display = 'none'; }, 300);
     });
-  </script>
+
+    // Skeleton tampil kembali saat form valid dikirim.
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        if (form.action.includes('logout')) return;
+
+        const skeleton = document.getElementById('global-skeleton');
+        if (!skeleton) return;
+
+        skeleton.style.transition = 'none';
+        skeleton.style.display = 'flex';
+        skeleton.style.opacity = '1';
+        requestAnimationFrame(() => {
+            skeleton.style.transition = 'opacity 0.2s ease';
+        });
+    });</script>
 </body>
 </html>

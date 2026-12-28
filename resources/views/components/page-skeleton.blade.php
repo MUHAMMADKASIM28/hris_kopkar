@@ -34,17 +34,17 @@
                     <div class="h-4 w-16 sm:w-24 max-w-full bg-slate-200 rounded animate-pulse mb-4"></div>
                     <div class="h-7 sm:h-8 w-16 bg-slate-300 rounded animate-pulse"></div>
                 </div>
-                <div class="h-32 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                    <div class="h-4 w-24 bg-slate-200 rounded animate-pulse mb-4"></div>
-                    <div class="h-8 w-16 bg-slate-300 rounded animate-pulse"></div>
+                <div class="h-24 sm:h-32 min-w-0 bg-white rounded-xl border border-slate-200 p-3 sm:p-4 shadow-sm">
+                    <div class="h-4 w-16 sm:w-24 max-w-full bg-slate-200 rounded animate-pulse mb-3 sm:mb-4"></div>
+                    <div class="h-7 sm:h-8 w-16 bg-slate-300 rounded animate-pulse"></div>
                 </div>
-                <div class="h-32 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                    <div class="h-4 w-24 bg-slate-200 rounded animate-pulse mb-4"></div>
-                    <div class="h-8 w-16 bg-slate-300 rounded animate-pulse"></div>
+                <div class="h-24 sm:h-32 min-w-0 bg-white rounded-xl border border-slate-200 p-3 sm:p-4 shadow-sm">
+                    <div class="h-4 w-16 sm:w-24 max-w-full bg-slate-200 rounded animate-pulse mb-3 sm:mb-4"></div>
+                    <div class="h-7 sm:h-8 w-16 bg-slate-300 rounded animate-pulse"></div>
                 </div>
-                <div class="h-32 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                    <div class="h-4 w-24 bg-slate-200 rounded animate-pulse mb-4"></div>
-                    <div class="h-8 w-16 bg-slate-300 rounded animate-pulse"></div>
+                <div class="h-24 sm:h-32 min-w-0 bg-white rounded-xl border border-slate-200 p-3 sm:p-4 shadow-sm">
+                    <div class="h-4 w-16 sm:w-24 max-w-full bg-slate-200 rounded animate-pulse mb-3 sm:mb-4"></div>
+                    <div class="h-7 sm:h-8 w-16 bg-slate-300 rounded animate-pulse"></div>
                 </div>
             </div>
 
