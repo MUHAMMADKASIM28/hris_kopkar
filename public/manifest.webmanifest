@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "HRIS KOPKAR",
+  "short_name": "HRIS Kopkar",
+  "description": "Portal layanan kepegawaian dan absensi Koperasi",
+  "lang": "id",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#063826",
+  "icons": [
+    {
+      "src": "/images/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
