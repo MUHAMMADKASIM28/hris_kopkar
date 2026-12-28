@@ -23,6 +23,7 @@ use App\Http\Controllers\Karyawan\PengajuanController;
 use App\Http\Controllers\Karyawan\UtjController;
 use App\Http\Controllers\Karyawan\ProfilController;
 use App\Http\Controllers\PrivateFileController;
+use App\Http\Controllers\LegalDocumentController;
 use App\Models\Absensi;
 use App\Models\Pengajuan;
 
@@ -97,6 +98,10 @@ Route::middleware(['auth', 'force.password'])->group(function () {
         ->whereIn('mode', ['preview', 'download'])->name('files.pengajuan');
 
     // ==========================================
+    Route::get('/dokumen-pribadi', [LegalDocumentController::class, 'employeeIndex'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.index');
+    Route::post('/dokumen-pribadi', [LegalDocumentController::class, 'employeeStore'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.store');
+    Route::get('/files/legal/{document}/{mode}', [LegalDocumentController::class, 'download'])->whereIn('mode', ['preview', 'download'])->name('files.legal');
+
     // ADMIN — hanya role:admin
     // ==========================================
     Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
@@ -165,6 +170,8 @@ Route::middleware(['auth', 'force.password'])->group(function () {
             Route::get('/karyawan/export/excel', [KaryawanController::class, 'exportExcel'])->name('karyawan.export-excel');
             Route::get('/karyawan/export/pdf', [KaryawanController::class, 'exportPdf'])->name('karyawan.export-pdf');
             Route::resource('karyawan', KaryawanController::class);
+            Route::get('/karyawan/{id}/dokumen', [LegalDocumentController::class, 'hrIndex'])->name('karyawan.dokumen.index');
+            Route::post('/karyawan/{id}/dokumen', [LegalDocumentController::class, 'hrStore'])->name('karyawan.dokumen.store');
 
             // PENGAJUAN
             Route::prefix('pengajuan')->name('pengajuan.')->group(function () {

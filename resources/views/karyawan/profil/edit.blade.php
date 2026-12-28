@@ -61,8 +61,8 @@
             </section>
 
             <section data-profile-panel="dokumen" class="profile-panel hidden">
-                <div class="mb-5"><h2 class="font-bold text-slate-900">Dokumen</h2><p class="mt-1 text-xs text-slate-500">Dokumen uraian tugas jabatan yang terkait dengan posisi Anda.</p></div>
-                <div class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"><div class="flex items-start gap-3"><span class="material-symbols-outlined rounded-xl bg-red-100 p-2 text-red-700">picture_as_pdf</span><div><p class="text-sm font-semibold text-slate-800">Uraian Tugas Jabatan (UTJ)</p><p class="mt-1 text-xs text-slate-500">Posisi: {{ $karyawan->posisi->nama_posisi ?? 'Belum ditentukan' }}. Buka menu UTJ untuk melihat dokumen yang tersedia.</p></div></div><a href="{{ route('karyawan.utj.index') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#0b5e35] px-4 py-2 text-sm font-semibold text-white hover:bg-[#08482b]">Buka dokumen UTJ</a></div>
+                <div class="mb-5"><h2 class="font-bold text-slate-900">Dokumen pribadi & kepegawaian</h2><p class="mt-1 text-xs text-slate-500">Kelola KTP, KK, BPJS, ijazah, dan lihat kontrak kerja yang diunggah HR.</p></div>
+                <a href="{{ route('karyawan.dokumen.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-3 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen saya</a>
             </section>
 
             <div class="mt-6 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between"><p class="text-xs text-slate-500">Simpan perubahan setelah selesai memperbarui data.</p><button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-6 py-3 text-sm font-bold text-white hover:bg-[#08482b] sm:w-auto"><span class="material-symbols-outlined text-lg">save</span>Simpan perubahan</button></div>

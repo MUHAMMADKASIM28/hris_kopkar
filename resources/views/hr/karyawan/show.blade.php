@@ -429,60 +429,12 @@
     {{-- TAB 4: DOKUMEN                                            --}}
     {{-- ========================================================= --}}
     <div id="tab-dokumen" class="tab-content hidden flex flex-col gap-4">
-
-        {{-- DOKUMEN: UTJ --}}
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="bg-red-50 border-b border-red-100 px-5 py-3 flex items-center gap-2">
-                <span class="material-symbols-outlined text-red-700 text-[20px]">description</span>
-                <h3 class="font-bold text-slate-800 font-['Plus_Jakarta_Sans'] text-sm">Uraian Tugas Jabatan (UTJ)</h3>
-            </div>
-            <div class="p-5">
-                @if($karyawan->posisi)
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-lg border {{ $karyawan->posisi->utj_file ? 'bg-red-50/30 border-red-200' : 'bg-slate-50 border-slate-200' }}">
-                        <div class="w-14 h-14 rounded-lg {{ $karyawan->posisi->utj_file ? 'bg-red-100' : 'bg-slate-200' }} flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined {{ $karyawan->posisi->utj_file ? 'text-red-600' : 'text-slate-400' }} text-[28px]">
-                                {{ $karyawan->posisi->utj_file ? 'picture_as_pdf' : 'block' }}
-                            </span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="font-bold text-slate-800">Uraian Tugas Jabatan (UTJ)</div>
-                            <div class="text-xs text-slate-500 mt-0.5">
-                                Posisi: <span class="font-semibold text-slate-700">{{ $karyawan->posisi->nama_posisi }}</span>
-                            </div>
-                            @if($karyawan->posisi->utj_file)
-                                <p class="text-[11px] text-slate-500 mt-1">
-                                </p>
-                            @else
-                                <p class="text-xs text-amber-700 mt-1.5 flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[14px]">info</span>
-                                    UTJ belum tersedia untuk posisi ini.
-                                </p>
-                            @endif
-                        </div>
-                        @if($karyawan->posisi->utj_file)
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button type="button"
-                                    onclick="previewUtj('{{ $karyawan->posisi->utj_url }}', '{{ $karyawan->posisi->utj_file_name }}')"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#0b5e35] hover:bg-[#004424] text-white text-sm font-bold transition-colors">
-                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
-                                    Preview
-                                </button>
-                                <a href="{{ $karyawan->posisi->utj_url }}" download="{{ $karyawan->posisi->utj_file_name }}"
-                                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-colors">
-                                    <span class="material-symbols-outlined text-[18px]">download</span>
-                                    Download
-                                </a>
-                            </div>
-                        @endif
-                    </div>
-                @else
-                    <p class="text-sm text-slate-500 text-center py-4">Karyawan belum memiliki posisi.</p>
-                @endif
-            </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="font-bold text-slate-900">Dokumen pribadi & administrasi kepegawaian</h3>
+            <p class="mt-1 text-sm text-slate-500">KTP, KK, BPJS, NPWP, ijazah, serta kontrak kerja dan dokumen resmi HR.</p>
+            <a href="{{ route('hr.karyawan.dokumen.index', $karyawan->id) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0b5e35] px-4 py-2.5 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen karyawan</a>
         </div>
-
     </div>
-
 </div>
 
 {{-- ========================================================= --}}

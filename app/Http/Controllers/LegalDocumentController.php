@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Karyawan;
+use App\Models\LegalKetenagakerjaan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class LegalDocumentController extends Controller
+{
+    private const PERSONAL_TYPES = ['KTP', 'Kartu Keluarga', 'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'NPWP', 'Ijazah', 'Sertifikat', 'Buku Nikah', 'Lainnya'];
+    private const HR_TYPES = ['Kontrak Kerja', 'Perjanjian Kerja', 'SK Pengangkatan', 'Surat Mutasi', 'Surat Peringatan', 'Dokumen Kepegawaian Lainnya'];
+
+    public function employeeIndex()
+    {
+        $karyawan = auth()->user()->karyawan;
+        abort_unless($karyawan, 404);
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->latest()->get();
+        return view('dokumen.index', ['karyawan' => $karyawan, 'documents' => $documents, 'layout' => 'layouts.karyawan', 'isHr' => false]);
+    }
+
+    public function hrIndex(string $id)
+    {
+        $karyawan = Karyawan::findOrFail($id);
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->latest()->get();
+        return view('dokumen.index', ['karyawan' => $karyawan, 'documents' => $documents, 'layout' => 'layouts.hr', 'isHr' => true]);
+    }
+
+    public function employeeStore(Request $request)
+    {
+        $karyawan = $request->user()->karyawan;
+        abort_unless($karyawan, 404);
+        return $this->saveDocument($request, $karyawan, false);
+    }
+
+    public function hrStore(Request $request, string $id)
+    {
+        return $this->saveDocument($request, Karyawan::findOrFail($id), true);
+    }
+
+    private function saveDocument(Request $request, Karyawan $karyawan, bool $isHr)
+    {
+        $allowedTypes = $isHr ? array_merge(self::PERSONAL_TYPES, self::HR_TYPES) : self::PERSONAL_TYPES;
+        $data = $request->validate([
+            'jenis_dokumen' => ['required', 'string', 'in:' . implode(',', $allowedTypes)],
+            'nomor_dokumen' => ['nullable', 'string', 'max:100'],
+            'tanggal_dokumen' => ['nullable', 'date'],
+            'keterangan' => ['nullable', 'string', 'max:2000'],
+            'document_id' => ['nullable', 'uuid'],
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        $document = null;
+        if (!empty($data['document_id'])) {
+            $document = LegalKetenagakerjaan::where('id', $data['document_id'])->where('karyawan_id', $karyawan->id)->firstOrFail();
+            abort_unless($isHr || $document->kategori === 'Pribadi', 403);
+        }
+
+        $file = $request->file('file');
+        $extension = strtolower($file->getClientOriginalExtension());
+        $storedName = Str::uuid() . '.' . $extension;
+        $path = 'legal/' . $karyawan->id . '/' . $storedName;
+        Storage::disk('b2')->putFileAs('legal/' . $karyawan->id, $file, $storedName, ['visibility' => 'private']);
+
+        $kategori = in_array($data['jenis_dokumen'], self::HR_TYPES, true) ? 'Kepegawaian' : 'Pribadi';
+        $oldPath = $document?->file_path;
+        $attributes = [
+            'kategori' => $kategori, 'jenis_dokumen' => $data['jenis_dokumen'],
+            'nomor_dokumen' => $data['nomor_dokumen'] ?? null, 'karyawan_id' => $karyawan->id,
+            'jabatan' => $karyawan->posisi->nama_posisi ?? null, 'tanggal_dokumen' => $data['tanggal_dokumen'] ?? null,
+            'status' => 'Aktif', 'file_path' => $path, 'file_name' => $file->getClientOriginalName(),
+            'file_size' => $file->getSize(), 'file_mime' => $file->getMimeType(),
+            'keterangan' => $data['keterangan'] ?? null, 'uploaded_by' => $request->user()->id,
+        ];
+        if ($document) $document->update($attributes);
+        else LegalKetenagakerjaan::create($attributes);
+        if ($oldPath && $oldPath !== $path) Storage::disk('b2')->delete($oldPath);
+
+        return redirect()->back()->with('success', 'Dokumen berhasil disimpan.');
+    }
+
+    public function download(string $document, string $mode)
+    {
+        abort_unless(in_array($mode, ['preview', 'download'], true), 404);
+        $record = LegalKetenagakerjaan::findOrFail($document);
+        $user = auth()->user();
+        if (!in_array($user->role, ['admin', 'hr'], true)) {
+            abort_unless($user->role === 'karyawan' && $user->karyawan
+                && (string) $user->karyawan->id === (string) $record->karyawan_id, 403);
+        }
+
+        $disk = Storage::disk('b2');
+        abort_unless($record->file_path && $disk->exists($record->file_path), 404);
+        $stream = $disk->readStream($record->file_path);
+        abort_unless(is_resource($stream), 404);
+        $name = preg_replace('/[^A-Za-z0-9._ -]/', '_', $record->file_name ?: 'dokumen');
+        return response()->stream(function () use ($stream) {
+            fpassthru($stream);
+            if (is_resource($stream)) fclose($stream);
+        }, 200, [
+            'Content-Type' => in_array($record->file_mime, ['application/pdf', 'image/jpeg', 'image/png'], true) ? $record->file_mime : 'application/octet-stream',
+            'Content-Disposition' => ($mode === 'preview' ? 'inline' : 'attachment') . '; filename="' . $name . '"',
+            'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store, max-age=0',
+        ]);
+    }
+}
