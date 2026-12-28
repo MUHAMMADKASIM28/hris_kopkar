@@ -14,13 +14,13 @@
     </div>
     
     {{-- Grup Tombol Kanan: Export & Tambah --}}
-    <div class="flex items-center gap-2">
+    <div class="ui-primary-action-group">
         <x-export-buttons 
             :excelRoute="route('hr.karyawan.export-excel')"
             :pdfRoute="route('hr.karyawan.export-pdf')"
         />
 
-        <a href="{{ route('hr.karyawan.create') }}" class="flex items-center justify-center gap-1.5 px-4 h-10 rounded-lg bg-[#0b5e35] hover:bg-[#004424] text-white font-bold text-sm transition-colors shadow-sm whitespace-nowrap">
+        <a href="{{ route('hr.karyawan.create') }}" class="ui-action-button">
           <span class="material-symbols-outlined text-[18px]">person_add</span>
           <span>Tambah Karyawan</span>
         </a>

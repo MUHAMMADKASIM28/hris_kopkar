@@ -71,14 +71,14 @@
             @if(!$isValidBobot) (Harus tepat 100%) @else (Valid) @endif
         </div>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="ui-primary-action-group">
         <a href="{{ route('hr.kpi.evaluasi.index', ['posisi_id' => $selectedPosisi->id, 'periode' => now()->format('Y-m')]) }}"
            class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 flex items-center gap-1">
             <span class="material-symbols-outlined text-[16px]">grading</span>
             Buka Penilaian
         </a>
-        <button type="button" onclick="toggleModal('modal-tambah-kpi')" class="px-3 py-1.5 rounded-lg bg-[#0b5e35] text-white text-xs font-bold hover:bg-[#004424]">
-            + Tambah KPI
+        <button type="button" onclick="toggleModal('modal-tambah-kpi')" class="ui-action-button">
+            <span>Tambah KPI</span>
         </button>
     </div>
 </div>
