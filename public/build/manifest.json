@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-ui-system.css",
+    "file": "assets/app-ui-system-v3.css",
     "name": "app",
     "names": [
       "app.css"
