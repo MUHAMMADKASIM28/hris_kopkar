@@ -22,7 +22,12 @@ class MonitoringController extends Controller
         if (($f['status'] ?? 'aktif') === 'aktif') $q->where('is_active', true);
         elseif (($f['status'] ?? null) === 'nonaktif') $q->where('is_active', false);
         if (!empty($f['q'])) $q->where('nama_lengkap', 'like', '%'.$f['q'].'%');
-        return $this->page('karyawan', $q->orderBy('nama_lengkap')->paginate(20)->withQueryString());
+        $stats = [
+            'aktif' => Karyawan::where('is_active', true)->count(),
+            'nonaktif' => Karyawan::where('is_active', false)->count(),
+            'total' => Karyawan::count(),
+        ];
+        return $this->page('karyawan', $q->orderBy('nama_lengkap')->paginate(20)->withQueryString(), compact('stats'));
     }
 
     public function absensi(Request $request)
@@ -33,7 +38,13 @@ class MonitoringController extends Controller
         $q = Absensi::with(['karyawan:id,nama_lengkap,unit_kerja_id','karyawan.unitKerja:id,nama_unit'])
             ->whereBetween('tanggal',[$start,$end]);
         if (!empty($f['q'])) $q->whereHas('karyawan',fn($x)=>$x->where('nama_lengkap','like','%'.$f['q'].'%'));
-        $stats=['total'=>(clone $q)->count(),'hadir'=>(clone $q)->whereNotNull('jam_masuk')->distinct('karyawan_id')->count('karyawan_id'),'terlambat'=>(clone $q)->where('status_masuk','telat')->count()];
+        $stats=[
+            'total_karyawan'=>Karyawan::where('is_active',true)->count(),
+            'total'=>(clone $q)->count(),
+            'hadir'=>(clone $q)->whereNotNull('jam_masuk')->distinct('karyawan_id')->count('karyawan_id'),
+            'terlambat'=>(clone $q)->where('status_masuk','telat')->count(),
+            'pulang'=>(clone $q)->whereNotNull('jam_pulang')->count(),
+        ];
         return $this->page('absensi',$q->orderByDesc('tanggal')->orderByDesc('jam_masuk')->paginate(20)->withQueryString(),compact('start','end','stats'));
     }
 
@@ -44,7 +55,12 @@ class MonitoringController extends Controller
         $q=Pengajuan::with('karyawan:id,nama_lengkap')->where('tanggal_mulai','<=',$end)->where('tanggal_selesai','>=',$start);
         if(!empty($f['status'])&&$f['status']!=='semua')$q->where('status',$f['status']);
         if(!empty($f['jenis']))$q->where('jenis',$f['jenis']);
-        $stats=['menunggu'=>(clone $q)->where('status','menunggu')->count(),'disetujui'=>(clone $q)->where('status','disetujui')->count(),'ditolak'=>(clone $q)->where('status','ditolak')->count()];
+        $stats=[
+            'total'=>(clone $q)->count(),
+            'menunggu'=>(clone $q)->where('status','menunggu')->count(),
+            'disetujui'=>(clone $q)->where('status','disetujui')->count(),
+            'ditolak'=>(clone $q)->where('status','ditolak')->count(),
+        ];
         return $this->page('pengajuan',$q->orderByDesc('created_at')->paginate(20)->withQueryString(),compact('start','end','stats'));
     }
 
@@ -53,7 +69,14 @@ class MonitoringController extends Controller
         $f=$request->validate(['periode'=>'nullable|date_format:Y-m']); $periode=$f['periode']??now()->format('Y-m');
         $rows=Karyawan::with('posisi:id,nama_posisi')->where('is_active',true)->orderBy('nama_lengkap')->get();
         $evaluations=KpiEvaluation::where('periode',$periode)->get()->keyBy('karyawan_id');
-        return $this->page('kpi',$rows,compact('periode','evaluations'));
+        $stats=[
+            'karyawan_aktif'=>$rows->count(),
+            'dinilai'=>$evaluations->count(),
+            'final'=>$evaluations->where('status','final')->count(),
+            'draft'=>$evaluations->where('status','!=','final')->count(),
+            'belum'=>max(0,$rows->count()-$evaluations->count()),
+        ];
+        return $this->page('kpi',$rows,compact('periode','evaluations','stats'));
     }
 
     public function laporan()
