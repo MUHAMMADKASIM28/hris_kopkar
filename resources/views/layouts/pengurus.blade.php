@@ -15,7 +15,7 @@
   <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 bg-black/50 z-40 lg:hidden" style="display:none"></div>
 
   <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
-    <div>
+    <div class="min-h-0 flex-1 overflow-y-auto">
       <div class="h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
         <div class="h-11 w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
           <img src="{{ asset('images/logo_kopkar.png') }}" alt="Logo Kopkar" class="h-full w-full object-contain">
@@ -26,7 +26,7 @@
         </div>
       </div>
       <div class="px-4 py-3"><span class="text-[11px] text-emerald-300/60 uppercase px-1 tracking-wider font-semibold">Monitoring</span></div>
-      <nav class="px-3 space-y-1">
+      <nav class="px-3 pb-4 space-y-1">
         @foreach([
           ['pengurus.dashboard','Dashboard','space_dashboard','pengurus.dashboard'],
           ['pengurus.karyawan.index','Data Karyawan','groups','pengurus.karyawan.*'],
@@ -41,7 +41,7 @@
         @endforeach
       </nav>
     </div>
-    <div class="p-4 border-t border-emerald-950/60">
+    <div class="shrink-0 p-4 border-t border-emerald-950/60">
       <form action="{{ route('logout') }}" method="POST">
         @csrf
         <button type="submit" class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors text-sm font-semibold">
@@ -52,7 +52,7 @@
     </div>
   </aside>
 
-  <div class="lg:pl-64 flex flex-col min-h-screen">
+  <div class="min-w-0 lg:pl-64 flex flex-col min-h-screen">
     <header class="sticky top-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-30 flex items-center justify-between px-4 lg:px-6">
       <div class="flex items-center gap-3">
         <button @click="sidebarOpen = true" class="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100">
@@ -71,7 +71,7 @@
         </div>
       </div>
     </header>
-    <main class="flex-1 w-full px-4 lg:px-6 py-5 lg:py-6 flex flex-col gap-4">
+    <main class="flex-1 min-w-0 w-full px-3 sm:px-4 lg:px-6 py-4 sm:py-5 lg:py-6 flex flex-col gap-4">
       @yield('content')
     </main>
   </div>

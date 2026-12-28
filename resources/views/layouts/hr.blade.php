@@ -29,7 +29,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen" x-data="{ sidebarOpen: false }">
   <x-page-skeleton />
 
   @php
@@ -39,9 +39,11 @@
       }
   @endphp
 
+  <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/50 lg:hidden" style="display:none"></div>
+
   <!-- SIDEBAR HR -->
-  <aside class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl">
-    <div class="flex flex-col">
+  <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed left-0 top-0 h-full w-64 bg-[#063826] z-50 flex flex-col justify-between shadow-xl transition-transform duration-300 lg:translate-x-0">
+    <div class="flex h-full flex-col overflow-y-auto">
       <div class="h-20 px-4 flex items-center gap-3 border-b border-emerald-950/60 bg-[#042d1e]">
         <div class="h-11 w-11 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
             <img src="{{ asset('images/logo_kopkar.png') }}" alt="Logo" class="h-full w-full object-contain">
@@ -54,28 +56,28 @@
 
       <div class="px-4 py-3"><span class="text-[11px] text-emerald-300/60 uppercase px-1 tracking-wider font-semibold">Menu Utama</span></div>
 
-      <nav class="flex flex-col gap-1.5 px-3">
+      <nav class="flex flex-col gap-1.5 px-3 pb-4">
 
         {{-- Dashboard HR --}}
-        <a href="{{ route('hr.dashboard') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.dashboard') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('hr.dashboard') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.dashboard') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">dashboard</span>
           <span class="text-sm">Dashboard HR</span>
         </a>
 
         {{-- Data Karyawan --}}
-        <a href="{{ route('hr.karyawan.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->is('hr/karyawan*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('hr.karyawan.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->is('hr/karyawan*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">badge</span>
           <span class="text-sm">Data Karyawan</span>
         </a>
 
         {{-- Monitoring Absensi --}}
-        <a href="{{ route('hr.absensi.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.absensi.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('hr.absensi.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.absensi.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">co_present</span>
           <span class="text-sm">Monitoring Absensi</span>
         </a>
 
         {{-- Pengajuan (dengan badge) --}}
-        <a href="{{ route('hr.pengajuan.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.pengajuan.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
+        <a href="{{ route('hr.pengajuan.index') }}" @click="sidebarOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('hr.pengajuan.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
           <span class="material-symbols-outlined text-[20px]">description</span>
           <span class="text-sm">Pengajuan</span>
           @if($menungguCount > 0)
@@ -97,12 +99,12 @@
 
             <div x-show="kpiOpen" x-transition.opacity.duration.150ms
                  class="ml-3 mt-1 space-y-0.5 border-l border-emerald-800/50 pl-2">
-                <a href="{{ route('hr.kpi.index') }}"
+                <a href="{{ route('hr.kpi.index') }}" @click="sidebarOpen = false"
                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('hr.kpi.index') ? 'bg-[#0b5e35]/70 text-white font-semibold' : 'text-emerald-100/70 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
                     <span class="material-symbols-outlined text-[16px]">list_alt</span>
                     Indikator KPI
                 </a>
-                <a href="{{ route('hr.kpi.evaluasi.index') }}"
+                <a href="{{ route('hr.kpi.evaluasi.index') }}" @click="sidebarOpen = false"
                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] {{ request()->routeIs('hr.kpi.evaluasi.*') ? 'bg-[#0b5e35]/70 text-white font-semibold' : 'text-emerald-100/70 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors">
                     <span class="material-symbols-outlined text-[16px]">grading</span>
                     Penilaian KPI
@@ -114,7 +116,7 @@
     </div>
 
     <!-- LOGOUT -->
-    <div class="p-4 border-t border-emerald-950/60">
+    <div class="shrink-0 p-4 border-t border-emerald-950/60">
         <form action="{{ route('logout') }}" method="POST">
             @csrf
             <button type="submit" class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors shadow-sm text-sm font-semibold">
@@ -125,19 +127,20 @@
     </div>
   </aside>
 
-  <div class="pl-64">
+  <div class="min-w-0 lg:pl-64">
     <!-- HEADER ATAS -->
-    <header class="fixed top-0 left-64 right-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-40 flex items-center justify-between px-6">
-      <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2 text-sm text-slate-500">
-          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-lg">@yield('header_title')</span>
-          <span>/</span>
-          <span>@yield('header_subtitle')</span>
+    <header class="fixed top-0 left-0 right-0 lg:left-64 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-40 flex items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
+      <div class="flex min-w-0 items-center gap-2 sm:gap-4">
+        <button type="button" @click="sidebarOpen = true" class="lg:hidden shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-slate-100" aria-label="Buka menu"><span class="material-symbols-outlined text-2xl">menu</span></button>
+        <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
+          <span class="truncate font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base sm:text-lg">@yield('header_title')</span>
+          <span class="hidden sm:inline">/</span>
+          <span class="hidden sm:inline truncate">@yield('header_subtitle')</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
-        <span class="text-sm text-slate-800 font-semibold">{{ Auth::user()->name ?? 'User HR' }}</span>
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <span class="hidden sm:block text-sm text-slate-800 font-semibold">{{ Auth::user()->name ?? 'User HR' }}</span>
         <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-[#0b5e35] font-bold border border-emerald-200">
           {{ strtoupper(substr(Auth::user()->name ?? 'H', 0, 1)) }}
         </div>
@@ -145,7 +148,7 @@
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="relative pt-20 min-h-screen w-full px-6 py-6 flex flex-col gap-4">
+    <main class="relative min-w-0 w-full min-h-screen px-3 pt-20 pb-5 sm:px-4 sm:pb-6 lg:px-6 flex flex-col gap-4">
       @yield('content')
     </main>
   </div>

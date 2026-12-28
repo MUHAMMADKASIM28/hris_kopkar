@@ -6,8 +6,8 @@
 
 @push('styles')
 <style>
-    /* Menghilangkan scrollbar pada halaman ini */
-    body.form-page { overflow: hidden; }
+    /* Form panjang harus dapat discroll pada layar ponsel. */
+    body.form-page { overflow-x: hidden; }
     /* Memastikan textarea tidak bisa di-resize manual agar layout tidak rusak */
     textarea { resize: none; }
 </style>
@@ -17,7 +17,7 @@
 <script>document.body.classList.add('form-page');</script>
 
 {{-- Container Utama --}}
-<div class="w-full max-w-[1400px] mx-auto h-[calc(100vh-7rem)] flex flex-col gap-3">
+<div class="w-full max-w-[1400px] mx-auto min-h-[calc(100dvh-7rem)] flex flex-col gap-3 pb-2">
 
     {{-- Header --}}
     <div class="flex items-center gap-3 shrink-0">
@@ -32,11 +32,11 @@
 
     {{-- Form Utama --}}
     <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data" 
-          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-0 overflow-hidden">
+          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-0">
         @csrf
 
         {{-- Area Grid Utama (Kiri & Kanan) --}}
-        <div class="p-5 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 overflow-hidden">
+        <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
             
             {{-- KOLOM KIRI (5 Kolom) --}}
             <div class="lg:col-span-5 flex flex-col gap-4">
@@ -99,13 +99,13 @@
 
             {{-- KOLOM KANAN (7 Kolom) - Dibagi 2 (Alasan & Bukti) --}}
             <div class="lg:col-span-7 flex flex-col min-h-0">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     
                     {{-- Bagian Alasan --}}
                     <div class="flex flex-col h-full">
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Alasan Pengajuan <span class="text-red-500">*</span></label>
                         <textarea name="alasan" required minlength="10" maxlength="1000"
-                            class="w-full flex-1 px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
+                            class="w-full min-h-[180px] lg:min-h-[260px] px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
                             placeholder="Jelaskan alasan pengajuan Anda secara detail (min. 10 karakter)...">{{ old('alasan') }}</textarea>
                         @error('alasan')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
@@ -121,7 +121,7 @@
                             class="w-full h-9 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer mb-2 shrink-0">
                         
                         {{-- Kotak Preview (Mengisi sisa ruang) --}}
-                        <div id="preview-container" class="flex-1 w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
+                        <div id="preview-container" class="min-h-[180px] lg:min-h-[220px] w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
                             {{-- Default Placeholder --}}
                             <div class="text-slate-400 text-center flex flex-col items-center gap-1 p-4">
                                 <span class="material-symbols-outlined text-4xl">upload_file</span>
@@ -138,11 +138,11 @@
         </div>
 
         {{-- FOOTER: Tombol Aksi --}}
-        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
-            <a href="{{ route('karyawan.pengajuan.index') }}" class="px-5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[12px] hover:bg-slate-100 transition-colors">
+        <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 shrink-0">
+            <a href="{{ route('karyawan.pengajuan.index') }}" class="w-full sm:w-auto px-5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[12px] hover:bg-slate-100 transition-colors">
                 Batal
             </a>
-            <button type="submit" class="px-6 py-2 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-[12px] shadow-sm transition-colors flex items-center gap-1.5">
+            <button type="submit" class="w-full sm:w-auto justify-center px-6 py-2 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-[12px] shadow-sm transition-colors flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[16px]">send</span> Kirim Pengajuan
             </button>
         </div>

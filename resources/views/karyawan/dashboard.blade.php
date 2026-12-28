@@ -6,8 +6,8 @@
 
 @push('styles')
 <style>
-    /* Menghilangkan scrollbar bawaan pada halaman ini */
-    body.dashboard-page { overflow: hidden; }
+    /* Konten dashboard mengikuti tinggi perangkat dan tetap bisa discroll di layar kecil. */
+    body.dashboard-page { overflow-x: hidden; }
 </style>
 @endpush
 
@@ -15,7 +15,7 @@
 <script>document.body.classList.add('dashboard-page');</script>
 
 {{-- Container Utama: Memaksa tinggi pas layar (dikurangi header) --}}
-<div class="w-full max-w-7xl mx-auto h-[calc(100vh-6rem)] flex flex-col gap-3 pb-2">
+<div class="w-full max-w-7xl mx-auto min-h-[calc(100dvh-6rem)] flex flex-col gap-3 pb-4">
 
     {{-- CARD ATAS: SAMBUTAN, TANGGAL, JAM & STATUS (Shrink-0 agar tidak mengecil) --}}
     <div class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
@@ -55,11 +55,11 @@
     </div>
 
     {{-- AREA KARTU ABSEN (Flex-1 agar mengisi sisa ruang kosong) --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 min-h-0">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         
         {{-- 1. KARTU ABSEN MASUK --}}
         @if($absenHariIni && $absenHariIni->jam_masuk)
-            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center gap-2 h-full">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center gap-2 min-h-[210px] h-full">
                 <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1">
                     <span class="material-symbols-outlined text-2xl">check_circle</span>
                 </div>

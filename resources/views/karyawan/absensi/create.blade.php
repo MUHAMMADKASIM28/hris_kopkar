@@ -26,18 +26,16 @@
     #mini-map { z-index: 1; background: #e5e7eb; }
     .leaflet-control-attribution { font-size: 8px !important; background: rgba(255,255,255,0.75) !important; padding: 0 3px !important; line-height: 1 !important; }
     
-    /* Kunci halaman pas di layar */
-    body.absensi-page { 
-        overflow: hidden !important; 
-        height: 100dvh;
+    /* Pada layar pendek, halaman boleh discroll agar tombol absensi selalu terjangkau. */
+    body.absensi-page { overflow-x: hidden; min-height: 100dvh; }
+    body.absensi-page main {
+        min-height: calc(100dvh - 4rem); height: auto; overflow: visible;
+        padding-top: .5rem !important; padding-bottom: 1rem !important;
+        display: flex; flex-direction: column;
     }
-    body.absensi-page main { 
-        padding-top: 0.5rem !important; 
-        padding-bottom: 0.5rem !important; 
-        height: calc(100dvh - 4rem) !important; 
-        overflow: hidden; 
-        display: flex;
-        flex-direction: column;
+    body.absensi-page #form-absen, body.absensi-page #form-pulang { flex: none; }
+    @media (max-width: 640px) {
+        body.absensi-page #btn-absensi { min-height: 3.25rem; height: auto; padding: .65rem .75rem; font-size: .875rem; }
     }
 </style>
 @endpush
@@ -104,11 +102,11 @@
         @endif
 
         {{-- KAMERA PREVIEW: Pastikan wrapper flex-1 min-h-0, dan video absolute --}}
-        <div class="relative flex-1 min-h-0 bg-slate-900 rounded-xl overflow-hidden border-2 border-slate-100 shadow-inner">
+        <div class="relative h-[min(42dvh,360px)] min-h-[180px] w-full flex-none bg-slate-900 rounded-xl overflow-hidden border-2 border-slate-100 shadow-inner">
             <video id="video-preview" autoplay playsinline class="absolute inset-0 w-full h-full object-cover transform scale-x-[-1]"></video>
 
             {{-- MAP OVERLAY --}}
-            <div class="absolute bottom-2 right-2 w-44 h-32 rounded-lg overflow-hidden border-2 border-white shadow-lg z-10">
+            <div class="absolute bottom-2 right-2 w-28 h-20 sm:w-44 sm:h-32 rounded-lg overflow-hidden border-2 border-white shadow-lg z-10">
                 <div id="jarak-info" class="absolute top-0 left-0 right-0 z-20 px-1.5 py-0.5 text-[10px] font-bold text-center bg-white/95 backdrop-blur-sm text-slate-600 border-b border-slate-100">
                     Mencari jarak...
                 </div>
@@ -118,7 +116,7 @@
 
         {{-- TOMBOL ABSEN --}}
         <button type="button" id="btn-absensi" disabled
-            class="w-full h-12 bg-slate-300 text-slate-500 font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 text-base shrink-0">
+            class="w-full min-h-12 h-auto py-2 bg-slate-300 text-slate-500 font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 text-base shrink-0">
             <span class="material-symbols-outlined text-[22px]">location_searching</span>
             Menunggu GPS...
         </button>
