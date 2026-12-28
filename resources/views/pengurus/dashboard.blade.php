@@ -83,4 +83,35 @@
       </div>
     </div>
   </section>
+
+  <section class="mb-4">
+    <h2 class="text-sm font-bold text-slate-600 uppercase tracking-wider mb-3">Statistik Kepegawaian</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#0b5e35]">corporate_fare</span> Komposisi Divisi</h3><div class="relative h-48 w-full flex justify-center"><canvas id="chartDivisi"></canvas></div></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#0b5e35]">schema</span> Komposisi Unit Kerja</h3><div class="relative h-48 w-full"><canvas id="chartUnit"></canvas></div></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#0b5e35]">badge</span> Status Karyawan</h3><div class="relative h-48 w-full flex justify-center"><canvas id="chartStatus"></canvas></div></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#0b5e35]">cake</span> Komposisi Umur</h3><div class="relative h-48 w-full"><canvas id="chartUmur"></canvas></div></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#0b5e35]">wc</span> Komposisi Jenis Kelamin</h3><div class="relative h-48 w-full flex justify-center"><canvas id="chartGender"></canvas></div></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#0b5e35]">school</span> Komposisi Pendidikan</h3><div class="relative h-48 w-full"><canvas id="chartPendidikan"></canvas></div></div>
+    </div>
+  </section>
 @endsection
+
+ 
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
+    const colors = ['#0b5e35', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0', '#d1fae5'];
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#64748b';
+    new Chart(document.getElementById('chartDivisi'), { type: 'doughnut', data: { labels: @json($komposisiDivisi->keys()), datasets: [{ data: @json($komposisiDivisi->values()), backgroundColor: colors, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' } });
+    new Chart(document.getElementById('chartUnit'), { type: 'bar', data: { labels: @json($komposisiUnit->keys()->map(fn($nama) => \\Illuminate\\Support\\Str::limit($nama, 15))), datasets: [{ label: 'Jumlah', data: @json($komposisiUnit->values()), backgroundColor: '#10b981', borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, beginAtZero: true }, y: { grid: { display: false } } } } });
+    new Chart(document.getElementById('chartStatus'), { type: 'doughnut', data: { labels: @json($komposisiStatus->pluck('label')), datasets: [{ data: @json($komposisiStatus->pluck('total')), backgroundColor: colors, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' } });
+    new Chart(document.getElementById('chartUmur'), { type: 'bar', data: { labels: @json(array_keys($komposisiUmur)), datasets: [{ label: 'Jumlah', data: @json(array_values($komposisiUmur)), backgroundColor: '#34d399', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } } });
+    new Chart(document.getElementById('chartGender'), { type: 'doughnut', data: { labels: @json($komposisiGender->keys()), datasets: [{ data: @json($komposisiGender->values()), backgroundColor: ['#0b5e35', '#a7f3d0'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' } });
+    new Chart(document.getElementById('chartPendidikan'), { type: 'bar', data: { labels: @json($komposisiPendidikan->keys()), datasets: [{ label: 'Jumlah', data: @json($komposisiPendidikan->values()), backgroundColor: '#10b981', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } } });
+});
+</script>
+@endpush
