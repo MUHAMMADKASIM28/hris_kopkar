@@ -366,15 +366,15 @@ div[class~="bg-white"][class~="border"][class~="shadow-sm"]:not([class~="p-1"]) 
     }
 }
 
-/* Consistent primary action: centered label with icon anchored to the left. */
+/* Primary action: keep the icon in normal flow so it never overlaps the label. */
 .ui-action-button {
-    position: relative;
     display: inline-flex;
     width: auto;
     max-width: 100%;
     min-height: 2.75rem;
     align-items: center;
     justify-content: center;
+    gap: 0.5rem;
     border: 1px solid var(--hris-primary);
     border-radius: 0.75rem;
     background: var(--hris-primary);
@@ -396,15 +396,17 @@ div[class~="bg-white"][class~="border"][class~="shadow-sm"]:not([class~="p-1"]) 
 }
 .ui-action-button:active { transform: translateY(1px); }
 .ui-action-button > .material-symbols-outlined {
-    position: absolute;
-    left: 1rem;
+    position: static;
+    display: inline-flex;
     flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
     font-size: 1.125rem;
     line-height: 1;
 }
 .ui-action-button > span:not(.material-symbols-outlined) {
-    display: block;
-    width: 100%;
+    display: inline-block;
+    width: auto;
     min-width: 0;
     text-align: center;
 }
@@ -417,7 +419,7 @@ div[class~="bg-white"][class~="border"][class~="shadow-sm"]:not([class~="p-1"]) 
     .ui-action-button {
         width: 100%;
         min-height: 2.875rem;
-        padding-inline: 3rem;
+        padding-inline: 1rem;
         border-radius: 0.75rem;
         font-size: 0.875rem;
     }
