@@ -101,7 +101,7 @@
           <span class="material-symbols-outlined text-[20px]">leaderboard</span>
           <span class="text-sm">Penilaian KPI</span>
         </a>
-        <a href="{{ route('karyawan.profil.edit') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.profil.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors }}"><span class="material-symbols-outlined">person</span><span class="text-sm">Profil Saya</span></a>
+        <a href="{{ route('karyawan.profil.edit') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {{ request()->routeIs('karyawan.profil.*') ? 'bg-[#0b5e35] text-white font-medium shadow-sm border-l-4 border-emerald-400' : 'text-emerald-100/75 hover:bg-[#0b4d2c]/60 hover:text-white' }} transition-colors"><span class="material-symbols-outlined">person</span><span class="text-sm">Profil Saya</span></a>
       </nav>
     </div>
     
