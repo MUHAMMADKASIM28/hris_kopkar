@@ -6,8 +6,7 @@
   <title>@yield('title', 'Portal HR - HRIS')</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
 
   @stack('styles')
 
@@ -127,9 +126,9 @@
     </div>
   </aside>
 
-  <div class="min-w-0 lg:pl-64">
+  <div class="min-w-0 lg:pl-64 flex flex-col min-h-screen">
     <!-- HEADER ATAS -->
-    <header class="fixed top-0 left-0 right-0 lg:left-64 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-40 flex items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
+    <header class="sticky top-0 h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm z-30 flex items-center justify-between gap-3 px-4 lg:px-6">
       <div class="flex min-w-0 items-center gap-2 sm:gap-4">
         <button type="button" @click="sidebarOpen = true" class="lg:hidden shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-slate-100" aria-label="Buka menu"><span class="material-symbols-outlined text-2xl">menu</span></button>
         <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
@@ -148,7 +147,7 @@
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="relative min-w-0 w-full min-h-screen px-3 pt-20 pb-5 sm:px-4 sm:pb-6 lg:px-6 flex flex-col gap-4">
+    <main class="flex-1 relative min-w-0 w-full px-4 lg:px-6 py-4 lg:py-6 flex flex-col gap-4">
       @yield('content')
     </main>
   </div>
