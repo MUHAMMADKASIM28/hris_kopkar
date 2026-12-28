@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\AccountSettingsController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DivisiController;
@@ -72,6 +73,8 @@ Route::middleware(['auth', 'force.password'])->group(function () {
         return view('akun.profil', compact('layout'));
     })->name('akun.profil');
 
+    Route::put('/pengaturan/email', [AccountSettingsController::class, 'updateEmail'])->name('akun.email.update');
+    Route::put('/pengaturan/password', [AccountSettingsController::class, 'updatePassword'])->name('akun.password.update');
     Route::get('/pengaturan', function () {
         $layout = match (Auth::user()->role ?? '') {
             'admin' => 'layouts.admin',

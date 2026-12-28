@@ -37,10 +37,10 @@
                 </div>
             </div>
             <div class="grid grid-cols-1 gap-x-5 gap-y-4 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
-                @foreach(['nama_lengkap'=>'Nama lengkap','nik_ktp'=>'NIK KTP','email'=>'Email pribadi / akun login','no_telp'=>'Nomor HP / WhatsApp','tempat_lahir'=>'Tempat lahir','nama_ibu_kandung'=>'Nama ibu kandung'] as $key=>$label)
+                @foreach(['nama_lengkap'=>'Nama lengkap','nik_ktp'=>'NIK KTP','no_telp'=>'Nomor HP / WhatsApp','tempat_lahir'=>'Tempat lahir','nama_ibu_kandung'=>'Nama ibu kandung'] as $key=>$label)
                     <div class="min-w-0 {{ $key === 'nama_ibu_kandung' ? 'sm:col-span-2 lg:col-span-1' : '' }}">
                         <label class="mb-1.5 block text-xs font-semibold text-slate-600" for="{{ $key }}">{{ $label }}</label>
-                        <input class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10" id="{{ $key }}" name="{{ $key }}" value="{{ old($key, $key === 'email' ? ($karyawan->email ?: auth()->user()->email) : $karyawan->$key) }}" {{ in_array($key, ['nama_lengkap','email']) ? 'required' : '' }}>
+                        <input class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10" id="{{ $key }}" name="{{ $key }}" value="{{ old($key, $karyawan->$key) }}" {{ $key === 'nama_lengkap' ? 'required' : '' }}>
                     </div>
                 @endforeach
                 <div class="min-w-0"><label class="mb-1.5 block text-xs font-semibold text-slate-600" for="tanggal_lahir">Tanggal lahir</label><input class="w-full min-w-0 rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10" type="date" id="tanggal_lahir" name="tanggal_lahir" value="{{ old('tanggal_lahir',$karyawan->tanggal_lahir?->format('Y-m-d')) }}"></div>
@@ -76,14 +76,9 @@
     </form>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div class="flex items-start gap-3"><span class="material-symbols-outlined rounded-xl bg-emerald-50 p-2 text-emerald-700">shield_person</span><div class="min-w-0"><h2 class="font-bold text-slate-900">Akun & keamanan</h2><p class="mt-1 text-xs leading-5 text-slate-500">Akun yang digunakan untuk masuk ke HRIS Kopkar.</p></div></div>
-        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div class="min-w-0 rounded-xl bg-slate-50 p-3.5"><p class="text-xs text-slate-500">Email akun</p><p class="mt-1 break-all text-sm font-semibold text-slate-800">{{ auth()->user()->email }}</p></div>
-            <div class="min-w-0 rounded-xl bg-slate-50 p-3.5"><p class="text-xs text-slate-500">Nama akun</p><p class="mt-1 break-words text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</p></div>
-        </div>
-        <div class="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><p class="text-sm font-semibold text-slate-800">Keluar dari aplikasi</p><p class="mt-1 text-xs text-slate-500">Akhiri sesi HRIS pada perangkat ini.</p></div>
-            <form method="POST" action="{{ route('logout') }}" class="w-full sm:w-auto">@csrf<button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-100 sm:w-auto"><span class="material-symbols-outlined text-lg">logout</span>Keluar aplikasi</button></form>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex min-w-0 items-start gap-3"><span class="material-symbols-outlined rounded-xl bg-sky-50 p-2 text-sky-700">manage_accounts</span><div class="min-w-0"><h2 class="font-bold text-slate-900">Akun login</h2><p class="mt-1 text-xs leading-5 text-slate-500">Email login dan kata sandi dikelola terpisah dari data pribadi.</p><p class="mt-2 break-all text-sm font-semibold text-slate-800">{{ auth()->user()->email }}</p></div></div>
+            <a href="{{ route('akun.pengaturan') }}" class="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto"><span class="material-symbols-outlined text-lg">settings</span>Atur email & kata sandi</a>
         </div>
     </section>
 </div>
