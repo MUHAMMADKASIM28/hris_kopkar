@@ -29,7 +29,21 @@
         @forelse($documents as $document)
             <div class="flex flex-col gap-3 border-b border-slate-100 p-4 last:border-0 sm:flex-row sm:items-center">
                 <div class="flex min-w-0 flex-1 items-start gap-3"><span class="material-symbols-outlined rounded-xl bg-slate-100 p-2 text-slate-600">description</span><div class="min-w-0"><p class="font-semibold text-slate-800">{{ $document->jenis_dokumen }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $document->kategori }} · {{ $document->file_name }} · {{ $document->created_at->format('d/m/Y') }}</p>@if($document->nomor_dokumen)<p class="mt-1 text-xs text-slate-500">Nomor: {{ $document->nomor_dokumen }}</p>@endif</div></div>
-                <div class="flex items-center gap-2"><a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Lihat</a><a href="{{ route('files.legal', [$document->id, 'download']) }}" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">Unduh</a></div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Lihat</a>
+                    <a href="{{ route('files.legal', [$document->id, 'download']) }}" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">Unduh</a>
+                    @if($isHr || $document->kategori === 'Pribadi')
+                        <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.store', $karyawan->id) : route('karyawan.dokumen.store') }}" class="flex flex-wrap items-center gap-2">
+                            @csrf
+                            <input type="hidden" name="document_id" value="{{ $document->id }}">
+                            <input type="hidden" name="jenis_dokumen" value="{{ $document->jenis_dokumen }}">
+                            <input type="hidden" name="nomor_dokumen" value="{{ $document->nomor_dokumen }}">
+                            <input type="hidden" name="tanggal_dokumen" value="{{ $document->tanggal_dokumen?->format('Y-m-d') }}">
+                            <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png" class="max-w-[190px] text-xs">
+                            <button class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-800">Ganti file</button>
+                        </form>
+                    @endif
+                </div>
             </div>
         @empty<p class="p-8 text-center text-sm text-slate-500">Belum ada dokumen yang diunggah.</p>@endforelse
     </section>
