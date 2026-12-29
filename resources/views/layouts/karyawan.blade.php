@@ -126,10 +126,9 @@
           <span class="material-symbols-outlined text-2xl">menu</span>
         </button>
 
-        <div class="flex items-center gap-2 text-sm text-slate-500">
-          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg truncate">@yield('header_title')</span>
-          <span class="hidden sm:inline-block">/</span>
-          <span class="hidden sm:inline-block text-xs lg:text-sm">@yield('header_subtitle')</span>
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="font-['Plus_Jakarta_Sans'] text-sm font-bold tracking-tight text-[#004424] lg:text-base">HRIS KOPKAR</span>
+          <span class="hidden text-xs text-slate-400 sm:inline">Portal Karyawan</span>
         </div>
       </div>
       
@@ -155,7 +154,15 @@
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="flex-1 w-full px-4 lg:px-6 py-4 pb-24 lg:pb-6 flex flex-col gap-4 relative">
+    <main class="flex-1 w-full px-4 lg:px-6 py-5 pb-24 lg:pb-6 flex flex-col gap-5 relative">
+      @hasSection('header_title')
+        <section class="mx-auto w-full max-w-7xl" aria-labelledby="employee-page-title">
+          <h1 id="employee-page-title" class="font-['Plus_Jakarta_Sans'] text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('header_title')</h1>
+          @hasSection('header_subtitle')
+            <p class="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500">@yield('header_subtitle')</p>
+          @endif
+        </section>
+      @endif
       @yield('content')
     </main>
   </div>
