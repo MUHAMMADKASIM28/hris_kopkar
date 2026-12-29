@@ -1,20 +1,15 @@
 @extends('layouts.karyawan')
 
 @section('title', 'Riwayat Pengajuan - Portal Karyawan')
-@section('header_title', 'Pengajuan')
-@section('header_subtitle', 'Riwayat Izin / Sakit / Cuti')
+@section('header_title', 'Riwayat Pengajuan')
+@section('header_subtitle', 'Pantau status izin, sakit, dan cuti Anda.')
 
 @section('content')
 <div class="w-full flex flex-col gap-4 pb-10">
 
-    {{-- Header & Aksi --}}
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-            <h1 class="font-['Plus_Jakarta_Sans'] text-2xl font-bold text-slate-900">Riwayat Pengajuan</h1>
-            <p class="text-sm text-slate-500 mt-1">Pantau status izin, sakit, dan cuti Anda.</p>
-        </div>
-        {{-- Satu-satunya Tombol Buat Pengajuan --}}
-        <a href="{{ route('karyawan.pengajuan.create') }}" class="flex items-center justify-center gap-1.5 px-4 h-10 rounded-lg bg-[#0b5e35] hover:bg-[#004424] text-white font-bold text-sm transition-colors shadow-sm">
+    {{-- Aksi utama; judul dan deskripsi berada pada header halaman. --}}
+    <div class="flex justify-end">
+        <a href="{{ route('karyawan.pengajuan.create') }}" class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0b5e35] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#004424]">
             <span class="material-symbols-outlined text-[18px]">add</span> Buat Pengajuan
         </a>
     </div>

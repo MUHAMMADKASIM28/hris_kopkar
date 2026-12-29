@@ -1,8 +1,8 @@
 @extends('layouts.karyawan')
 
 @section('title', 'Riwayat Absensi - Portal Karyawan')
-@section('header_title', 'Kehadiran')
-@section('header_subtitle', 'Riwayat Absensi')
+@section('header_title', 'Riwayat Absensi')
+@section('header_subtitle', 'Pantau kehadiran dan rekap absensi bulanan Anda.')
 
 @push('styles')
 <style>
@@ -23,12 +23,8 @@
 
 <div class="w-full max-w-7xl mx-auto flex flex-col gap-4 pb-10">
 
-    {{-- HEADER & FILTER --}}
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-            <h1 class="font-['Plus_Jakarta_Sans'] text-2xl font-bold text-slate-900">Riwayat Absensi</h1>
-        </div>
-
+    {{-- Filter periode; judul dan deskripsi ditampilkan pada header halaman. --}}
+    <div class="flex justify-end">
         <form method="GET" action="{{ route('karyawan.absen.riwayat') }}" class="flex items-center">
             <input type="month" name="bulan" value="{{ $bulan }}" 
                 onchange="this.form.submit()"

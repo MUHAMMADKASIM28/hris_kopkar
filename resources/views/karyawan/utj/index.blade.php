@@ -1,8 +1,8 @@
 @extends('layouts.karyawan')
 
 @section('title', 'Uraian Tugas Jabatan - Portal Karyawan')
-@section('header_title', 'Kepegawaian')
-@section('header_subtitle', 'Uraian Tugas Jabatan')
+@section('header_title', 'Uraian Tugas Jabatan')
+@section('header_subtitle', 'Dokumen uraian tugas sesuai posisi dan unit kerja Anda.')
 
 @push('styles')
 <style>
@@ -16,16 +16,8 @@
 
 <div class="w-full max-w-7xl mx-auto min-w-0 min-h-[calc(100dvh-7rem)] lg:h-[calc(100dvh-7rem)] flex flex-col gap-3 pb-3">
 
-    {{-- HEADER CARD (Perbaikan Posisi & Unit) --}}
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex items-center gap-3 shrink-0">
-        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 border border-emerald-100">
-            <span class="material-symbols-outlined text-[#0b5e35] text-[22px]">description</span>
-        </div>
-        <div class="flex flex-col">
-            <h1 class="font-['Plus_Jakarta_Sans'] text-lg font-bold text-slate-900">Uraian Tugas Jabatan (UTJ)</h1>
-            
-            {{-- Posisi & Unit Kerja (Lebih Rapi dengan Ikon) --}}
-            <div class="flex flex-wrap items-center gap-2 mt-1">
+    {{-- Metadata penempatan; judul UTJ ditampilkan pada header halaman. --}}
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
                 {{-- Posisi --}}
                 <div class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                     <span class="material-symbols-outlined text-[14px] text-slate-500">work</span>
@@ -39,9 +31,6 @@
                         {{ $posisi->unitKerja->nama_unit }}
                     </div>
                 @endif
-            </div>
-            
-        </div>
     </div>
 
     {{-- AREA KONTEN UTAMA --}}

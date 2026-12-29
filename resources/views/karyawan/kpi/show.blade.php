@@ -1,21 +1,17 @@
 @extends('layouts.karyawan')
 
 @section('title', 'Detail KPI - Portal Karyawan')
-@section('header_title', 'Kinerja')
-@section('header_subtitle', 'Rincian KPI')
+@section('header_title', 'Rincian Penilaian KPI')
+@section('header_subtitle', 'Rincian indikator dan skor penilaian Anda.')
 
 @section('content')
 <div class="w-full max-w-6xl mx-auto flex flex-col gap-4 pb-10">
 
-    {{-- Header & Tombol Kembali --}}
-    <div class="flex items-center gap-3">
-        <a href="{{ route('karyawan.kpi.index') }}" class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#0b5e35] hover:border-[#0b5e35] shadow-sm transition-all">
-            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+    {{-- Navigasi kembali; judul halaman berada pada header utama. --}}
+    <div class="flex items-center">
+        <a href="{{ route('karyawan.kpi.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-[#0b5e35] hover:text-[#0b5e35]">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali ke penilaian KPI
         </a>
-        <div>
-            <h1 class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-slate-900">Rincian Penilaian KPI</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Periode: {{ \Carbon\Carbon::createFromFormat('Y-m', $evaluation->periode)->translatedFormat('F Y') }}</p>
-        </div>
     </div>
 
     {{-- Kartu Ringkasan --}}

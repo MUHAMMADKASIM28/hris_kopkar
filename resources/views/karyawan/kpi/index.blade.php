@@ -1,16 +1,11 @@
 @extends('layouts.karyawan')
 
 @section('title', 'Penilaian KPI - Portal Karyawan')
-@section('header_title', 'Kinerja')
-@section('header_subtitle', 'Penilaian KPI Saya')
+@section('header_title', 'Penilaian KPI')
+@section('header_subtitle', 'Lihat hasil penilaian kinerja yang telah difinalisasi HR.')
 
 @section('content')
 <div class="w-full max-w-5xl mx-auto flex flex-col gap-4 pb-10">
-
-    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-slate-900">Riwayat Penilaian Kinerja</h2>
-        <p class="text-sm text-slate-500 mt-1">Berikut adalah daftar pencapaian KPI Anda yang telah difinalisasi oleh HR.</p>
-    </div>
 
     @if($evaluations->count() === 0)
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-10 text-center">

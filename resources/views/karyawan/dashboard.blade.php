@@ -156,7 +156,7 @@
             <a href="{{ route('karyawan.utj.index') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3 hover:border-amber-200">
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><span class="material-symbols-outlined">account_balance_wallet</span></span><span class="text-sm font-semibold text-slate-700">UTJ</span>
             </a>
-            <a href="{{ route('karyawan.profil.edit') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3"><span class="material-symbols-outlined">person</span><span class="text-sm font-semibold">Profil</span></a>
+            <a href="{{ route('karyawan.profil.show') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3"><span class="material-symbols-outlined">person</span><span class="text-sm font-semibold">Profil</span></a>
         </div>
     </section>
 

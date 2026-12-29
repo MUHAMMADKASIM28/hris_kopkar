@@ -1,8 +1,8 @@
 @extends('layouts.karyawan')
 
 @section('title', 'Ajukan Izin/Sakit/Cuti - Portal Karyawan')
-@section('header_title', 'Pengajuan')
-@section('header_subtitle', 'Buat Pengajuan Baru')
+@section('header_title', 'Form Pengajuan')
+@section('header_subtitle', 'Lengkapi data pengajuan dengan benar.')
 
 @push('styles')
 <style>
@@ -16,15 +16,11 @@
 {{-- Container Utama: Memaksa tinggi pas layar --}}
 <div class="w-full max-w-4xl min-w-0 mx-auto flex flex-col gap-3 pb-4">
 
-    {{-- Header (Ringkas) --}}
-    <div class="flex items-center gap-3 shrink-0">
-        <a href="{{ route('karyawan.pengajuan.index') }}" class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-[#0b5e35] hover:border-[#0b5e35] shadow-sm transition-all">
-            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+    {{-- Navigasi kembali; judul halaman berada pada header utama. --}}
+    <div class="flex shrink-0 items-center">
+        <a href="{{ route('karyawan.pengajuan.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-[#0b5e35] hover:text-[#0b5e35]">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali ke pengajuan
         </a>
-        <div>
-            <h1 class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-slate-900 leading-tight">Form Pengajuan</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Lengkapi data di bawah ini dengan benar.</p>
-        </div>
     </div>
 
     {{-- Form Utama (Mengisi sisa layar) --}}
