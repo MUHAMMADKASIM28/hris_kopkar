@@ -16,7 +16,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="mb-4 font-bold text-slate-900">Biodata & kontak</h2>
             <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                @foreach(['NIK KTP'=>$karyawan->nik_ktp,'Tempat lahir'=>$karyawan->tempat_lahir,'Tanggal lahir'=>$karyawan->tanggal_lahir?->format('d/m/Y'),'Jenis kelamin'=>$karyawan->jenis_kelamin === 'L' ? 'Laki-laki' : ($karyawan->jenis_kelamin === 'P' ? 'Perempuan' : null),'Agama'=>$karyawan->agama,'Status pernikahan'=>$karyawan->status_pernikahan,'Nama ibu kandung'=>$karyawan->nama_ibu_kandung,'Nomor HP'=>$karyawan->no_telp,'Alamat'=>$karyawan->alamat] as $label=>$value)
+                @foreach(['NIK KTP'=>$karyawan->nik_ktp,'Tempat lahir'=>$karyawan->tempat_lahir,'Tanggal lahir'=>$karyawan->tanggal_lahir?->format('d/m/Y'),'Jenis kelamin'=>$karyawan->jenis_kelamin === 'L' ? 'Laki-laki' : ($karyawan->jenis_kelamin === 'P' ? 'Perempuan' : null),'Agama'=>$karyawan->agama,'Status pernikahan'=>$karyawan->status_pernikahan,'Nama ibu kandung'=>$karyawan->nama_ibu_kandung,'Pendidikan'=>$karyawan->jenjang_pendidikan,'Jurusan'=>$karyawan->jurusan,'Nomor HP'=>$karyawan->no_telp,'Alamat'=>$karyawan->alamat] as $label=>$value)
                     <div><dt class="text-xs text-slate-500">{{ $label }}</dt><dd class="mt-1 break-words text-sm font-semibold text-slate-800">{{ $value ?: '—' }}</dd></div>
                 @endforeach
             </dl>
@@ -30,9 +30,9 @@
             </dl>
         </section>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="mb-4 font-bold text-slate-900">Legalitas & rekening</h2>
+            <h2 class="mb-4 font-bold text-slate-900">Data administrasi & rekening</h2>
             <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                @foreach(['Pendidikan'=>$karyawan->jenjang_pendidikan,'Jurusan'=>$karyawan->jurusan,'BPJS Ketenagakerjaan'=>$karyawan->no_bpjs_tk,'BPJS Kesehatan'=>$karyawan->no_bpjs_kesehatan,'Nama bank'=>$karyawan->nama_bank,'Nomor rekening'=>$karyawan->nomor_rekening] as $label=>$value)
+                @foreach(['BPJS Ketenagakerjaan'=>$karyawan->no_bpjs_tk,'BPJS Kesehatan'=>$karyawan->no_bpjs_kesehatan,'Nama bank'=>$karyawan->nama_bank,'Nomor rekening'=>$karyawan->nomor_rekening] as $label=>$value)
                     <div><dt class="text-xs text-slate-500">{{ $label }}</dt><dd class="mt-1 break-words text-sm font-semibold text-slate-800">{{ $value ?: '—' }}</dd></div>
                 @endforeach
                 <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Email akun</dt><dd class="mt-1 break-all text-sm font-semibold text-slate-800">{{ auth()->user()->email }}</dd><a href="{{ route('akun.pengaturan') }}" class="mt-2 inline-flex text-xs font-semibold text-emerald-700">Pengaturan email & kata sandi</a></div>
