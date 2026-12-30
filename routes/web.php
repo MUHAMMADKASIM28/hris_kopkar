@@ -100,6 +100,7 @@ Route::middleware(['auth', 'force.password'])->group(function () {
     // ==========================================
     Route::get('/dokumen-pribadi', [LegalDocumentController::class, 'employeeIndex'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.index');
     Route::post('/dokumen-pribadi', [LegalDocumentController::class, 'employeeStore'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.store');
+    Route::get('/files/legal/{document}/viewer', [LegalDocumentController::class, 'viewer'])->name('files.legal.viewer');
     Route::get('/files/legal/{document}/{mode}', [LegalDocumentController::class, 'download'])->whereIn('mode', ['preview', 'download'])->name('files.legal');
 
     // ADMIN — hanya role:admin

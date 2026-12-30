@@ -101,6 +101,25 @@ class LegalDocumentController extends Controller
         return redirect()->back()->with('success', 'Dokumen berhasil disimpan. Versi sebelumnya tetap tersimpan di riwayat.');
     }
 
+    public function viewer(string $document)
+    {
+        $record = LegalKetenagakerjaan::findOrFail($document);
+        $user = auth()->user();
+        if (!in_array($user->role, ['admin', 'hr'], true)) {
+            abort_unless($user->role === 'karyawan' && $user->karyawan
+                && (string) $user->karyawan->id === (string) $record->karyawan_id, 403);
+        }
+
+        abort_unless($record->file_path && strtolower(pathinfo($record->file_path, PATHINFO_EXTENSION)) === 'pdf', 404);
+        abort_unless(Storage::disk('b2')->exists($record->file_path), 404, 'File tidak ditemukan.');
+
+        return view('dokumen.viewer', [
+            'document' => $record,
+            'previewUrl' => route('files.legal', [$record->id, 'preview']),
+            'downloadUrl' => route('files.legal', [$record->id, 'download']),
+        ]);
+    }
+
     public function download(Request $request, string $document, string $mode)
     {
         abort_unless(in_array($mode, ['preview', 'download'], true), 404);
