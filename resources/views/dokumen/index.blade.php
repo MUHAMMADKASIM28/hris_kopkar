@@ -40,7 +40,7 @@
     </section>
 
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">Daftar dokumen & riwayat</h2><p class="mt-1 text-xs text-slate-500">Versi lama tetap tersedia sebagai riwayat. Karyawan hanya dapat mengganti dokumen kategori pribadi.</p></div>
+        <div class="border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">Daftar dokumen</h2><p class="mt-1 text-xs text-slate-500">Hanya dokumen yang masih aktif ditampilkan. Karyawan hanya dapat mengganti dokumen kategori pribadi.</p></div>
         @forelse($documents as $document)
             <div class="flex flex-col gap-3 border-b border-slate-100 p-4 last:border-0 sm:flex-row sm:items-center">
                 <div class="flex min-w-0 flex-1 items-start gap-3"><span class="material-symbols-outlined rounded-xl bg-slate-100 p-2 text-slate-600">description</span><div class="min-w-0">

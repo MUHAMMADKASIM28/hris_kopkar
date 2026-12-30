@@ -18,14 +18,14 @@ class LegalDocumentController extends Controller
     {
         $karyawan = auth()->user()->karyawan;
         abort_unless($karyawan, 404);
-        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->latest()->get();
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->where('status', 'Aktif')->latest()->get();
         return view('dokumen.index', ['karyawan' => $karyawan, 'documents' => $documents, 'layout' => 'layouts.karyawan', 'isHr' => false]);
     }
 
     public function hrIndex(string $id)
     {
         $karyawan = Karyawan::findOrFail($id);
-        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->latest()->get();
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->where('status', 'Aktif')->latest()->get();
         return view('dokumen.index', ['karyawan' => $karyawan, 'documents' => $documents, 'layout' => 'layouts.hr', 'isHr' => true]);
     }
 
