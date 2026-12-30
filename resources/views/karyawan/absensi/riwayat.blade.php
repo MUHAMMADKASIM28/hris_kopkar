@@ -4,6 +4,16 @@
 @section('header_title', 'Riwayat Absensi')
 @section('header_subtitle', 'Pantau kehadiran dan rekap absensi bulanan Anda.')
 
+@section('header_actions')
+    <form method="GET" action="{{ route('karyawan.absen.riwayat') }}" class="flex items-center">
+        <label for="bulan-absensi" class="sr-only">Pilih bulan</label>
+        <input id="bulan-absensi" type="month" name="bulan" value="{{ $bulan }}"
+            onchange="this.form.submit()"
+            class="h-10 px-4 rounded-lg border border-slate-300 bg-white shadow-sm hover:border-[#0b5e35] focus:ring-2 focus:ring-[#0b5e35] focus:border-[#0b5e35] outline-none text-sm font-bold text-slate-700 cursor-pointer transition-colors">
+    </form>
+@endsection
+
+
 @push('styles')
 <style>
     input[type="month"]::-webkit-calendar-picker-indicator {
@@ -22,15 +32,6 @@
 @section('content')
 
 <div class="w-full max-w-7xl mx-auto flex flex-col gap-4 pb-10">
-
-    {{-- Filter periode; judul dan deskripsi ditampilkan pada header halaman. --}}
-    <div class="flex justify-end">
-        <form method="GET" action="{{ route('karyawan.absen.riwayat') }}" class="flex items-center">
-            <input type="month" name="bulan" value="{{ $bulan }}" 
-                onchange="this.form.submit()"
-                class="h-10 px-4 rounded-lg border border-slate-300 bg-white shadow-sm hover:border-[#0b5e35] focus:ring-2 focus:ring-[#0b5e35] focus:border-[#0b5e35] outline-none text-sm font-bold text-slate-700 cursor-pointer transition-colors">
-        </form>
-    </div>
 
     {{-- STATISTIK (5 Kartu) --}}
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">

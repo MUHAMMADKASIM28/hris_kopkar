@@ -4,15 +4,15 @@
 @section('header_title', 'Riwayat Pengajuan')
 @section('header_subtitle', 'Pantau status izin, sakit, dan cuti Anda.')
 
+@section('header_actions')
+    <a href="{{ route('karyawan.pengajuan.create') }}" class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0b5e35] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#004424]">
+        <span class="material-symbols-outlined text-[18px]">add</span> Buat Pengajuan
+    </a>
+@endsection
+
+
 @section('content')
 <div class="w-full flex flex-col gap-4 pb-10">
-
-    {{-- Aksi utama; judul dan deskripsi berada pada header halaman. --}}
-    <div class="flex justify-end">
-        <a href="{{ route('karyawan.pengajuan.create') }}" class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0b5e35] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#004424]">
-            <span class="material-symbols-outlined text-[18px]">add</span> Buat Pengajuan
-        </a>
-    </div>
 
     {{-- Filter & Statistik --}}
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">

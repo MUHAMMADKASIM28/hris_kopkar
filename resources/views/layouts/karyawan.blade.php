@@ -127,7 +127,7 @@
         </button>
 
         <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
-          @if(request()->routeIs('karyawan.dashboard', 'karyawan.absen.*'))
+          @if(request()->routeIs('karyawan.dashboard', 'karyawan.absen.create', 'karyawan.absen.pulang'))
             <span class="truncate font-['Plus_Jakarta_Sans'] text-base font-bold text-[#004424] lg:text-lg">@yield('header_title')</span>
             <span class="hidden sm:inline-block">/</span>
             <span class="hidden truncate text-xs sm:inline-block lg:text-sm">@yield('header_subtitle')</span>
@@ -161,11 +161,16 @@
 
     <!-- KONTEN UTAMA -->
     <main class="flex-1 w-full px-4 lg:px-6 py-5 pb-24 lg:pb-6 flex flex-col gap-5 relative">
-      @if(!request()->routeIs('karyawan.dashboard', 'karyawan.absen.*') && View::hasSection('header_title'))
-        <section class="mx-auto w-full max-w-7xl" aria-labelledby="employee-page-title">
-          <h1 id="employee-page-title" class="font-['Plus_Jakarta_Sans'] text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('header_title')</h1>
-          @hasSection('header_subtitle')
-            <p class="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500">@yield('header_subtitle')</p>
+      @if(!request()->routeIs('karyawan.dashboard', 'karyawan.absen.create', 'karyawan.absen.pulang') && View::hasSection('header_title'))
+        <section class="mx-auto flex w-full max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="employee-page-title">
+          <div class="min-w-0">
+            <h1 id="employee-page-title" class="font-['Plus_Jakarta_Sans'] text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('header_title')</h1>
+            @hasSection('header_subtitle')
+              <p class="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500">@yield('header_subtitle')</p>
+            @endif
+          </div>
+          @hasSection('header_actions')
+            <div class="flex shrink-0 flex-wrap items-center gap-2">@yield('header_actions')</div>
           @endif
         </section>
       @endif
