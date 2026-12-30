@@ -69,7 +69,7 @@
             </div>
             <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
                 @if(!$sedangIzin && !$sudahMasuk)
-                    <a href="{{ route('karyawan.absen.create') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#08482b]">
+                    <a href="{{ route('karyawan.absen.create') }}" class="hidden min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#08482b] sm:inline-flex">
                         <span class="material-symbols-outlined text-lg">login</span> Check-in sekarang
                     </a>
                 @elseif(!$sedangIzin && !$sudahPulang)
