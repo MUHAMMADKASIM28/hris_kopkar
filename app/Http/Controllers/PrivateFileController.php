@@ -37,26 +37,25 @@ class PrivateFileController extends Controller
         ];
 
         // Browser memvalidasi versi sebelum object storage diakses. Jika sama, balas 304.
+        $etag = hash('sha256', $path . '|' . $version);
         if ($mode === 'preview') {
-            $response = response()->stream(function () use ($path) {
-                $stream = Storage::disk('b2')->readStream($path);
-                if (is_resource($stream)) {
-                    fpassthru($stream);
-                    fclose($stream);
-                }
-            }, 200, $headers);
-            $response->setEtag(hash('sha256', $path . '|' . $version));
-            if ($response->isNotModified($request)) return $response;
+            $conditionalResponse = response()->stream(static function (): void {}, 200, $headers);
+            $conditionalResponse->setEtag($etag);
+            if ($conditionalResponse->isNotModified($request)) return $conditionalResponse;
         }
 
         $disk = Storage::disk('b2');
         abort_unless($disk->exists($path), 404, 'File tidak ditemukan.');
         $stream = $disk->readStream($path);
         abort_unless(is_resource($stream), 404, 'File tidak dapat dibaca.');
-        return response()->stream(function () use ($stream) {
+
+        $response = response()->stream(function () use ($stream) {
             fpassthru($stream);
             if (is_resource($stream)) fclose($stream);
         }, 200, $headers);
+        if ($mode === 'preview') $response->setEtag($etag);
+
+        return $response;
     }
 
     public function utj(string $posisiId, string $mode): StreamedResponse

@@ -180,7 +180,7 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Disposition', 'attachment; filename="own-attachment.pdf"')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
+            ->assertHeader('Cache-Control', 'max-age=0, no-store, private');
     }
 
     public function test_hr_can_preview_another_employees_private_attendance_photo(): void
