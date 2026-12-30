@@ -26,19 +26,19 @@
     @if($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
 
     <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="p-4 border-b border-slate-200 bg-slate-50 shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
                 <h2 class="font-bold text-slate-800 text-sm">Daftar Berkas</h2>
                 <p class="mt-1 text-xs text-slate-500">Hanya dokumen aktif yang ditampilkan. Klik Detail untuk membuka preview berkas.</p>
             </div>
-            <button type="button" onclick="toggleModal('modal-tambah-dokumen')" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#084a2b]">
+            <button type="button" onclick="toggleModal('modal-tambah-dokumen')" class="ui-action-button"><span>Tambah Dokumen</span></button>
                 <span class="material-symbols-outlined text-lg">add</span>Tambah Dokumen
             </button>
         </div>
         <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel dokumen karyawan. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
             <table class="ui-data-table w-full text-sm text-left">
-                <thead>
-                    <tr class="bg-[#0b5e35] text-white text-[11px] uppercase tracking-wider border-b border-[#0b5e35]">
+                <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider sticky top-0 z-10">
+                    <tr>
                         <th class="py-3.5 px-4 font-bold">Jenis Dokumen</th>
                         <th class="py-3.5 px-4 font-bold">Nomor Dokumen</th>
                         <th class="py-3.5 px-4 font-bold">Tanggal</th>
@@ -97,18 +97,18 @@
 
 @push('modals')
     {{-- MODAL TAMBAH DOKUMEN --}}
-    <div class="modal opacity-0 pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto p-4" id="modal-tambah-dokumen">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl m-auto overflow-hidden">
-            <div class="bg-[#063826] px-5 py-4 border-b border-emerald-950 flex justify-between items-center">
-                <div><h3 class="font-bold text-base text-white">Tambah Dokumen</h3><p class="mt-0.5 text-xs text-emerald-100">Unggah berkas dokumen karyawan</p></div>
+    <div class="modal opacity-0 pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto py-10 px-4" id="modal-tambah-dokumen">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl m-auto overflow-hidden">
+            <div class="bg-[#063826] px-6 py-4 border-b border-emerald-950 flex justify-between items-center">
+                <div><h3 class="font-bold text-lg text-white">Tambah Dokumen</h3><p class="mt-0.5 text-xs text-emerald-100">Unggah berkas dokumen karyawan</p></div>
                 <button type="button" onclick="toggleModal('modal-tambah-dokumen')" class="text-emerald-200 hover:text-white"><span class="material-symbols-outlined">close</span></button>
             </div>
-            <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.store', $karyawan->id) : route('karyawan.dokumen.store') }}" class="p-5">
+            <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.store', $karyawan->id) : route('karyawan.dokumen.store') }}" class="p-6">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dokumen <span class="text-red-500">*</span></label><select name="jenis_dokumen" required class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm">@foreach(['KTP','Kartu Keluarga','BPJS Ketenagakerjaan','BPJS Kesehatan','NPWP','Ijazah','Sertifikat','Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @if($isHr)@foreach(['Kontrak Kerja','Perjanjian Kerja','SK Pengangkatan','Surat Mutasi','Surat Peringatan','Dokumen Kepegawaian Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @endif</select></div>
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Nomor Dokumen</label><input type="text" name="nomor_dokumen" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"></div>
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Dokumen</label><input type="date" name="tanggal_dokumen" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dokumen <span class="text-red-500">*</span></label><select name="jenis_dokumen" required class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">@foreach(['KTP','Kartu Keluarga','BPJS Ketenagakerjaan','BPJS Kesehatan','NPWP','Ijazah','Sertifikat','Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @if($isHr)@foreach(['Kontrak Kerja','Perjanjian Kerja','SK Pengangkatan','Surat Mutasi','Surat Peringatan','Dokumen Kepegawaian Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @endif</select></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Nomor Dokumen</label><input type="text" name="nomor_dokumen" class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Dokumen</label><input type="date" name="tanggal_dokumen" class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">File <span class="text-red-500">*</span></label><input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"><p class="mt-1 text-[11px] text-slate-500">PDF, JPG, PNG · Maksimal 5 MB</p></div>
                     <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Keterangan</label><textarea name="keterangan" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea></div>
                 </div>
@@ -123,26 +123,26 @@
     @foreach($documents as $document)
         @if($document->status === 'Aktif' && ($isHr || $document->kategori === 'Pribadi'))
             {{-- MODAL EDIT DOKUMEN --}}
-            <div class="modal opacity-0 pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto p-4" id="modal-edit-dokumen-{{ $document->id }}">
-                <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl m-auto overflow-hidden">
-                    <div class="bg-[#063826] px-5 py-4 border-b border-emerald-950 flex justify-between items-center">
+            <div class="modal opacity-0 pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto py-10 px-4" id="modal-edit-dokumen-{{ $document->id }}">
+                <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl m-auto overflow-hidden">
+                    <div class="bg-[#063826] px-6 py-4 border-b border-emerald-950 flex justify-between items-center">
                         <div>
-                            <h3 class="font-bold text-base text-white">Edit Dokumen</h3>
+                            <h3 class="font-bold text-lg text-white">Edit Dokumen</h3>
                             <p class="mt-0.5 text-xs text-emerald-100">{{ $document->jenis_dokumen }}</p>
                         </div>
                         <button type="button" onclick="toggleModal('modal-edit-dokumen-{{ $document->id }}')" class="text-emerald-200 hover:text-white"><span class="material-symbols-outlined">close</span></button>
                     </div>
-                    <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.update', [$karyawan->id, $document->id]) : route('karyawan.dokumen.update', $document->id) }}" class="p-5">
+                    <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.update', [$karyawan->id, $document->id]) : route('karyawan.dokumen.update', $document->id) }}" class="p-6">
                         @csrf
                         @method('PUT')
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Dokumen</label>
-                                <input type="text" name="nomor_dokumen" value="{{ $document->nomor_dokumen }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
+                                <input type="text" name="nomor_dokumen" value="{{ $document->nomor_dokumen }}" class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Dokumen</label>
-                                <input type="date" name="tanggal_dokumen" value="{{ $document->tanggal_dokumen?->format('Y-m-d') }}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
+                                <input type="date" name="tanggal_dokumen" value="{{ $document->tanggal_dokumen?->format('Y-m-d') }}" class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
                             </div>
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan</label>
