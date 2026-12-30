@@ -153,7 +153,7 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Disposition', 'inline; filename="attendance-own.jpg"')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+            ->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
     }
 
     public function test_employee_can_download_their_own_pengajuan_attachment_from_private_storage(): void
@@ -180,7 +180,7 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Disposition', 'attachment; filename="own-attachment.pdf"')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+            ->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
     }
 
     public function test_hr_can_preview_another_employees_private_attendance_photo(): void
@@ -208,7 +208,7 @@ class PrivateFileAuthorizationTest extends TestCase
             ]))
             ->assertOk()
             ->assertHeader('Content-Disposition', 'inline; filename="hr-review.jpg"')
-            ->assertHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+            ->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
     }
     public function test_private_preview_returns_not_modified_when_file_version_is_unchanged(): void
     {
@@ -229,7 +229,7 @@ class PrivateFileAuthorizationTest extends TestCase
         ]);
 
         $first = $this->actingAs($user)->get($url);
-        $first->assertOk()->assertHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+        $first->assertOk()->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
         $etag = $first->headers->get('ETag');
         $this->assertNotEmpty($etag);
 
@@ -262,7 +262,7 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'application/octet-stream')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+            ->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
     }
 
     public function test_employee_cannot_access_attachment_after_pengajuan_is_cancelled(): void
