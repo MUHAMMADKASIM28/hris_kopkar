@@ -109,6 +109,7 @@ class LegalDocumentController extends Controller
         }
 
         // Remove superseded objects only after the new file and database record are saved.
+        $cleanupFailed = false;
         foreach ($replacedFilePaths->unique() as $oldPath) {
             if (!str_starts_with($oldPath, 'legal/' . $karyawan->id . '/')) {
                 continue;
@@ -117,11 +118,16 @@ class LegalDocumentController extends Controller
             try {
                 $this->deleteB2ObjectCompletely($oldPath);
             } catch (\Throwable $exception) {
+                $cleanupFailed = true;
                 report($exception);
             }
         }
 
-        return redirect()->back()->with('success', 'Dokumen berhasil disimpan. Berkas versi sebelumnya telah dihapus.');
+        if ($cleanupFailed) {
+            return redirect()->back()->with('warning', 'Dokumen baru berhasil disimpan, tetapi file versi lama gagal dibersihkan dari bucket. Periksa log aplikasi.');
+        }
+
+        return redirect()->back()->with('success', 'Dokumen berhasil disimpan dan file versi sebelumnya telah dihapus dari bucket.');
     }
 
 
@@ -262,7 +268,7 @@ class LegalDocumentController extends Controller
                     'Delete' => ['Objects' => $objects, 'Quiet' => false],
                 ]);
                 if (!empty($deleted['Errors'])) {
-                    throw new \\RuntimeException('B2 menolak penghapusan satu atau lebih versi file: ' . json_encode($deleted['Errors']));
+                    throw new \RuntimeException('B2 menolak penghapusan satu atau lebih versi file: ' . json_encode($deleted['Errors']));
                 }
             }
 
@@ -274,7 +280,7 @@ class LegalDocumentController extends Controller
         // Also issue a plain delete for buckets/providers that do not expose version records.
         if (empty($objects) && $disk->exists($path)) {
             if (!$disk->delete($path) && $disk->exists($path)) {
-                throw new \\RuntimeException('File gagal dihapus dari bucket B2.');
+                throw new \RuntimeException('File gagal dihapus dari bucket B2.');
             }
         }
     }
