@@ -5,7 +5,7 @@
 @section('header_subtitle', 'Lihat hasil penilaian kinerja yang telah difinalisasi HR.')
 
 @section('content')
-<div class="w-full max-w-5xl mx-auto flex flex-col gap-4 pb-10">
+<div class="w-full max-w-7xl mx-auto flex flex-col gap-4 pb-10">
 
     @if($evaluations->count() === 0)
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-10 text-center">

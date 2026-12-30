@@ -5,7 +5,7 @@
 @section('header_subtitle', 'Rincian indikator dan skor penilaian Anda.')
 
 @section('content')
-<div class="w-full max-w-6xl mx-auto flex flex-col gap-4 pb-10">
+<div class="w-full max-w-7xl mx-auto flex flex-col gap-4 pb-10">
 
     {{-- Navigasi kembali; judul halaman berada pada header utama. --}}
     <div class="flex items-center">
