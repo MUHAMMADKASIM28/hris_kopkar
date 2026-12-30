@@ -157,13 +157,16 @@
                 const msg = @json(session('success'));
                 let type = 'success'; // Default: Hijau (Tambah)
                 
-                // Deteksi otomatis kata kunci di dalam pesan controller
-                if (/dipindahkan ke tempat sampah/i.test(msg)) {
-                    type = 'recycle'; // Merah: bukan penambahan, tetapi masuk Tempat Sampah
-                } else if (/dihapus/i.test(msg)) {
-                    type = 'delete'; // Merah: penghapusan permanen / umum
-                } else if (/diperbarui|direset|diubah/i.test(msg)) {
-                    type = 'edit'; // Oranye
+                // Tentukan jenis toast dari tindakan utama pada kalimat pertama.
+                // Jangan mendeteksi kata "dihapus" pada keterangan tambahan, misalnya
+                // "dokumen berhasil disimpan dan file versi sebelumnya telah dihapus".
+                const actionMessage = msg.split(/[.!?\\n]/, 1)[0].trim();
+                if (/dipindahkan ke tempat sampah/i.test(actionMessage)) {
+                    type = 'recycle';
+                } else if (/^(?:.+\\s)?berhasil dihapus(?:\\s|$)/i.test(actionMessage)) {
+                    type = 'delete';
+                } else if (/berhasil diperbarui|berhasil direset|berhasil diubah/i.test(actionMessage)) {
+                    type = 'edit';
                 }
                 
                 // Karena title-nya null, dia akan otomatis mengambil dari config
