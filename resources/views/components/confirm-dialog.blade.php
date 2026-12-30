@@ -1,6 +1,6 @@
 {{-- Global Confirm Dialog --}}
-<div id="global-confirm-modal" class="opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity duration-300">
-    <div class="ui-dialog-box bg-white rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="global-confirm-box">
+<div id="global-confirm-modal" class="opacity-0 pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity duration-300" style="align-items: center; min-height: 100vh; min-height: 100dvh;">
+    <div class="ui-dialog-box bg-white rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300" id="global-confirm-box" style="margin: auto;">
         
         <div class="ui-dialog-content">
             {{-- Ikon (Akan berubah warna sesuai tipe) --}}
