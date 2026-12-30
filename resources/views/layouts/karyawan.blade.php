@@ -127,13 +127,10 @@
         </button>
 
         <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
-          @if(request()->routeIs('karyawan.dashboard', 'karyawan.absen.create', 'karyawan.absen.pulang'))
-            <span class="truncate font-['Plus_Jakarta_Sans'] text-base font-bold text-[#004424] lg:text-lg">@yield('header_title')</span>
+          <span class="truncate font-['Plus_Jakarta_Sans'] text-base font-bold text-[#004424] lg:text-lg">@yield('header_title')</span>
+          @hasSection('header_subtitle')
             <span class="hidden sm:inline-block">/</span>
             <span class="hidden truncate text-xs sm:inline-block lg:text-sm">@yield('header_subtitle')</span>
-          @else
-            <span class="font-['Plus_Jakarta_Sans'] text-sm font-bold tracking-tight text-[#004424] lg:text-base">HRIS KOPKAR</span>
-            <span class="hidden text-xs text-slate-400 sm:inline">/ Portal Karyawan</span>
           @endif
         </div>
       </div>
