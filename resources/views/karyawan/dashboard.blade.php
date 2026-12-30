@@ -143,7 +143,7 @@
         </div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <a href="{{ route('karyawan.absen.riwayat') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3 hover:border-emerald-200">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><span class="material-symbols-outlined">history</span></span><span class="text-sm font-semibold text-slate-700">Riwayat</span>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><span class="material-symbols-outlined">history</span></span><span class="text-sm font-semibold leading-tight text-slate-700">Riwayat Absensi</span>
             </a>
             <a href="{{ route('karyawan.pengajuan.index') }}" class="employee-shortcut flex items-center gap-3 rounded-xl border border-slate-100 p-3 hover:border-violet-200">
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><span class="material-symbols-outlined">description</span></span><span class="text-sm font-semibold text-slate-700">Pengajuan</span>

@@ -52,12 +52,6 @@
         <p class="{{ $headerText }} text-[11px] leading-tight mt-0.5">{{ $subtitle }}</p>
     </div>
 
-    {{-- Akses cepat ke riwayat absensi --}}
-    <a href="{{ route('karyawan.absen.riwayat') }}" class="flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-600/10">
-        <span class="flex items-center gap-2"><span class="material-symbols-outlined text-lg">history</span>Lihat Riwayat Absensi</span>
-        <span class="material-symbols-outlined text-lg">arrow_forward</span>
-    </a>
-
     {{-- INFO ABSEN MASUK (khusus mode pulang) --}}
     @if($isPulang && isset($absenHariIni))
         <div class="bg-blue-50 border border-blue-200 rounded-xl px-3 py-1.5 shrink-0">
