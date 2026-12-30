@@ -47,18 +47,12 @@
                 <p class="mt-1 text-sm text-emerald-50/85">Halo, {{ Auth::user()->name }}. Ringkasan aktivitas kerja Anda hari ini.</p>
                 
             </div>
-            <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
-                <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2">
-                    <span class="material-symbols-outlined text-lg text-emerald-100">schedule</span>
-                    <span id="live-date" class="text-[11px] font-semibold text-emerald-100/85"></span>
-                    <span class="h-4 w-px bg-white/20"></span>
-                    <span id="live-clock" class="font-mono text-base font-bold tabular-nums tracking-wide">--:--:--</span>
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-100/75">WITA</span>
-                </div>
-                <a href="{{ route('karyawan.absen.riwayat') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/60">
-                    <span class="material-symbols-outlined text-base">history</span>
-                    <span>Riwayat Absensi</span>
-                </a>
+            <div class="inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/10 px-3 py-2 sm:self-center">
+                <span class="material-symbols-outlined text-lg text-emerald-100">schedule</span>
+                <span id="live-date" class="text-[11px] font-semibold text-emerald-100/85"></span>
+                <span class="h-4 w-px bg-white/20"></span>
+                <span id="live-clock" class="font-mono text-base font-bold tabular-nums tracking-wide">--:--:--</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-100/75">WITA</span>
             </div>
         </div>
     </section>
@@ -104,6 +98,11 @@
                     @else Belum dipilih @endif
                 </p>
                 <p class="mt-1 text-xs text-slate-500">{{ $shiftHariIni?->nama_shift ?? 'Shift ditentukan saat check-in' }}</p>
+                <a href="{{ route('karyawan.absen.riwayat') }}" class="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                    <span class="material-symbols-outlined text-base">history</span>
+                    Riwayat Absensi
+                    <span class="material-symbols-outlined text-base">arrow_forward</span>
+                </a>
             </div>
             <div class="order-2 px-5 py-5 sm:order-3 sm:px-6">
                 <p class="text-xs font-medium text-slate-500">Jam pulang</p>
