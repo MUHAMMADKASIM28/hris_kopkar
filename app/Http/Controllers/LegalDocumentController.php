@@ -185,7 +185,7 @@ class LegalDocumentController extends Controller
                     'uploaded_by' => $request->user()->id,
                 ]);
             });
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Storage::disk('b2')->delete($newPath);
             throw $exception;
         }
@@ -194,7 +194,7 @@ class LegalDocumentController extends Controller
         if ($oldPath && str_starts_with($oldPath, 'legal/' . $karyawan->id . '/')) {
             try {
                 Storage::disk('b2')->delete($oldPath);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
