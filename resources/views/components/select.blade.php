@@ -10,12 +10,16 @@
     if (!empty($options)) {
         $options = $options instanceof \Illuminate\Support\Collection ? $options->toArray() : $options;
         $first = reset($options);
-        $isList = is_array($first) && array_key_exists('value', $first);
+        $isList = array_is_list($options);
 
         foreach ($options as $k => $v) {
-            if ($isList) {
+            if (is_array($v) && array_key_exists('value', $v)) {
                 $normalized[] = ['value' => (string) ($v['value'] ?? ''), 'label' => (string) ($v['label'] ?? '')];
+            } elseif ($isList) {
+                // List of labels: submit the actual label, not its numeric array index.
+                $normalized[] = ['value' => (string) $v, 'label' => (string) $v];
             } else {
+                // Associative map: keys are submitted values and values are labels.
                 $normalized[] = ['value' => (string) $k, 'label' => (string) $v];
             }
         }

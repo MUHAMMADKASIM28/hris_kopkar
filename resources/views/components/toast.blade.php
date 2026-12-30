@@ -171,6 +171,10 @@
             })();
         @endif
 
+        @if($errors->any())
+            createToast('error', 'Validasi gagal', @json(implode(' ', $errors->all())));
+        @endif
+
         @if(session('error'))
             createToast('error', 'Gagal', @json(session('error')));
         @endif

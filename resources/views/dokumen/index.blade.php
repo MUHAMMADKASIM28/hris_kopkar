@@ -14,10 +14,6 @@
 
 @section('content')
 
-    @if($errors->any())
-        <div role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>
-    @endif
-
     {{-- Tabel Dokumen menggunakan komponen dan pola halaman Data Pegawai HR --}}
     <x-data-table-client
         :per-page="10"
