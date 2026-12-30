@@ -74,7 +74,6 @@
                         <p class="px-4 py-5 text-center text-sm text-slate-500">Belum ada dokumen aktif.</p>
                     @endforelse
                 </div>
-                <a href="{{ route('karyawan.dokumen.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-3 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen saya</a>
             </section>
 
             <div class="mt-6 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between"><p class="text-xs text-slate-500">Simpan perubahan setelah selesai memperbarui data.</p><button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-6 py-3 text-sm font-bold text-white hover:bg-[#08482b] sm:w-auto"><span class="material-symbols-outlined text-lg">save</span>Simpan perubahan</button></div>

@@ -41,7 +41,6 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div><h2 class="font-bold text-slate-900">Dokumen Saya</h2><p class="mt-1 text-sm text-slate-500">Pilih dokumen untuk langsung membuka preview.</p></div>
-                <a href="{{ route('karyawan.dokumen.index') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-4 py-2.5 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen</a>
             </div>
             <div class="mt-4 divide-y divide-slate-100">
                 @forelse($documents as $document)
