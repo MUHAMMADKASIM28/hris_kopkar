@@ -208,6 +208,8 @@
         if (!(form instanceof HTMLFormElement)) return;
         if (e.defaultPrevented) return;
         if (form.action.includes('logout')) return;
+        // Confirmation dialog must run before the global submit lock is applied.
+        if (form.dataset.confirm && form.dataset.confirmed !== 'true') return;
 
         if (form.dataset.submitting === 'true') {
             e.preventDefault();

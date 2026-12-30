@@ -205,6 +205,8 @@
         if (!(form instanceof HTMLFormElement)) return;
         if (e.defaultPrevented) return; // Jangan kunci saat dialog/AJAX masih mengambil alih.
         if (form.action.includes('logout')) return;
+        // Confirmation dialog must run before the global submit lock is applied.
+        if (form.dataset.confirm && form.dataset.confirmed !== 'true') return;
 
         if (form.dataset.submitting === 'true') {
             e.preventDefault();

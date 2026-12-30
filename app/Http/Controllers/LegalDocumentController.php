@@ -115,7 +115,7 @@ class LegalDocumentController extends Controller
             }
 
             try {
-                Storage::disk('b2')->delete($oldPath);
+                $this->deleteB2ObjectCompletely($oldPath);
             } catch (\Throwable $exception) {
                 report($exception);
             }
@@ -221,13 +221,62 @@ class LegalDocumentController extends Controller
         abort_unless($isHr || $document->kategori === 'Pribadi', 403);
 
         $path = $document->file_path;
-        if ($path && str_starts_with($path, 'legal/' . $karyawan->id . '/') && Storage::disk('b2')->exists($path)) {
-            $deleted = Storage::disk('b2')->delete($path);
-            abort_unless($deleted || !Storage::disk('b2')->exists($path), 500, 'File gagal dihapus. Data dokumen tetap dipertahankan.');
+        if ($path) {
+            abort_unless(str_starts_with($path, 'legal/' . $karyawan->id . '/'), 422, 'Lokasi file dokumen tidak valid.');
+            $this->deleteB2ObjectCompletely($path);
         }
 
         $document->delete();
         return redirect()->back()->with('success', 'Dokumen berhasil dihapus.');
+    }
+
+    /**
+     * Permanently remove every B2 object version for one exact document key.
+     * A normal S3 DeleteObject can only create a hide marker on versioned B2 buckets.
+     */
+    private function deleteB2ObjectCompletely(string $path): void
+    {
+        $disk = Storage::disk('b2');
+        $client = $disk->getClient();
+        $bucket = config('filesystems.disks.b2.bucket');
+        abort_unless($bucket, 500, 'Konfigurasi bucket B2 belum tersedia.');
+
+        $keyMarker = null;
+        $versionIdMarker = null;
+        do {
+            $arguments = ['Bucket' => $bucket, 'Prefix' => $path, 'MaxKeys' => 1000];
+            if ($keyMarker !== null) $arguments['KeyMarker'] = $keyMarker;
+            if ($versionIdMarker !== null) $arguments['VersionIdMarker'] = $versionIdMarker;
+
+            $result = $client->listObjectVersions($arguments);
+            $objects = [];
+            foreach (array_merge($result['Versions'] ?? [], $result['DeleteMarkers'] ?? []) as $item) {
+                if (($item['Key'] ?? null) === $path && isset($item['VersionId'])) {
+                    $objects[] = ['Key' => $path, 'VersionId' => $item['VersionId']];
+                }
+            }
+
+            if ($objects) {
+                $deleted = $client->deleteObjects([
+                    'Bucket' => $bucket,
+                    'Delete' => ['Objects' => $objects, 'Quiet' => false],
+                ]);
+                if (!empty($deleted['Errors'])) {
+                    throw new \\RuntimeException('B2 menolak penghapusan satu atau lebih versi file: ' . json_encode($deleted['Errors']));
+                }
+            }
+
+            $keyMarker = $result['NextKeyMarker'] ?? null;
+            $versionIdMarker = $result['NextVersionIdMarker'] ?? null;
+            $truncated = (bool) ($result['IsTruncated'] ?? false);
+        } while ($truncated);
+
+        // Also issue a plain delete for buckets/providers that do not expose version records.
+        if (empty($objects) && $disk->exists($path)) {
+            if (!$disk->delete($path) && $disk->exists($path)) {
+                throw new \\RuntimeException('File gagal dihapus dari bucket B2.');
+            }
+        }
     }
 
     public function viewer(string $document)
