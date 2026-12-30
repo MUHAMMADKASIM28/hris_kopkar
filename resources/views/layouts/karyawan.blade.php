@@ -166,7 +166,7 @@
             @endif
           </div>
           @hasSection('header_actions')
-            <div class="flex shrink-0 flex-wrap items-center gap-2">@yield('header_actions')</div>
+            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">@yield('header_actions')</div>
           @endif
         </section>
       @endif

@@ -3,6 +3,9 @@
 @section('title', 'Detail Absensi - Portal Karyawan')
 @section('header_title', 'Kehadiran')
 @section('header_subtitle', 'Detail Absensi')
+@section('header_actions')
+    <a href="{{ route('karyawan.absen.riwayat', ['bulan' => $absensi->tanggal->format('Y-m')]) }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 sm:w-auto"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke riwayat absensi</a>
+@endsection
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -16,17 +19,7 @@
 
 <div class="w-full max-w-7xl mx-auto flex flex-col gap-4">
 
-    {{-- Header --}}
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
-        <a href="{{ route('karyawan.absen.riwayat', ['bulan' => $absensi->tanggal->format('Y-m')]) }}"
-           class="inline-flex items-center gap-1 text-sm font-bold text-slate-600 hover:text-[#0b5e35] transition-colors">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-            Kembali
-        </a>
-        <div class="text-sm font-bold text-slate-700">
-            {{ $absensi->tanggal->translatedFormat('l, d F Y') }}
-        </div>
-    </div>
+    <p class="text-sm font-semibold text-slate-500">{{ $absensi->tanggal->translatedFormat('l, d F Y') }}</p>
 
     {{-- 3 KOLOM SEJAJAR --}}
     <div class="grid grid-cols-1 lg:grid-cols-10 gap-4">

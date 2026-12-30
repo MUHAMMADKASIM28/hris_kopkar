@@ -3,16 +3,12 @@
 @section('title', 'Detail KPI - Portal Karyawan')
 @section('header_title', 'Rincian Penilaian KPI')
 @section('header_subtitle', 'Rincian indikator dan skor penilaian Anda.')
+@section('header_actions')
+    <a href="{{ route('karyawan.kpi.index') }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 sm:w-auto"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke penilaian KPI</a>
+@endsection
 
 @section('content')
 <div class="w-full max-w-7xl mx-auto flex flex-col gap-4 pb-10">
-
-    {{-- Navigasi kembali; judul halaman berada pada header utama. --}}
-    <div class="flex items-center">
-        <a href="{{ route('karyawan.kpi.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-[#0b5e35] hover:text-[#0b5e35]">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali ke penilaian KPI
-        </a>
-    </div>
 
     {{-- Kartu Ringkasan --}}
     <div class="bg-gradient-to-br from-[#063826] to-[#0b5e35] rounded-xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">

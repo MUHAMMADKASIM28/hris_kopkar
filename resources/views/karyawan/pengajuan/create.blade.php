@@ -3,6 +3,9 @@
 @section('title', 'Ajukan Izin/Sakit/Cuti - Portal Karyawan')
 @section('header_title', 'Form Pengajuan Baru')
 @section('header_subtitle', 'Lengkapi data izin, sakit, atau cuti dengan benar.')
+@section('header_actions')
+    <a href="{{ route('karyawan.pengajuan.index') }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 sm:w-auto"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke pengajuan</a>
+@endsection
 
 @push('styles')
 <style>
@@ -18,13 +21,6 @@
 
 {{-- Container Utama --}}
 <div class="w-full max-w-[1400px] mx-auto min-h-screen flex flex-col gap-3 pb-2">
-
-    {{-- Navigasi kembali; judul dan petunjuk berada pada header halaman. --}}
-    <div class="flex shrink-0 items-center">
-        <a href="{{ route('karyawan.pengajuan.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-[#0b5e35] hover:text-[#0b5e35]">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali ke pengajuan
-        </a>
-    </div>
 
     {{-- Form Utama --}}
     <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data" 

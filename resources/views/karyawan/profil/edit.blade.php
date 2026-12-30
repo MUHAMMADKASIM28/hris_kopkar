@@ -2,12 +2,13 @@
 @section('title','Profil Saya')
 @section('header_title','Profil Saya')
 @section('header_subtitle','Kelola informasi pribadi')
+@section('header_actions')
+    <a href="{{ route('karyawan.profil.show') }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 sm:w-auto"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke profil</a>
+@endsection
 @section('content')
 <div class="mx-auto w-full max-w-6xl space-y-5">
     @if(session('success'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>@endif
     @if($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
-    <div class="flex justify-end"><a href="{{ route('karyawan.profil.show') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke detail profil</a></div>
-
     <section class="overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-[#063826] via-[#0b5e35] to-[#128052] p-5 text-white shadow-sm sm:p-7">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-2xl font-bold">{{ strtoupper(substr($karyawan->nama_lengkap ?: 'K', 0, 1)) }}</div>

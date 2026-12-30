@@ -3,6 +3,9 @@
 @section('title', 'Ajukan Izin/Sakit/Cuti - Portal Karyawan')
 @section('header_title', 'Form Pengajuan')
 @section('header_subtitle', 'Lengkapi data pengajuan dengan benar.')
+@section('header_actions')
+    <a href="{{ route('karyawan.pengajuan.index') }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 sm:w-auto"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke pengajuan</a>
+@endsection
 
 @push('styles')
 <style>
@@ -15,13 +18,6 @@
 
 {{-- Container Utama: Memaksa tinggi pas layar --}}
 <div class="w-full max-w-4xl min-w-0 mx-auto flex flex-col gap-3 pb-4">
-
-    {{-- Navigasi kembali; judul halaman berada pada header utama. --}}
-    <div class="flex shrink-0 items-center">
-        <a href="{{ route('karyawan.pengajuan.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-[#0b5e35] hover:text-[#0b5e35]">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali ke pengajuan
-        </a>
-    </div>
 
     {{-- Form Utama (Mengisi sisa layar) --}}
     <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data" 
