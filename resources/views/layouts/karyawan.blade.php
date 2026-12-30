@@ -127,9 +127,10 @@
         </button>
 
         <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
-          <span class="shrink-0 font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg">HRIS KARYAWAN</span>
-          <span class="shrink-0">/</span>
-          <span class="truncate text-xs font-medium text-slate-600 lg:text-sm">@yield('header_title', 'Dashboard Saya')</span>
+          <span class="shrink-0 font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg sm:hidden">HRIS KOPKAR</span>
+          <span class="hidden shrink-0 font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg sm:inline">HRIS KARYAWAN</span>
+          <span class="hidden shrink-0 sm:inline">/</span>
+          <span class="hidden truncate text-xs font-medium text-slate-600 lg:text-sm sm:inline">@yield('header_title', 'Dashboard Saya')</span>
         </div>
       </div>
       
