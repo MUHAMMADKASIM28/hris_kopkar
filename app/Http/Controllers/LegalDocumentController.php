@@ -67,6 +67,12 @@ class LegalDocumentController extends Controller
         }
 
         $file = $request->file('file');
+        $replacedFilePaths = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)
+            ->where('kategori', $kategori)
+            ->where('jenis_dokumen', $data['jenis_dokumen'])
+            ->where('status', 'Aktif')
+            ->whereNotNull('file_path')
+            ->pluck('file_path');
         $extension = strtolower($file->getClientOriginalExtension());
         $storedName = Str::uuid() . '.' . $extension;
         $directory = 'legal/' . $karyawan->id;
@@ -102,7 +108,20 @@ class LegalDocumentController extends Controller
             throw $exception;
         }
 
-        return redirect()->back()->with('success', 'Dokumen berhasil disimpan. Versi sebelumnya tetap tersimpan di riwayat.');
+        // Remove superseded objects only after the new file and database record are saved.
+        foreach ($replacedFilePaths->unique() as $oldPath) {
+            if (!str_starts_with($oldPath, 'legal/' . $karyawan->id . '/')) {
+                continue;
+            }
+
+            try {
+                Storage::disk('b2')->delete($oldPath);
+            } catch (\\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return redirect()->back()->with('success', 'Dokumen berhasil disimpan. Berkas versi sebelumnya telah dihapus.');
     }
 
     public function viewer(string $document)
