@@ -43,6 +43,10 @@ class LegalDocumentController extends Controller
 
     private function saveDocument(Request $request, Karyawan $karyawan, bool $isHr)
     {
+        // Cloud storage transfers can exceed PHP's default 30-second execution limit.
+        // Keep the longer limit scoped to document uploads only.
+        set_time_limit(120);
+
         $allowedTypes = $isHr ? array_merge(self::PERSONAL_TYPES, self::HR_TYPES) : self::PERSONAL_TYPES;
         $data = $request->validate([
             'jenis_dokumen' => ['required', 'string', 'in:' . implode(',', $allowedTypes)],
