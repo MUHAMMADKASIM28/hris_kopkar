@@ -3,14 +3,6 @@
 @section('title', 'Dokumen Karyawan - HRIS')
 @section('header_title', 'Dokumen Karyawan')
 @section('header_subtitle', 'Dokumen pribadi dan administrasi kepegawaian')
-@section('header_actions')
-    @if($isHr)
-        <a href="{{ route('hr.karyawan.show', $karyawan->id) }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke detail</a>
-    @else
-        <a href="{{ route('karyawan.profil.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke profil</a>
-    @endif
-@endsection
-
 @section('content')
     {{-- Header & Tombol Aksi mengikuti halaman Data Pegawai HR --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
