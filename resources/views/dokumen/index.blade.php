@@ -4,13 +4,8 @@
 @section('header_title', 'Dokumen Karyawan')
 @section('header_subtitle', 'Dokumen pribadi dan administrasi kepegawaian')
 @section('content')
-    {{-- Header & Tombol Aksi mengikuti halaman Data Pegawai HR --}}
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-        <div>
-            <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold">Dokumen Karyawan</h1>
-            <p class="text-sm text-slate-500 mt-1">Kelola dokumen pribadi dan administrasi kepegawaian.</p>
-        </div>
-
+    {{-- Tombol aksi; judul halaman sudah ditampilkan oleh header layout --}}
+    <div class="flex justify-end mb-4">
         <div class="ui-primary-action-group">
             <button type="button" onclick="toggleModal('modal-tambah-dokumen')" class="ui-action-button">
                 <span class="material-symbols-outlined text-[18px]">add</span>
