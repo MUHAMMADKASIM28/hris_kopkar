@@ -126,9 +126,15 @@
           <span class="material-symbols-outlined text-2xl">menu</span>
         </button>
 
-        <div class="flex min-w-0 items-center gap-2">
-          <span class="font-['Plus_Jakarta_Sans'] text-sm font-bold tracking-tight text-[#004424] lg:text-base">HRIS KOPKAR</span>
-          <span class="hidden text-xs text-slate-400 sm:inline">Portal Karyawan</span>
+        <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
+          @if(request()->routeIs('karyawan.dashboard', 'karyawan.absen.*'))
+            <span class="truncate font-['Plus_Jakarta_Sans'] text-base font-bold text-[#004424] lg:text-lg">@yield('header_title')</span>
+            <span class="hidden sm:inline-block">/</span>
+            <span class="hidden truncate text-xs sm:inline-block lg:text-sm">@yield('header_subtitle')</span>
+          @else
+            <span class="font-['Plus_Jakarta_Sans'] text-sm font-bold tracking-tight text-[#004424] lg:text-base">HRIS KOPKAR</span>
+            <span class="hidden text-xs text-slate-400 sm:inline">/ Portal Karyawan</span>
+          @endif
         </div>
       </div>
       
@@ -155,7 +161,7 @@
 
     <!-- KONTEN UTAMA -->
     <main class="flex-1 w-full px-4 lg:px-6 py-5 pb-24 lg:pb-6 flex flex-col gap-5 relative">
-      @hasSection('header_title')
+      @if(!request()->routeIs('karyawan.dashboard', 'karyawan.absen.*') && View::hasSection('header_title'))
         <section class="mx-auto w-full max-w-7xl" aria-labelledby="employee-page-title">
           <h1 id="employee-page-title" class="font-['Plus_Jakarta_Sans'] text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('header_title')</h1>
           @hasSection('header_subtitle')
