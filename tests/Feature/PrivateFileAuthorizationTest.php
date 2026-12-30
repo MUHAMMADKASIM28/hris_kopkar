@@ -210,6 +210,34 @@ class PrivateFileAuthorizationTest extends TestCase
             ->assertHeader('Content-Disposition', 'inline; filename="hr-review.jpg"')
             ->assertHeader('Cache-Control', 'private, max-age=0, must-revalidate');
     }
+    public function test_private_preview_returns_not_modified_when_file_version_is_unchanged(): void
+    {
+        Storage::fake('b2');
+        [$user, $karyawan] = $this->employee();
+        Storage::disk('b2')->put('absensi/cached-preview.jpg', 'same-image-content');
+
+        $absensi = Absensi::create([
+            'karyawan_id' => $karyawan->id,
+            'tanggal' => now()->toDateString(),
+            'foto_masuk' => 'cached-preview.jpg',
+        ]);
+
+        $url = route('files.absensi', [
+            'absensiId' => $absensi->id,
+            'jenis' => 'masuk',
+            'mode' => 'preview',
+        ]);
+
+        $first = $this->actingAs($user)->get($url);
+        $first->assertOk()->assertHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+        $etag = $first->headers->get('ETag');
+        $this->assertNotEmpty($etag);
+
+        $this->get($url, ['If-None-Match' => $etag])
+            ->assertStatus(304)
+            ->assertHeader('ETag', $etag);
+    }
+
     public function test_private_file_response_does_not_trust_storage_mime_metadata(): void
     {
         Storage::fake('b2');
