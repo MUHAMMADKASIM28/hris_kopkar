@@ -44,12 +44,14 @@
                     Selamat pagi 👋
                 </h1>
                 <p class="mt-1 text-sm text-emerald-50/85">Halo, {{ Auth::user()->name }}. Ringkasan aktivitas kerja Anda hari ini.</p>
-                <p class="mt-3 text-xs font-medium text-emerald-100/75">{{ now()->translatedFormat('l, d F Y') }}</p>
+                
             </div>
             <div class="inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/10 px-3 py-2 sm:self-center">
                 <span class="material-symbols-outlined text-lg text-emerald-100">schedule</span>
+                <span id="live-date" class="text-[11px] font-semibold text-emerald-100/85"></span>
+                <span class="h-4 w-px bg-white/20"></span>
+                <span id="live-clock" class="font-mono text-base font-bold tabular-nums tracking-wide">--:--:--</span>
                 <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-100/75">WITA</span>
-                <span id="live-clock" class="font-mono text-lg font-bold tabular-nums tracking-wide">--:--:--</span>
             </div>
         </div>
     </section>
@@ -109,7 +111,7 @@
         </div>
 
         <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div class="flex items-center gap-2 text-sm">
+            <div class="hidden items-center gap-2 text-sm sm:flex">
                 <span class="material-symbols-outlined {{ $sudahPulang ? 'text-blue-600' : ($sudahMasuk ? 'text-emerald-600' : 'text-slate-400') }}">verified_user</span>
                 <span class="font-semibold text-slate-700">{{ $sudahPulang ? 'Absensi hari ini sudah lengkap' : ($sudahMasuk ? 'Absensi berjalan' : ($sedangIzin ? 'Pengajuan disetujui untuk hari ini' : '')) }}</span>
             </div>
@@ -193,11 +195,17 @@
 @push('scripts')
 <script>
     function updateClock() {
+        const now = new Date();
         const clock = new Intl.DateTimeFormat('id-ID', {
             timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-        }).format(new Date());
-        const el = document.getElementById('live-clock');
-        if (el) el.textContent = clock;
+        }).format(now);
+        const date = new Intl.DateTimeFormat('id-ID', {
+            timeZone: 'Asia/Makassar', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+        }).format(now);
+        const clockEl = document.getElementById('live-clock');
+        const dateEl = document.getElementById('live-date');
+        if (clockEl) clockEl.textContent = clock;
+        if (dateEl) dateEl.textContent = date;
     }
     updateClock();
     setInterval(updateClock, 1000);
