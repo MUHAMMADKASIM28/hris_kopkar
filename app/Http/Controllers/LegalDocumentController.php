@@ -116,7 +116,7 @@ class LegalDocumentController extends Controller
 
             try {
                 Storage::disk('b2')->delete($oldPath);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
