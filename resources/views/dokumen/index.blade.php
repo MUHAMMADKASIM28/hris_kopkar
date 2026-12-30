@@ -58,7 +58,7 @@
                     <a href="{{ route('files.legal', [$document->id, 'download']) }}" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">Unduh</a>
                     <details class="relative">
                         <summary class="cursor-pointer list-none rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Detail</summary>
-                        <div class="absolute right-0 z-20 mt-2 w-72 max-w-[85vw] rounded-xl border border-slate-200 bg-white p-4 text-xs shadow-xl">
+                        <div class="mt-2 w-72 max-w-[85vw] rounded-xl border border-slate-200 bg-white p-4 text-xs shadow-xl">
                             <p><span class="font-semibold text-slate-600">Kategori:</span> {{ $document->kategori }}</p>
                             <p class="mt-2"><span class="font-semibold text-slate-600">Jenis:</span> {{ $document->jenis_dokumen }}</p>
                             <p class="mt-2"><span class="font-semibold text-slate-600">Nomor:</span> {{ $document->nomor_dokumen ?: '—' }}</p>
@@ -72,7 +72,7 @@
                     @if($document->status === 'Aktif' && ($isHr || $document->kategori === 'Pribadi'))
                         <details class="relative">
                             <summary class="cursor-pointer list-none rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-200">Edit</summary>
-                            <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.update', [$karyawan->id, $document->id]) : route('karyawan.dokumen.update', $document->id) }}" class="absolute right-0 z-20 mt-2 w-80 max-w-[88vw] space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
+                            <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.update', [$karyawan->id, $document->id]) : route('karyawan.dokumen.update', $document->id) }}" class="mt-2 w-80 max-w-[88vw] space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
                                 @csrf
                                 @method('PUT')
                                 <div><label class="mb-1 block text-xs font-semibold text-slate-600">Nomor dokumen</label><input name="nomor_dokumen" value="{{ $document->nomor_dokumen }}" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></div>
