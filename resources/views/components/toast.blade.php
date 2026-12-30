@@ -160,15 +160,16 @@
                 // Tentukan jenis toast dari tindakan utama pada kalimat pertama.
                 // Jangan mendeteksi kata "dihapus" pada keterangan tambahan, misalnya
                 // "dokumen berhasil disimpan dan file versi sebelumnya telah dihapus".
-                const actionMessage = msg.split(/[.!?\\n]/, 1)[0].trim();
-                if (/dipindahkan ke tempat sampah/i.test(actionMessage)) {
-                    type = 'recycle';
-                } else if (/^(?:.+\\s)?berhasil dihapus(?:\\s|$)/i.test(actionMessage)) {
-                    type = 'delete';
-                } else if (/berhasil diperbarui|berhasil direset|berhasil diubah/i.test(actionMessage)) {
+                const actionMessage = msg.split(/[.!?\r\n]/, 1)[0].trim();
+                // Prioritaskan aksi utama (edit/update) sebelum kata "dihapus"
+                // yang mungkin hanya menjelaskan penghapusan file versi lama.
+                if (/berhasil diperbarui|berhasil direset|berhasil diubah/i.test(actionMessage)) {
                     type = 'edit';
-                }
-                
+                } else if (/dipindahkan ke tempat sampah/i.test(actionMessage)) {
+                    type = 'recycle';
+                } else if (/berhasil dihapus/i.test(actionMessage)) {
+                    type = 'delete';
+                }                
                 // Karena title-nya null, dia akan otomatis mengambil dari config
                 createToast(type, null, msg);
             })();
