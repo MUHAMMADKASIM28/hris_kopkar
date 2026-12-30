@@ -67,11 +67,26 @@
                     @else Belum check-in @endif
                 </h2>
             </div>
-            <span class="inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold
-                {{ $sudahPulang ? 'bg-blue-50 text-blue-700' : ($sudahMasuk ? 'bg-emerald-50 text-emerald-700' : ($sedangIzin ? 'bg-violet-50 text-violet-700' : 'bg-amber-50 text-amber-700')) }}">
-                <span class="h-2 w-2 rounded-full {{ $sudahPulang ? 'bg-blue-500' : ($sudahMasuk ? 'bg-emerald-500' : ($sedangIzin ? 'bg-violet-500' : 'bg-amber-500')) }}"></span>
-                {{ $sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Absensi berjalan' : ($sedangIzin ? 'Tidak perlu absen' : 'Menunggu check-in')) }}
-            </span>
+            <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+                <span class="inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold
+                    {{ $sudahPulang ? 'bg-blue-50 text-blue-700' : ($sudahMasuk ? 'bg-emerald-50 text-emerald-700' : ($sedangIzin ? 'bg-violet-50 text-violet-700' : 'bg-amber-50 text-amber-700')) }}">
+                    <span class="h-2 w-2 rounded-full {{ $sudahPulang ? 'bg-blue-500' : ($sudahMasuk ? 'bg-emerald-500' : ($sedangIzin ? 'bg-violet-500' : 'bg-amber-500')) }}"></span>
+                    {{ $sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Absensi berjalan' : ($sedangIzin ? 'Tidak perlu absen' : 'Menunggu check-in')) }}
+                </span>
+                @if(!$sedangIzin && !$sudahMasuk)
+                    <a href="{{ route('karyawan.absen.create') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#08482b]">
+                        <span class="material-symbols-outlined text-lg">login</span> Check-in sekarang
+                    </a>
+                @elseif(!$sedangIzin && !$sudahPulang)
+                    <a href="{{ route('karyawan.absen.pulang') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600">
+                        <span class="material-symbols-outlined text-lg">logout</span> Check-out sekarang
+                    </a>
+                @else
+                    <a href="{{ route('karyawan.absen.riwayat') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+                        <span class="material-symbols-outlined text-lg">history</span> Lihat riwayat
+                    </a>
+                @endif
+            </div>
         </div>
 
         <div class="grid grid-cols-2 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
@@ -100,19 +115,7 @@
                 <span class="material-symbols-outlined {{ $sudahPulang ? 'text-blue-600' : ($sudahMasuk ? 'text-emerald-600' : 'text-slate-400') }}">verified_user</span>
                 <span class="font-semibold text-slate-700">{{ $sudahPulang ? 'Absensi hari ini sudah lengkap' : ($sudahMasuk ? 'Absensi berjalan' : ($sedangIzin ? 'Pengajuan disetujui untuk hari ini' : 'Silakan lakukan check-in saat mulai bekerja')) }}</span>
             </div>
-            @if(!$sedangIzin && !$sudahMasuk)
-                <a href="{{ route('karyawan.absen.create') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#08482b]">
-                    <span class="material-symbols-outlined text-lg">login</span> Check-in sekarang
-                </a>
-            @elseif(!$sedangIzin && !$sudahPulang)
-                <a href="{{ route('karyawan.absen.pulang') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600">
-                    <span class="material-symbols-outlined text-lg">logout</span> Check-out sekarang
-                </a>
-            @else
-                <a href="{{ route('karyawan.absen.riwayat') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
-                    <span class="material-symbols-outlined text-lg">history</span> Lihat riwayat
-                </a>
-            @endif
+
         </div>
     </section>
 
