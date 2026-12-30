@@ -3,13 +3,23 @@
 @section('title', 'Dokumen Karyawan - HRIS')
 @section('header_title', 'Dokumen Karyawan')
 @section('header_subtitle', 'Dokumen pribadi dan administrasi kepegawaian')
+@section('header_actions')
+    @if($isHr)
+        <a href="{{ route('hr.karyawan.show', $karyawan->id) }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke detail</a>
+    @else
+        <a href="{{ route('karyawan.profil.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"><span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke profil</a>
+    @endif
+@endsection
 
 @section('content')
-<div class="mx-auto w-full max-w-6xl space-y-5 pb-10">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div><h1 class="text-xl font-bold text-slate-900">{{ $karyawan->nama_lengkap }}</h1><p class="text-sm text-slate-500">NIK {{ $karyawan->nik ?: '—' }}</p></div>
-        @if($isHr)<a href="{{ route('hr.karyawan.show', $karyawan->id) }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">Kembali ke detail</a>@else<a href="{{ route('karyawan.profil.show') }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">Kembali ke profil</a>@endif
-    </div>
+<div class="mx-auto w-full max-w-7xl space-y-5 pb-10">
+    <section class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm sm:px-5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-800">{{ strtoupper(substr($karyawan->nama_lengkap, 0, 1)) }}</div>
+        <div class="min-w-0">
+            <h2 class="truncate text-base font-bold text-slate-900 sm:text-lg">{{ $karyawan->nama_lengkap }}</h2>
+            <p class="mt-0.5 text-xs font-medium text-slate-500">NIK {{ $karyawan->nik ?: '—' }}</p>
+        </div>
+    </section>
     @if(session('success'))<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>@endif
     @if($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
 
