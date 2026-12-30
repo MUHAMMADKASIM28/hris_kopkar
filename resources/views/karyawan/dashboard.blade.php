@@ -16,6 +16,7 @@
     .employee-stat { border: 1px solid #e6eee8; background: #fff; }
     .employee-shortcut { transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
     .employee-shortcut:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15,23,42,.07); }
+    @media (max-width: 639px) { .dashboard-checkin-action { display: none !important; } }
     @media (max-width: 639px) {
         .employee-hero { border-radius: 1.15rem; }
         .employee-stat { padding: .9rem; }
@@ -69,7 +70,7 @@
             </div>
             <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
                 @if(!$sedangIzin && !$sudahMasuk)
-                    <a href="{{ route('karyawan.absen.create') }}" class="hidden min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#08482b] sm:inline-flex">
+                    <a href="{{ route('karyawan.absen.create') }}" class="dashboard-checkin-action inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#08482b]">
                         <span class="material-symbols-outlined text-lg">login</span> Check-in sekarang
                     </a>
                 @elseif(!$sedangIzin && !$sudahPulang)
