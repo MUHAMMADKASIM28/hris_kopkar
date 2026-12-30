@@ -242,11 +242,7 @@ class LegalDocumentController extends Controller
         abort_unless($record->file_path && strtolower(pathinfo($record->file_path, PATHINFO_EXTENSION)) === 'pdf', 404);
         abort_unless(Storage::disk('b2')->exists($record->file_path), 404, 'File tidak ditemukan.');
 
-        return view('dokumen.viewer', [
-            'document' => $record,
-            'previewUrl' => route('files.legal', [$record->id, 'preview']),
-            'downloadUrl' => route('files.legal', [$record->id, 'download']),
-        ]);
+        return redirect()->route('files.legal', [$record->id, 'preview']);
     }
 
     public function download(Request $request, string $document, string $mode)
