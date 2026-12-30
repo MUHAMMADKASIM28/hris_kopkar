@@ -96,7 +96,17 @@
             <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.store', $karyawan->id) : route('karyawan.dokumen.store') }}" class="p-6">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dokumen <span class="text-red-500">*</span></label><select name="jenis_dokumen" required class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">@foreach(['KTP','Kartu Keluarga','BPJS Ketenagakerjaan','BPJS Kesehatan','NPWP','Ijazah','Sertifikat','Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @if($isHr)@foreach(['Kontrak Kerja','Perjanjian Kerja','SK Pengangkatan','Surat Mutasi','Surat Peringatan','Dokumen Kepegawaian Lainnya'] as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach @endif</select></div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dokumen <span class="text-red-500">*</span></label>
+                        <x-select
+                            name="jenis_dokumen"
+                            required
+                            :options="array_merge(
+                                ['KTP', 'Kartu Keluarga', 'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'NPWP', 'Ijazah', 'Sertifikat', 'Lainnya'],
+                                $isHr ? ['Kontrak Kerja', 'Perjanjian Kerja', 'SK Pengangkatan', 'Surat Mutasi', 'Surat Peringatan', 'Dokumen Kepegawaian Lainnya'] : []
+                            )"
+                        />
+                    </div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">Nomor Dokumen</label><input type="text" name="nomor_dokumen" class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Dokumen</label><input type="date" name="tanggal_dokumen" class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm"></div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">File <span class="text-red-500">*</span></label><input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"><p class="mt-1 text-[11px] text-slate-500">PDF, JPG, PNG · Maksimal 5 MB</p></div>
