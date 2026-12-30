@@ -126,10 +126,10 @@
           <span class="material-symbols-outlined text-2xl">menu</span>
         </button>
 
-        <div class="flex items-center gap-2 text-sm text-slate-500">
-          <span class="font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg truncate">@yield('header_title')</span>
-          <span class="hidden sm:inline-block">/</span>
-          <span class="hidden sm:inline-block text-xs lg:text-sm">@yield('header_subtitle')</span>
+        <div class="flex min-w-0 items-center gap-2 text-sm text-slate-500">
+          <span class="shrink-0 font-bold text-[#004424] font-['Plus_Jakarta_Sans'] text-base lg:text-lg">HRIS KARYAWAN</span>
+          <span class="shrink-0">/</span>
+          <span class="truncate text-xs font-medium text-slate-600 lg:text-sm">@yield('header_title', 'Dashboard Saya')</span>
         </div>
       </div>
       
