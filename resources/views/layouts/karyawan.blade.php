@@ -176,11 +176,10 @@
   
   <!-- Navigasi bawah khusus layar mobile -->
   <nav aria-label="Navigasi utama mobile" class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden">
-    <div class="mx-auto grid max-w-xl grid-cols-6 items-end gap-1">
+    <div class="mx-auto grid max-w-xl grid-cols-5 items-end gap-1">
       <a href="{{ route('karyawan.dashboard') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.dashboard') ? 'is-active' : '' }}"><span class="material-symbols-outlined">space_dashboard</span><span>Beranda</span></a>
       <a href="{{ route('karyawan.pengajuan.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.pengajuan.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">description</span><span>Pengajuan</span></a>
       <a href="{{ route($routeAbsensiMobile) }}" class="mobile-nav-attendance {{ $sudahCheckInLayout && !$sudahCheckOutLayout && !$sedangCuti ? 'is-checkout' : '' }} {{ $sudahCheckOutLayout || $sedangCuti ? 'is-complete' : '' }}" aria-label="{{ $labelAbsensiMobile }}"><span class="mobile-nav-attendance-icon"><span class="material-symbols-outlined">{{ $ikonAbsensiMobile }}</span></span><span class="mobile-nav-attendance-label">{{ $labelAbsensiMobile }}</span></a>
-      <a href="{{ route('karyawan.utj.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.utj.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">picture_as_pdf</span><span>UTJ</span></a>
       <a href="{{ route('karyawan.kpi.index') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.kpi.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">leaderboard</span><span>KPI</span></a>
       <a href="{{ route('karyawan.profil.show') }}" class="mobile-nav-item {{ request()->routeIs('karyawan.profil.*') ? 'is-active' : '' }}"><span class="material-symbols-outlined">person</span><span>Profil</span></a>
     </div>
