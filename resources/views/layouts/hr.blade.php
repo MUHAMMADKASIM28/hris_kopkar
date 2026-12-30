@@ -144,6 +144,10 @@
         </div>
       </div>
 
+      @hasSection('header_actions')
+        <div class="flex shrink-0 items-center">@yield('header_actions')</div>
+      @endif
+
       <div class="relative flex shrink-0 items-center gap-2 sm:gap-3" x-data="{ accountMenuOpen: false }">
         
         <button type="button" @click="accountMenuOpen = !accountMenuOpen" @keydown.escape.window="accountMenuOpen = false" :aria-expanded="accountMenuOpen.toString()" aria-haspopup="true" class="flex min-w-0 items-center gap-2 rounded-xl border border-transparent py-1 pl-2 pr-1.5 text-left transition hover:border-slate-200 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">

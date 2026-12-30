@@ -3,16 +3,16 @@
 @section('title', 'Dokumen Karyawan - HRIS')
 @section('header_title', 'Dokumen Karyawan')
 @section('header_subtitle', 'Dokumen pribadi dan administrasi kepegawaian')
-@section('content')
-    {{-- Tombol aksi; judul halaman sudah ditampilkan oleh header layout --}}
-    <div class="flex justify-end mb-4">
-        <div class="ui-primary-action-group">
-            <button type="button" onclick="toggleModal('modal-tambah-dokumen')" class="ui-action-button">
-                <span class="material-symbols-outlined text-[18px]">add</span>
-                <span>Tambah Dokumen</span>
-            </button>
-        </div>
+@section('header_actions')
+    <div class="ui-primary-action-group">
+        <button type="button" onclick="toggleModal('modal-tambah-dokumen')" class="ui-action-button">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Tambah Dokumen</span>
+        </button>
     </div>
+@endsection
+
+@section('content')
 
     @if(session('success'))
         <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
