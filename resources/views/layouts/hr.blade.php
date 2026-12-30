@@ -257,6 +257,7 @@
     document.addEventListener('submit', function (e) {
         const form = e.target;
         if (!(form instanceof HTMLFormElement) || form.action.includes('logout')) return;
+        if (form.dataset.confirm && form.dataset.confirmed !== 'true') return;
         const skeleton = document.getElementById('global-skeleton');
         if (!skeleton) return;
         skeleton.style.transition = 'none';
