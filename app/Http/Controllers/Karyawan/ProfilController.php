@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Karyawan;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\LegalKetenagakerjaan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -15,7 +16,9 @@ class ProfilController extends Controller
             ->with(['unitKerja.divisi', 'posisi', 'golongan'])
             ->firstOrFail();
 
-        return view('karyawan.profil.show', compact('karyawan'));
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->where('status', 'Aktif')->latest()->get();
+
+        return view('karyawan.profil.show', compact('karyawan', 'documents'));
     }
 
     public function edit()
@@ -24,7 +27,9 @@ class ProfilController extends Controller
             ->with(['unitKerja.divisi', 'posisi', 'golongan'])
             ->firstOrFail();
 
-        return view('karyawan.profil.edit', compact('karyawan'));
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->where('status', 'Aktif')->latest()->get();
+
+        return view('karyawan.profil.edit', compact('karyawan', 'documents'));
     }
 
     public function update(Request $request)

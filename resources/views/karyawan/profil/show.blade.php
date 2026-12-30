@@ -39,10 +39,19 @@
             </dl>
         </section>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="mb-2 font-bold text-slate-900">Dokumen</h2><p class="text-sm text-slate-500">Lihat dan kelola KTP, KK, BPJS, NPWP, ijazah, serta dokumen resmi yang diunggah HR.</p>
-            <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div><h2 class="font-bold text-slate-900">Dokumen Saya</h2><p class="mt-1 text-sm text-slate-500">Pilih dokumen untuk langsung membuka preview.</p></div>
                 <a href="{{ route('karyawan.dokumen.index') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-4 py-2.5 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen</a>
-                <a href="{{ route('karyawan.utj.index') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 sm:hidden"><span class="material-symbols-outlined">assignment</span>Lihat dokumen UTJ</a>
+            </div>
+            <div class="mt-4 divide-y divide-slate-100">
+                @forelse($documents as $document)
+                    <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition hover:bg-slate-50">
+                        <span class="flex min-w-0 items-center gap-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><span class="material-symbols-outlined">description</span></span><span class="min-w-0"><span class="block truncate text-sm font-semibold text-slate-800">{{ $document->jenis_dokumen }}</span><span class="mt-0.5 block truncate text-xs text-slate-500">{{ $document->file_name ?: 'File dokumen' }} · {{ $document->kategori }}</span></span></span>
+                        <span class="material-symbols-outlined shrink-0 text-slate-400">open_in_new</span>
+                    </a>
+                @empty
+                    <p class="py-5 text-center text-sm text-slate-500">Belum ada dokumen aktif.</p>
+                @endforelse
             </div>
         </section>
     </div>

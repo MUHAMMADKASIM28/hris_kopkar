@@ -63,7 +63,17 @@
             </section>
 
             <section data-profile-panel="dokumen" class="profile-panel hidden">
-                <div class="mb-5"><h2 class="font-bold text-slate-900">Dokumen pribadi & kepegawaian</h2><p class="mt-1 text-xs text-slate-500">Kelola KTP, KK, BPJS, ijazah, dan lihat kontrak kerja yang diunggah HR.</p></div>
+                <div class="mb-5"><h2 class="font-bold text-slate-900">Dokumen pribadi & kepegawaian</h2><p class="mt-1 text-xs text-slate-500">Dokumen yang sudah tersimpan. Klik nama dokumen untuk membuka preview.</p></div>
+                <div class="mb-5 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                    @forelse($documents as $document)
+                        <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-slate-50">
+                            <span class="flex min-w-0 items-center gap-3"><span class="material-symbols-outlined shrink-0 text-emerald-700">description</span><span class="min-w-0"><span class="block truncate text-sm font-semibold text-slate-800">{{ $document->jenis_dokumen }}</span><span class="block truncate text-xs text-slate-500">{{ $document->file_name ?: 'File dokumen' }} · {{ $document->kategori }}</span></span></span>
+                            <span class="material-symbols-outlined shrink-0 text-slate-400">open_in_new</span>
+                        </a>
+                    @empty
+                        <p class="px-4 py-5 text-center text-sm text-slate-500">Belum ada dokumen aktif.</p>
+                    @endforelse
+                </div>
                 <a href="{{ route('karyawan.dokumen.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0b5e35] px-5 py-3 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen saya</a>
             </section>
 
