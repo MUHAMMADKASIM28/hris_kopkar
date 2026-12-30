@@ -12,88 +12,93 @@
 @endsection
 
 @section('content')
-<div class="mx-auto w-full max-w-7xl space-y-5 pb-10">
-    @if($isHr)
-        <section class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm sm:px-5">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-800">{{ strtoupper(substr($karyawan->nama_lengkap, 0, 1)) }}</div>
-            <div class="min-w-0">
-                <h2 class="truncate text-base font-bold text-slate-900 sm:text-lg">{{ $karyawan->nama_lengkap }}</h2>
-                <p class="mt-0.5 text-xs font-medium text-slate-500">NIK {{ $karyawan->nik ?: '—' }}</p>
-            </div>
-        </section>
-    @endif
-    @if(session('success'))<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>@endif
-    @if($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
+    {{-- Header & Tombol Aksi mengikuti halaman Data Pegawai HR --}}
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div>
+            <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold">Dokumen Karyawan</h1>
+            <p class="text-sm text-slate-500 mt-1">Kelola dokumen pribadi dan administrasi kepegawaian.</p>
+        </div>
 
-    <section class="space-y-3">
-        <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 class="text-sm font-bold text-slate-800">Daftar Berkas</h2>
-                <p class="mt-1 text-xs text-slate-500">Hanya dokumen aktif yang ditampilkan. Klik Detail untuk membuka preview berkas.</p>
-            </div>
+        <div class="ui-primary-action-group">
             <button type="button" onclick="toggleModal('modal-tambah-dokumen')" class="ui-action-button">
-                <span class="material-symbols-outlined text-lg">add</span>
+                <span class="material-symbols-outlined text-[18px]">add</span>
                 <span>Tambah Dokumen</span>
             </button>
         </div>
+    </div>
 
-        <x-data-table-client :per-page="10" search-placeholder="Cari jenis, nomor, nama file, atau kategori...">
-            <x-slot:header>
-                <thead class="[&_tr]:border-b">
-                    <tr class="border-b border-slate-200 bg-slate-50/50">
-                        <th class="h-11 px-4 text-left font-medium text-slate-500">Jenis Dokumen</th>
-                        <th class="h-11 px-4 text-left font-medium text-slate-500">Nomor Dokumen</th>
-                        <th class="h-11 px-4 text-left font-medium text-slate-500">Tanggal</th>
-                        <th class="h-11 px-4 text-left font-medium text-slate-500">File</th>
-                        <th class="h-11 px-4 text-left font-medium text-slate-500">Kategori</th>
-                        <th class="h-11 px-4 text-center font-medium text-slate-500">Aksi</th>
-                    </tr>
-                </thead>
-            </x-slot:header>
+    @if(session('success'))
+        <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
+    @endif
+    @if($errors->any())
+        <div role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>
+    @endif
 
-            @forelse($documents as $document)
-                <tr class="border-b border-slate-200 hover:bg-slate-50 transition-colors">
-                    <td class="p-4">
-                        <div class="font-bold text-slate-800">{{ $document->jenis_dokumen }}</div>
-                        <div class="mt-0.5 text-[11px] text-slate-500">Diunggah {{ $document->created_at?->format('d/m/Y') ?: '—' }}</div>
-                    </td>
-                    <td class="p-4 text-xs font-mono text-slate-600">{{ $document->nomor_dokumen ?: '—' }}</td>
-                    <td class="p-4 whitespace-nowrap text-xs text-slate-600">{{ $document->tanggal_dokumen?->format('d/m/Y') ?: '—' }}</td>
-                    <td class="p-4">
-                        <div class="max-w-[220px] truncate text-xs font-medium text-slate-700" title="{{ $document->file_name }}">{{ $document->file_name }}</div>
-                        <div class="mt-0.5 text-[10px] text-slate-400">{{ $document->file_size ? number_format($document->file_size / 1024, 1, ',', '.') . ' KB' : '—' }}</div>
-                    </td>
-                    <td class="p-4">
-                        <span class="px-2 py-1 text-[10px] font-bold rounded-md {{ $document->kategori === 'Pribadi' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">{{ $document->kategori }}</span>
-                    </td>
-                    <td class="p-4 text-center">
-                        <div class="flex items-center justify-center gap-3 whitespace-nowrap">
-                            @if(strtolower(pathinfo($document->file_path, PATHINFO_EXTENSION)) === 'pdf')
-                                <a href="{{ route('files.legal.viewer', $document->id) }}" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-800 font-bold hover:underline transition-colors text-xs">Detail</a>
-                            @else
-                                <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-800 font-bold hover:underline transition-colors text-xs">Detail</a>
-                            @endif
-                            @if($document->status === 'Aktif' && ($isHr || $document->kategori === 'Pribadi'))
-                                <button type="button" onclick="toggleModal('modal-edit-dokumen-{{ $document->id }}')" class="text-amber-600 hover:text-amber-800 font-bold hover:underline transition-colors text-xs">Edit</button>
-                                <form action="{{ $isHr ? route('hr.karyawan.dokumen.destroy', [$karyawan->id, $document->id]) : route('karyawan.dokumen.destroy', $document->id) }}" method="POST" class="inline"
-                                      data-confirm="Hapus dokumen <b>{{ $document->jenis_dokumen }}</b>? File akan dihapus dari penyimpanan dan data dokumen tidak dapat dipulihkan."
-                                      data-confirm-type="danger" data-confirm-title="Hapus Dokumen" data-confirm-text="Ya, Hapus Dokumen">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-800 font-bold hover:underline transition-colors text-xs">Hapus</button>
-                                </form>
-                            @endif
-                        </div>
-                    </td>
+    {{-- Tabel Dokumen menggunakan komponen dan pola halaman Data Pegawai HR --}}
+    <x-data-table-client
+        :per-page="10"
+        search-placeholder="Cari jenis, nomor dokumen, atau nama file..."
+    >
+        <x-slot:header>
+            <thead class="[&_tr]:border-b">
+                <tr class="border-b border-slate-200 bg-slate-50/50">
+                    <th class="h-11 px-4 text-left font-medium text-slate-500">Jenis Dokumen</th>
+                    <th class="h-11 px-4 text-left font-medium text-slate-500">Nomor Dokumen</th>
+                    <th class="h-11 px-4 text-left font-medium text-slate-500">Tanggal</th>
+                    <th class="h-11 px-4 text-left font-medium text-slate-500">Nama File</th>
+                    <th class="h-11 px-4 text-left font-medium text-slate-500">Kategori</th>
+                    <th class="h-11 px-4 text-center font-medium text-slate-500">Aksi</th>
                 </tr>
-            @empty
-                <tr data-empty="true">
-                    <td colspan="6" class="py-10 text-center text-slate-500">Belum ada dokumen yang diunggah.</td>
-                </tr>
-            @endforelse
-        </x-data-table-client>
-    </section>
-</div>
+            </thead>
+        </x-slot:header>
+
+        @forelse($documents as $document)
+            <tr class="border-b border-slate-200 hover:bg-slate-50">
+                <td class="p-4">
+                    <div class="font-bold text-slate-900">{{ $document->jenis_dokumen }}</div>
+                    <div class="mt-0.5 text-[11px] text-slate-500">Diunggah {{ $document->created_at?->format('d/m/Y') ?: '—' }}</div>
+                </td>
+                <td class="p-4 font-mono text-xs font-bold text-slate-600">{{ $document->nomor_dokumen ?: '—' }}</td>
+                <td class="p-4 whitespace-nowrap text-xs text-slate-600">{{ $document->tanggal_dokumen?->format('d/m/Y') ?: '—' }}</td>
+                <td class="p-4">
+                    <div class="max-w-[220px] truncate text-xs font-medium text-slate-700" title="{{ $document->file_name }}">{{ $document->file_name }}</div>
+                    <div class="mt-0.5 text-[10px] text-slate-400">{{ $document->file_size ? number_format($document->file_size / 1024, 1, ',', '.') . ' KB' : '—' }}</div>
+                </td>
+                <td class="p-4">
+                    @if($document->kategori === 'Pribadi')
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-100">Pribadi</span>
+                    @else
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold border border-purple-100">{{ $document->kategori }}</span>
+                    @endif
+                </td>
+                <td class="p-4 text-center">
+                    <div class="flex items-center justify-center gap-3 whitespace-nowrap">
+                        @if(strtolower(pathinfo($document->file_path, PATHINFO_EXTENSION)) === 'pdf')
+                            <a href="{{ route('files.legal.viewer', $document->id) }}" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-800 font-medium hover:underline transition-colors text-sm">Detail</a>
+                        @else
+                            <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-800 font-medium hover:underline transition-colors text-sm">Detail</a>
+                        @endif
+                        @if($document->status === 'Aktif' && ($isHr || $document->kategori === 'Pribadi'))
+                            <button type="button" onclick="toggleModal('modal-edit-dokumen-{{ $document->id }}')" class="text-amber-600 hover:text-amber-800 font-medium hover:underline transition-colors text-sm">Edit</button>
+                            <form action="{{ $isHr ? route('hr.karyawan.dokumen.destroy', [$karyawan->id, $document->id]) : route('karyawan.dokumen.destroy', $document->id) }}" method="POST" class="inline"
+                                  data-confirm="Hapus dokumen <b>{{ $document->jenis_dokumen }}</b>? File akan dihapus dari penyimpanan dan data dokumen tidak dapat dipulihkan."
+                                  data-confirm-type="danger"
+                                  data-confirm-title="Hapus Dokumen"
+                                  data-confirm-text="Ya, Hapus Dokumen">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-red-600 hover:text-red-800 font-medium hover:underline transition-colors text-sm">Hapus</button>
+                            </form>
+                        @endif
+                    </div>
+                </td>
+            </tr>
+        @empty
+            <tr data-empty="true">
+                <td colspan="6" class="h-24 text-center text-slate-500">Belum ada dokumen yang diunggah.</td>
+            </tr>
+        @endforelse
+    </x-data-table-client>
 @endsection
 
 @push('modals')
