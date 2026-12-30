@@ -34,8 +34,8 @@
             h1 { font-size: 14px; }
             .eyebrow { font-size: 9px; }
             .filename { max-width: 44vw; font-size: 10px; }
-            .btn { width: 40px; min-height: 40px; padding: 0; font-size: 0; }
-            .btn span { font-size: 18px; }
+            .btn { width: auto; min-height: 40px; padding: 0 11px; font-size: 11px; }
+            .btn span { font-size: 16px; }
             .workspace { display: flex; min-height: calc(100vh - 64px); flex-direction: column; gap: 12px; padding: 12px; }
             .details { display: none; }
             .viewer { min-height: calc(100vh - 88px); border-radius: 12px; }

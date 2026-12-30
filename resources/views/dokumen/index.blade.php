@@ -51,7 +51,7 @@
                 </div></div>
                 <div class="flex flex-wrap items-center gap-2">
                     @if(strtolower(pathinfo($document->file_path, PATHINFO_EXTENSION)) === 'pdf')
-                        <a href="{{ route('files.legal.viewer', $document->id) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"><span class="material-symbols-outlined text-base">visibility</span>Lihat PDF</a>
+                        <a href="{{ route('files.legal.viewer', $document->id) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"><span class="material-symbols-outlined text-base">open_in_new</span>Buka di tab baru</a>
                     @else
                         <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Lihat</a>
                     @endif
