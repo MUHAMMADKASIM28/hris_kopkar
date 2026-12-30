@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class LegalDocumentController extends Controller
 {
-    private const PERSONAL_TYPES = ['KTP', 'Kartu Keluarga', 'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'NPWP', 'Ijazah', 'Sertifikat', 'Buku Nikah', 'Lainnya'];
+    private const PERSONAL_TYPES = ['KTP', 'Kartu Keluarga', 'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'NPWP', 'Ijazah', 'Sertifikat', 'Lainnya'];
     private const HR_TYPES = ['Kontrak Kerja', 'Perjanjian Kerja', 'SK Pengangkatan', 'Surat Mutasi', 'Surat Peringatan', 'Dokumen Kepegawaian Lainnya'];
 
     public function employeeIndex()
