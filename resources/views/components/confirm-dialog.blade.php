@@ -43,21 +43,11 @@
             
             // Set Teks
             titleEl.textContent = options.title || 'Konfirmasi';
-            const isPermanentDelete = /permanen/i.test(options.title || '');
-            let message = options.message || 'Apakah Anda yakin ingin melanjutkan?';
+            const message = options.message || 'Apakah Anda yakin ingin melanjutkan?';
 
-            // Hapus dari daftar aktif berarti soft delete: data masuk Tempat Sampah.
-            if (type === 'danger' && !isPermanentDelete) {
-                message = message
-                    .replace(/Tindakan ini tidak dapat dibatalkan\.?/gi, '')
-                    .replace(/Data yang dihapus permanen tidak dapat dikembalikan\.?/gi, '');
-                message += '<br><br><span class="font-semibold text-red-700">Data ini akan dipindahkan ke Tempat Sampah dan masih dapat dipulihkan.</span>';
-            }
-
+            // Tampilkan pesan dan label tombol persis sesuai konteks form.
             msgEl.innerHTML = message;
-            btn.textContent = (type === 'danger' && !isPermanentDelete)
-                ? 'Ya, Pindahkan ke Tempat Sampah'
-                : (options.confirmText || 'Ya, Lanjutkan');
+            btn.textContent = options.confirmText || 'Ya, Lanjutkan';
             confirmCallback = options.onConfirm;
 
             // Set Gaya berdasarkan Tipe
