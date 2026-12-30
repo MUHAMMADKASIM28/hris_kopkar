@@ -124,6 +124,112 @@ class LegalDocumentController extends Controller
         return redirect()->back()->with('success', 'Dokumen berhasil disimpan. Berkas versi sebelumnya telah dihapus.');
     }
 
+
+    public function employeeUpdate(Request $request, string $document)
+    {
+        $karyawan = $request->user()->karyawan;
+        abort_unless($karyawan, 404);
+        return $this->updateDocument($request, $karyawan, $document, false);
+    }
+
+    public function hrUpdate(Request $request, string $id, string $document)
+    {
+        return $this->updateDocument($request, Karyawan::findOrFail($id), $document, true);
+    }
+
+    private function updateDocument(Request $request, Karyawan $karyawan, string $documentId, bool $isHr)
+    {
+        set_time_limit(120);
+        $document = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->findOrFail($documentId);
+        abort_unless($document->status === 'Aktif', 422, 'Dokumen ini sudah tidak aktif.');
+        abort_unless($isHr || $document->kategori === 'Pribadi', 403);
+
+        $data = $request->validate([
+            'nomor_dokumen' => ['nullable', 'string', 'max:100'],
+            'tanggal_dokumen' => ['nullable', 'date'],
+            'keterangan' => ['nullable', 'string', 'max:2000'],
+            'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        if (!$request->hasFile('file')) {
+            $document->update([
+                'nomor_dokumen' => $data['nomor_dokumen'] ?? null,
+                'tanggal_dokumen' => $data['tanggal_dokumen'] ?? null,
+                'keterangan' => $data['keterangan'] ?? null,
+            ]);
+
+            return redirect()->back()->with('success', 'Detail dokumen berhasil diperbarui.');
+        }
+
+        $file = $request->file('file');
+        $extension = strtolower($file->getClientOriginalExtension());
+        $newPath = 'legal/' . $karyawan->id . '/' . Str::uuid() . '.' . $extension;
+        Storage::disk('b2')->putFileAs('legal/' . $karyawan->id, $file, basename($newPath), ['visibility' => 'private']);
+
+        try {
+            DB::transaction(function () use ($document, $data, $file, $newPath, $request) {
+                $document->update(['status' => 'Digantikan', 'updated_at' => now()]);
+                LegalKetenagakerjaan::create([
+                    'kategori' => $document->kategori,
+                    'jenis_dokumen' => $document->jenis_dokumen,
+                    'nomor_dokumen' => $data['nomor_dokumen'] ?? null,
+                    'karyawan_id' => $document->karyawan_id,
+                    'jabatan' => $document->jabatan,
+                    'tanggal_dokumen' => $data['tanggal_dokumen'] ?? null,
+                    'status' => 'Aktif',
+                    'file_path' => $newPath,
+                    'file_name' => $file->getClientOriginalName(),
+                    'file_size' => $file->getSize(),
+                    'file_mime' => $file->getMimeType(),
+                    'keterangan' => $data['keterangan'] ?? null,
+                    'uploaded_by' => $request->user()->id,
+                ]);
+            });
+        } catch (\\Throwable $exception) {
+            Storage::disk('b2')->delete($newPath);
+            throw $exception;
+        }
+
+        $oldPath = $document->file_path;
+        if ($oldPath && str_starts_with($oldPath, 'legal/' . $karyawan->id . '/')) {
+            try {
+                Storage::disk('b2')->delete($oldPath);
+            } catch (\\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return redirect()->back()->with('success', 'Dokumen berhasil diperbarui. File versi sebelumnya telah dihapus.');
+    }
+
+    public function employeeDestroy(Request $request, string $document)
+    {
+        $karyawan = $request->user()->karyawan;
+        abort_unless($karyawan, 404);
+        return $this->deleteDocument($karyawan, $document, false);
+    }
+
+    public function hrDestroy(string $id, string $document)
+    {
+        return $this->deleteDocument(Karyawan::findOrFail($id), $document, true);
+    }
+
+    private function deleteDocument(Karyawan $karyawan, string $documentId, bool $isHr)
+    {
+        $document = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->findOrFail($documentId);
+        abort_unless($document->status === 'Aktif', 422, 'Dokumen ini sudah tidak aktif.');
+        abort_unless($isHr || $document->kategori === 'Pribadi', 403);
+
+        $path = $document->file_path;
+        if ($path && str_starts_with($path, 'legal/' . $karyawan->id . '/') && Storage::disk('b2')->exists($path)) {
+            $deleted = Storage::disk('b2')->delete($path);
+            abort_unless($deleted || !Storage::disk('b2')->exists($path), 500, 'File gagal dihapus. Data dokumen tetap dipertahankan.');
+        }
+
+        $document->delete();
+        return redirect()->back()->with('success', 'Dokumen berhasil dihapus.');
+    }
+
     public function viewer(string $document)
     {
         $record = LegalKetenagakerjaan::findOrFail($document);

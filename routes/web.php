@@ -100,6 +100,8 @@ Route::middleware(['auth', 'force.password'])->group(function () {
     // ==========================================
     Route::get('/dokumen-pribadi', [LegalDocumentController::class, 'employeeIndex'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.index');
     Route::post('/dokumen-pribadi', [LegalDocumentController::class, 'employeeStore'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.store');
+    Route::put('/dokumen-pribadi/{document}', [LegalDocumentController::class, 'employeeUpdate'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.update');
+    Route::delete('/dokumen-pribadi/{document}', [LegalDocumentController::class, 'employeeDestroy'])->middleware(['role:karyawan', 'has.karyawan'])->name('karyawan.dokumen.destroy');
     Route::get('/files/legal/{document}/viewer', [LegalDocumentController::class, 'viewer'])->name('files.legal.viewer');
     Route::get('/files/legal/{document}/{mode}', [LegalDocumentController::class, 'download'])->whereIn('mode', ['preview', 'download'])->name('files.legal');
 
@@ -173,6 +175,8 @@ Route::middleware(['auth', 'force.password'])->group(function () {
             Route::resource('karyawan', KaryawanController::class);
             Route::get('/karyawan/{id}/dokumen', [LegalDocumentController::class, 'hrIndex'])->name('karyawan.dokumen.index');
             Route::post('/karyawan/{id}/dokumen', [LegalDocumentController::class, 'hrStore'])->name('karyawan.dokumen.store');
+            Route::put('/karyawan/{id}/dokumen/{document}', [LegalDocumentController::class, 'hrUpdate'])->name('karyawan.dokumen.update');
+            Route::delete('/karyawan/{id}/dokumen/{document}', [LegalDocumentController::class, 'hrDestroy'])->name('karyawan.dokumen.destroy');
 
             // PENGAJUAN
             Route::prefix('pengajuan')->name('pengajuan.')->group(function () {
