@@ -40,7 +40,10 @@
         </section>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="mb-2 font-bold text-slate-900">Dokumen</h2><p class="text-sm text-slate-500">Lihat dan kelola KTP, KK, BPJS, NPWP, ijazah, serta dokumen resmi yang diunggah HR.</p>
-            <a href="{{ route('karyawan.dokumen.index') }}" class="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0b5e35] px-4 py-2.5 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen</a>
+            <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                <a href="{{ route('karyawan.dokumen.index') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0b5e35] px-4 py-2.5 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen</a>
+                <a href="{{ route('karyawan.utj.index') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 sm:hidden"><span class="material-symbols-outlined">assignment</span>Lihat dokumen UTJ</a>
+            </div>
         </section>
     </div>
 </div>
