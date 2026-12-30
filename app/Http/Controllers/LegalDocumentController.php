@@ -101,7 +101,7 @@ class LegalDocumentController extends Controller
         return redirect()->back()->with('success', 'Dokumen berhasil disimpan. Versi sebelumnya tetap tersimpan di riwayat.');
     }
 
-    public function download(string $document, string $mode)
+    public function download(Request $request, string $document, string $mode)
     {
         abort_unless(in_array($mode, ['preview', 'download'], true), 404);
         $record = LegalKetenagakerjaan::findOrFail($document);
@@ -112,18 +112,34 @@ class LegalDocumentController extends Controller
         }
 
         $disk = Storage::disk('b2');
-        abort_unless($record->file_path && $disk->exists($record->file_path), 404);
-        $stream = $disk->readStream($record->file_path);
-        abort_unless(is_resource($stream), 404);
-        $name = preg_replace('/[^A-Za-z0-9._ -]/', '_', $record->file_name ?: 'dokumen');
-        return response()->stream(function () use ($stream) {
-            fpassthru($stream);
-            if (is_resource($stream)) fclose($stream);
-        }, 200, [
+        abort_unless($record->file_path, 404);
+        $name = preg_replace('/[^A-Za-z0-9._ -]/', '_', $record->file_name ?: 'dokumen') ?: 'dokumen';
+        $headers = [
             'Content-Type' => in_array($record->file_mime, ['application/pdf', 'image/jpeg', 'image/png'], true) ? $record->file_mime : 'application/octet-stream',
             'Content-Disposition' => ($mode === 'preview' ? 'inline' : 'attachment') . '; filename="' . $name . '"',
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store, max-age=0',
-        ]);
+            'Cache-Control' => $mode === 'preview' ? 'private, max-age=0, must-revalidate' : 'private, no-store, max-age=0',
+            'Vary' => 'Cookie',
+        ];
+
+        if ($mode === 'preview') {
+            $response = response()->stream(function () use ($disk, $record) {
+                $stream = $disk->readStream($record->file_path);
+                if (is_resource($stream)) {
+                    fpassthru($stream);
+                    fclose($stream);
+                }
+            }, 200, $headers);
+            $response->setEtag(hash('sha256', $record->file_path . '|' . $record->file_size . '|' . $record->created_at?->timestamp));
+            if ($response->isNotModified($request)) return $response;
+        }
+
+        abort_unless($disk->exists($record->file_path), 404);
+        $stream = $disk->readStream($record->file_path);
+        abort_unless(is_resource($stream), 404);
+        return response()->stream(function () use ($stream) {
+            fpassthru($stream);
+            if (is_resource($stream)) fclose($stream);
+        }, 200, $headers);
     }
 }
