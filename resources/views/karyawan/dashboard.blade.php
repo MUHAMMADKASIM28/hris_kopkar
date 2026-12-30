@@ -113,7 +113,7 @@
         <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div class="flex items-center gap-2 text-sm">
                 <span class="material-symbols-outlined {{ $sudahPulang ? 'text-blue-600' : ($sudahMasuk ? 'text-emerald-600' : 'text-slate-400') }}">verified_user</span>
-                <span class="font-semibold text-slate-700">{{ $sudahPulang ? 'Absensi hari ini sudah lengkap' : ($sudahMasuk ? 'Absensi berjalan' : ($sedangIzin ? 'Pengajuan disetujui untuk hari ini' : 'Silakan lakukan check-in saat mulai bekerja')) }}</span>
+                <span class="font-semibold text-slate-700">{{ $sudahPulang ? 'Absensi hari ini sudah lengkap' : ($sudahMasuk ? 'Absensi berjalan' : ($sedangIzin ? 'Pengajuan disetujui untuk hari ini' : '')) }}</span>
             </div>
 
         </div>
