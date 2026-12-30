@@ -631,3 +631,130 @@ div[class~="bg-white"][class~="border"][class~="shadow-sm"]:not([class~="p-1"]) 
         padding: 0.875rem;
     }
 }
+
+
+/* Global dropdown standard: native selects, custom selects, and account/action menus. */
+select:not(.sr-only) {
+    width: 100%;
+    min-height: 2.625rem;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--hris-radius-control);
+    background-color: #fff;
+    padding: 0.625rem 2.5rem 0.625rem 0.75rem;
+    color: var(--hris-text);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+select:not(.sr-only):hover { border-color: #94a3b8; }
+select:not(.sr-only):focus {
+    border-color: var(--hris-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(11 94 53 / 0.12);
+}
+select:not(.sr-only):disabled {
+    cursor: not-allowed;
+    background-color: #f8fafc;
+    color: #94a3b8;
+}
+select:not(.sr-only) option {
+    padding: 0.5rem 0.75rem;
+    background: #fff;
+    color: var(--hris-text);
+}
+.custom-select { min-width: 0; }
+.custom-select [data-select-trigger] {
+    min-height: 2.625rem;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--hris-radius-control);
+    background: #fff;
+    padding: 0.625rem 0.75rem;
+    color: var(--hris-text);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    box-shadow: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.custom-select [data-select-trigger]:hover:not(:disabled) { border-color: #94a3b8; }
+.custom-select [data-select-trigger]:focus-visible {
+    border-color: var(--hris-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(11 94 53 / 0.12);
+}
+.custom-select [data-select-trigger]:disabled {
+    cursor: not-allowed;
+    background: #f8fafc;
+    color: #94a3b8;
+}
+.custom-select [data-select-arrow] { flex: 0 0 auto; color: #64748b; }
+.custom-select [data-select-content],
+[data-dropdown-menu],
+[role="menu"],
+.dropdown-menu {
+    z-index: 9999;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 12px 28px rgb(15 23 42 / 0.14);
+    color: var(--hris-text);
+}
+.custom-select [data-select-content] {
+    max-height: min(16rem, calc(100dvh - 1rem));
+    padding: 0.25rem;
+}
+.custom-select [data-select-item] {
+    display: flex;
+    width: 100%;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: transparent;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: left;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+.custom-select [data-select-item]:hover,
+.custom-select [data-select-item]:focus-visible {
+    background: #f0fdf4;
+    color: #065f46;
+    outline: none;
+}
+.custom-select [data-select-item] [data-select-check] { color: var(--hris-primary); }
+.dashboard-shell header [x-show].absolute,
+.dashboard-shell header [data-dropdown-menu],
+.dashboard-shell header [role="menu"] {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.875rem;
+    background: #fff;
+    box-shadow: 0 14px 32px rgb(15 23 42 / 0.14);
+    color: var(--hris-text);
+}
+.dashboard-shell header [x-show].absolute > div:not(:last-child) {
+    border-color: #f1f5f9;
+}
+.dashboard-shell header [x-show].absolute a,
+.dashboard-shell header [x-show].absolute [role="menuitem"] {
+    min-height: 2.5rem;
+    border-radius: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+.dashboard-shell header [x-show].absolute a:hover,
+.dashboard-shell header [x-show].absolute [role="menuitem"]:hover {
+    background: #f0fdf4;
+    color: #065f46;
+}
+@media (max-width: 639px) {
+    .custom-select [data-select-content] { max-height: min(14rem, calc(100dvh - 1rem)); }
+    .dashboard-shell header [x-show].absolute { max-width: calc(100vw - 1.5rem); }
+}

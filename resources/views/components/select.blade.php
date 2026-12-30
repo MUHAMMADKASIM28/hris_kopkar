@@ -153,12 +153,20 @@
             });
             const rect = trigger.getBoundingClientRect();
             const viewportPadding = 8;
+            const gap = 4;
             const panelWidth = Math.min(rect.width, window.innerWidth - (viewportPadding * 2));
             const panelLeft = Math.max(viewportPadding, Math.min(rect.left, window.innerWidth - panelWidth - viewportPadding));
-            content.style.top = (rect.bottom + 4) + 'px';
+            const spaceBelow = window.innerHeight - rect.bottom - viewportPadding - gap;
+            const spaceAbove = rect.top - viewportPadding - gap;
+            const openAbove = spaceBelow < 180 && spaceAbove > spaceBelow;
+            const availableHeight = Math.max(120, Math.min(256, openAbove ? spaceAbove : spaceBelow));
+            content.style.top = openAbove
+                ? Math.max(viewportPadding, rect.top - Math.min(content.scrollHeight, availableHeight) - gap) + 'px'
+                : (rect.bottom + gap) + 'px';
             content.style.left = panelLeft + 'px';
             content.style.minWidth = panelWidth + 'px';
             content.style.maxWidth = 'calc(100vw - 16px)';
+            content.style.maxHeight = availableHeight + 'px';
             content.classList.remove('hidden');
             wrapper.dataset.selectOpen = '1';
             if (arrow) arrow.style.transform = 'rotate(180deg)';
