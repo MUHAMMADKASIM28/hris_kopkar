@@ -20,11 +20,11 @@
 <script>document.body.classList.add('form-page');</script>
 
 {{-- Container Utama --}}
-<div class="w-full max-w-[1400px] mx-auto min-h-screen flex flex-col gap-3 pb-2">
+<div class="w-full max-w-6xl mx-auto flex flex-col gap-3 pb-6">
 
     {{-- Form Utama --}}
     <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data" 
-          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-0">
+          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col">
         @csrf
 
         {{-- Area Grid Utama (Kiri & Kanan) --}}
@@ -77,7 +77,6 @@
                     </div>
                 </div>
 
-                <div class="mt-auto"></div>
             </div>
 
             {{-- KOLOM KANAN (7 Kolom) - Dibagi 2 (Alasan & Bukti) --}}
@@ -88,7 +87,7 @@
                     <div class="flex flex-col h-full">
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Alasan Pengajuan <span class="text-red-500">*</span></label>
                         <textarea name="alasan" required minlength="10" maxlength="1000"
-                            class="w-full min-h-[180px] lg:min-h-[260px] px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
+                            class="w-full min-h-[180px] lg:min-h-[220px] px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
                             placeholder="Jelaskan alasan pengajuan Anda secara detail (min. 10 karakter)...">{{ old('alasan') }}</textarea>
                         @error('alasan')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
