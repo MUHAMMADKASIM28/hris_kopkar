@@ -20,7 +20,7 @@
 <script>document.body.classList.add('form-page');</script>
 
 {{-- Container Utama --}}
-<div class="w-full max-w-6xl mx-auto flex flex-col gap-3 pb-6">
+<div class="w-full max-w-[1400px] mx-auto flex flex-col gap-4 pb-6">
 
     {{-- Form Utama --}}
     <form action="{{ route('karyawan.pengajuan.store') }}" method="POST" enctype="multipart/form-data" 
@@ -28,7 +28,7 @@
         @csrf
 
         {{-- Area Grid Utama (Kiri & Kanan) --}}
-        <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
             
             {{-- KOLOM KIRI (5 Kolom) --}}
             <div class="lg:col-span-5 flex flex-col gap-4">
@@ -87,7 +87,7 @@
                     <div class="flex flex-col h-full">
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Alasan Pengajuan <span class="text-red-500">*</span></label>
                         <textarea name="alasan" required minlength="10" maxlength="1000"
-                            class="w-full h-[320px] min-h-[320px] shrink-0 box-border px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
+                            class="w-full flex-1 min-h-[300px] box-border px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
                             placeholder="Jelaskan alasan pengajuan Anda secara detail (min. 10 karakter)...">{{ old('alasan') }}</textarea>
                         @error('alasan')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
@@ -103,14 +103,14 @@
                             class="w-full h-10 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer shrink-0">
                         
                         {{-- Kotak Preview (Mengisi sisa ruang) --}}
-                        <div id="preview-container" class="mt-2 h-[256px] min-h-[256px] shrink-0 box-border w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
+                        <div id="preview-container" class="mt-3 flex-1 min-h-[240px] box-border w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
                             {{-- Default Placeholder --}}
                             <div class="text-slate-400 text-center flex flex-col items-center gap-1 p-4">
                                 <span class="material-symbols-outlined text-4xl">upload_file</span>
                                 <span class="text-[11px] font-medium">Belum ada file dipilih</span>
                             </div>
                         </div>
-                        <p id="lampiran-hint" class="text-[10px] text-slate-500 mt-1 shrink-0">Format: JPG, PNG, PDF (Maks 5MB).</p>
+                        <p id="lampiran-hint" class="text-[10px] text-slate-500 mt-2 shrink-0">Format: JPG, PNG, PDF (Maks 5MB).</p>
                         @error('lampiran')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
 
