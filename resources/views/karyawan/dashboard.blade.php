@@ -115,22 +115,6 @@
             </div>
         </div>
 
-        <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div class="hidden items-center gap-2 text-sm sm:flex">
-                <span class="font-semibold text-slate-700">
-                    @if($sudahPulang)
-                        Absensi hari ini sudah lengkap
-                    @elseif($sudahMasuk && $sedangIzin)
-                        Check-in sudah tercatat; pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} juga disetujui
-                    @elseif($sudahMasuk)
-                        Absensi berjalan
-                    @elseif($sedangIzin)
-                        Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} disetujui untuk hari ini
-                    @endif
-                </span>
-            </div>
-
-        </div>
     </section>
 
     <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
