@@ -28,6 +28,9 @@
             <button type="button" onclick="scrollToSection('sec-dokumen', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">folder</span> Dokumen
             </button>
+            <button type="button" onclick="scrollToSection('sec-dokumen-kepegawaian', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">work</span> Administrasi
+            </button>
         </div>
 
         <div class="p-6 md:p-8 space-y-10">
