@@ -458,7 +458,7 @@
     <div id="tab-dokumen" class="tab-content hidden flex flex-col gap-4">
         @php
             $dokumenPribadi = $documents->where('kategori', 'Pribadi');
-            $dokumenAdministrasi = $documents->where('kategori', 'Kepegawaian');
+            $dokumenAdministrasi = $documents->reject(fn ($document) => $document->kategori === 'Pribadi');
         @endphp
 
         <div class="overflow-hidden rounded-xl border border-blue-200 bg-white shadow-sm">
