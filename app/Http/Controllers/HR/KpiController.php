@@ -98,9 +98,15 @@ class KpiController extends Controller
         $filters = $request->validate([
             'periode' => ['sometimes', 'required', 'date_format:Y-m'],
             'posisi_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('posisis', 'id')->whereNull('deleted_at')],
+            'q' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', 'in:nama'],
+            'direction' => ['nullable', 'in:asc,desc'],
         ]);
         $periode  = $filters['periode'] ?? now()->format('Y-m');
         $posisiId = $filters['posisi_id'] ?? null;
+        $search = trim((string) ($filters['q'] ?? ''));
+        $sort = $filters['sort'] ?? 'nama';
+        $direction = $filters['direction'] ?? 'asc';
 
         $query = Karyawan::with(['posisi', 'unitKerja'])
             ->where('is_active', true);
@@ -108,8 +114,16 @@ class KpiController extends Controller
         if ($posisiId) {
             $query->where('posisi_id', $posisiId);
         }
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_lengkap', 'like', "%{$search}%")
+                    ->orWhere('nik', 'like', "%{$search}%");
+            });
+        }
 
-        $karyawans = $query->orderBy('nama_lengkap', 'asc')->get();
+        $karyawans = $query->orderBy('nama_lengkap', $direction)
+            ->paginate(15)
+            ->withQueryString();
 
         $evaluations = KpiEvaluation::where('periode', $periode)
             ->get()
