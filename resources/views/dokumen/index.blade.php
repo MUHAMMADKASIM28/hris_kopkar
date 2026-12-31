@@ -32,7 +32,23 @@
             </thead>
         </x-slot:header>
 
-        @forelse($documents as $document)
+        @php
+            $documentGroups = [
+                'Pribadi' => $documents->where('kategori', 'Pribadi'),
+                'Kepegawaian' => $documents->where('kategori', 'Kepegawaian'),
+            ];
+        @endphp
+        @foreach($documentGroups as $kategoriDokumen => $groupDocuments)
+            <tr class="border-b border-slate-200 bg-slate-100">
+                <td colspan="6" class="px-4 py-3">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined {{ $kategoriDokumen === 'Pribadi' ? 'text-blue-700' : 'text-purple-700' }}">{{ $kategoriDokumen === 'Pribadi' ? 'person' : 'work' }}</span>
+                        <span class="font-bold text-slate-800">{{ $kategoriDokumen === 'Pribadi' ? 'Dokumen Pribadi Karyawan' : 'Dokumen Administrasi Kepegawaian' }}</span>
+                        <span class="text-xs text-slate-500">({{ $groupDocuments->count() }})</span>
+                    </div>
+                </td>
+            </tr>
+            @forelse($groupDocuments as $document)
             <tr class="border-b border-slate-200 hover:bg-slate-50">
                 <td class="p-4">
                     <div class="font-bold text-slate-900">{{ $document->jenis_dokumen }}</div>
@@ -73,11 +89,12 @@
                     </div>
                 </td>
             </tr>
-        @empty
-            <tr data-empty="true">
-                <td colspan="6" class="h-24 text-center text-slate-500">Belum ada dokumen yang diunggah.</td>
-            </tr>
-        @endforelse
+            @empty
+                <tr data-empty="true">
+                    <td colspan="6" class="h-16 text-center text-slate-400">Belum ada dokumen dalam kategori ini.</td>
+                </tr>
+            @endforelse
+        @endforeach
     </x-data-table-client>
 @endsection
 
