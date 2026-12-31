@@ -467,7 +467,7 @@ class KaryawanController extends Controller
                         'uploaded_by' => $request->user()->id,
                     ]);
                 });
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 Storage::disk('b2')->delete($path);
                 throw $exception;
             }
@@ -476,7 +476,7 @@ class KaryawanController extends Controller
                 if ($oldDocument->file_path && str_starts_with($oldDocument->file_path, 'legal/' . $karyawan->id . '/')) {
                     try {
                         B2FilePurger::deleteIfPresent($oldDocument->file_path);
-                    } catch (\\Throwable $exception) {
+                    } catch (\Throwable $exception) {
                         report($exception);
                     }
                 }
