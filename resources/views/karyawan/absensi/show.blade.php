@@ -21,24 +21,6 @@
 
     <p class="text-sm font-semibold text-slate-500">{{ $absensi->tanggal->translatedFormat('l, d F Y') }}</p>
 
-    @if($pengajuanHariIni)
-        <div class="rounded-xl border {{ $pengajuanHariIni->jenis === 'sakit' ? 'border-red-200 bg-red-50' : 'border-blue-200 bg-blue-50' }} p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider {{ $pengajuanHariIni->jenis === 'sakit' ? 'text-red-700' : 'text-blue-700' }}">Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }}</p>
-                    <p class="mt-1 text-sm font-semibold text-slate-800">Disetujui untuk tanggal {{ $pengajuanHariIni->tanggal_mulai->translatedFormat('d M Y') }}{{ $pengajuanHariIni->tanggal_selesai->ne($pengajuanHariIni->tanggal_mulai) ? ' – ' . $pengajuanHariIni->tanggal_selesai->translatedFormat('d M Y') : '' }}</p>
-                </div>
-                <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">Disetujui</span>
-            </div>
-            @if($pengajuanHariIni->alasan)
-                <p class="mt-3 text-xs leading-relaxed text-slate-700"><span class="font-semibold">Alasan:</span> {{ $pengajuanHariIni->alasan }}</p>
-            @endif
-            @if($pengajuanHariIni->catatan_hr)
-                <p class="mt-1 text-xs leading-relaxed text-slate-700"><span class="font-semibold">Catatan HR:</span> {{ $pengajuanHariIni->catatan_hr }}</p>
-            @endif
-        </div>
-    @endif
-
     {{-- 3 KOLOM SEJAJAR --}}
     <div class="grid grid-cols-1 lg:grid-cols-10 gap-4">
 
@@ -86,6 +68,14 @@
                             {{ $absensi->status ?? '-' }}
                         </span>
                     </div>
+                    @if($pengajuanHariIni)
+                        <div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pengajuan Disetujui</div>
+                            <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $pengajuanHariIni->jenis === 'sakit' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-700 border-blue-200' }}">
+                                {{ ucfirst($pengajuanHariIni->jenis) }}
+                            </span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
