@@ -215,18 +215,15 @@
                         <label for="pilih-dokumen-upload" class="mb-1 block text-[13px] font-bold text-slate-700">Jenis Dokumen</label>
                         <x-select id="pilih-dokumen-upload" placeholder="-- Pilih Jenis Dokumen --" :value="old('dokumen_type')" :options="['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya']" onchange="toggleDokumenUpload()" />
                     </div>
-                    <div id="dokumen-tersimpan" class="flex flex-wrap gap-2">
-                        @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya'] as $key => $label)
-                            @php $currentDocument = $documents->firstWhere('jenis_dokumen', $label); @endphp
-                            @if($currentDocument)
-                                <a data-dokumen-key="{{ $key }}" href="{{ route('files.legal', [$currentDocument->id, 'preview']) }}" target="_blank" rel="noopener" class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">{{ $label }} · Lihat file</a>
-                            @endif
-                        @endforeach
+                    <div id="dokumen-terpilih" class="hidden rounded-lg border border-slate-200 bg-white p-4">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Dokumen saat ini</p>
+                        <div id="dokumen-status" class="text-sm text-slate-700">Pilih jenis dokumen terlebih dahulu.</div>
+                        <a id="dokumen-link" href="#" target="_blank" rel="noopener" class="mt-2 hidden inline-flex text-sm font-semibold text-emerald-700 hover:underline">Lihat dokumen tersimpan</a>
                     </div>
-                    <div id="wrap-dokumen-upload" class="hidden rounded-lg border border-slate-200 bg-slate-50 p-4">
+                    <div id="wrap-dokumen-upload" class="hidden rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
                         <label id="label-dokumen-upload" for="file-dokumen-upload" class="mb-2 block text-sm font-semibold text-slate-700">Pilih file pengganti</label>
                         <input id="file-dokumen-upload" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
-                        <p class="mt-2 text-[11px] text-slate-400">Kosongkan jika tidak ingin mengganti. PDF/JPG/PNG, maksimal 5 MB.</p>
+                        <p class="mt-2 text-[11px] text-slate-500">Pilih file hanya jika ingin menambah atau mengganti dokumen. Jika dikosongkan, dokumen lama tetap tersimpan. Format PDF/JPG/PNG, maksimal 5 MB.</p>
                     </div>
                 </div>
             </div>
@@ -251,22 +248,47 @@
     const oldPosisiId    = "{{ old('posisi_id', $karyawan->posisi_id) }}";
 
 
+    const dokumenTersimpan = @json($documents->keyBy('jenis_dokumen')->map(fn ($document) => [
+        'id' => $document->id,
+        'url' => route('files.legal', [$document->id, 'preview']),
+    ]));
+
     function toggleDokumenUpload() {
         const select = document.getElementById('pilih-dokumen-upload');
+        const detail = document.getElementById('dokumen-terpilih');
+        const status = document.getElementById('dokumen-status');
+        const link = document.getElementById('dokumen-link');
         const wrap = document.getElementById('wrap-dokumen-upload');
         const input = document.getElementById('file-dokumen-upload');
         const label = document.getElementById('label-dokumen-upload');
         const selected = select.value;
         const labels = {"ktp":"KTP","kk":"Kartu Keluarga","bpjs_tk":"BPJS Ketenagakerjaan","bpjs_kesehatan":"BPJS Kesehatan","npwp":"NPWP","ijazah":"Ijazah","sertifikat":"Sertifikat","lainnya":"Lainnya"};
+        const types = {"ktp":"KTP","kk":"Kartu Keluarga","bpjs_tk":"BPJS Ketenagakerjaan","bpjs_kesehatan":"BPJS Kesehatan","npwp":"NPWP","ijazah":"Ijazah","sertifikat":"Sertifikat","lainnya":"Lainnya"};
+
+        input.removeAttribute('name');
+        input.value = '';
+        detail.classList.toggle('hidden', !selected);
+        wrap.classList.toggle('hidden', !selected);
+
         if (!selected) {
-            wrap.classList.add('hidden');
-            input.removeAttribute('name');
-            input.value = '';
+            link.classList.add('hidden');
             return;
         }
-        wrap.classList.remove('hidden');
+
+        const documentData = dokumenTersimpan[types[selected]];
+        if (documentData) {
+            status.textContent = labels[selected] + ' sudah tersimpan.';
+            link.href = documentData.url;
+            link.classList.remove('hidden');
+            label.textContent = 'Unggah file baru untuk mengganti ' + labels[selected];
+        } else {
+            status.textContent = labels[selected] + ' belum memiliki file tersimpan.';
+            link.classList.add('hidden');
+            link.removeAttribute('href');
+            label.textContent = 'Unggah ' + labels[selected];
+        }
+
         input.name = 'dokumen[' + selected + ']';
-        label.textContent = 'Unggah / Ganti ' + labels[selected];
     }
 
     function scrollToSection(sectionId, element) {
