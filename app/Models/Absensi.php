@@ -115,10 +115,32 @@ class Absensi extends Model
     // ==========================================
     // ACCESSOR: Label Status Pulang
     // ==========================================
+    public function getStatusPulangLaporanAttribute(): string
+    {
+        if ($this->jam_pulang) {
+            return (string) ($this->status_pulang ?? '-');
+        }
+
+        if (!$this->jam_masuk || !$this->karyawan_id || !$this->tanggal) {
+            return '-';
+        }
+
+        // Jika sudah check-in lalu pengajuan izin/sakit disetujui untuk tanggal ini,
+        // tandai status pulang pada laporan tanpa membuat jam pulang fiktif.
+        $jenisPengajuan = Pengajuan::query()
+            ->where('karyawan_id', $this->karyawan_id)
+            ->whereIn('jenis', ['izin', 'sakit'])
+            ->disetujuiPada($this->tanggal->toDateString())
+            ->orderByDesc('approved_at')
+            ->value('jenis');
+
+        return $jenisPengajuan ? ucfirst($jenisPengajuan) : '-';
+    }
+
     public function getLabelPulangAttribute(): string
     {
         if (!$this->jam_pulang) {
-            return '-';
+            return $this->status_pulang_laporan;
         }
         if ($this->status_pulang === 'pulang_awal') {
             return '🟡 Pulang Awal ' . abs($this->menit_pulang_selisih ?? 0) . ' m';
