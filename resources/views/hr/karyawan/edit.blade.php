@@ -240,6 +240,15 @@
 </div>
 @endsection
 
+@php
+    $dokumenTersimpanData = $documents->keyBy('jenis_dokumen')->map(function ($document) {
+        return [
+            'id' => $document->id,
+            'url' => route('files.legal', [$document->id, 'preview']),
+        ];
+    });
+@endphp
+
 @push('scripts')
 <script>
     const allUnitKerja = @json($unitKerjas);
@@ -248,10 +257,7 @@
     const oldPosisiId    = "{{ old('posisi_id', $karyawan->posisi_id) }}";
 
 
-    const dokumenTersimpan = @json($documents->keyBy('jenis_dokumen')->map(fn ($document) => [
-        'id' => $document->id,
-        'url' => route('files.legal', [$document->id, 'preview']),
-    ]));
+    const dokumenTersimpan = @json($dokumenTersimpanData);
 
     function toggleDokumenUpload() {
         const select = document.getElementById('pilih-dokumen-upload');
