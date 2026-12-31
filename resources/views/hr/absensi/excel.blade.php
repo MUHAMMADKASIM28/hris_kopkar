@@ -27,7 +27,7 @@
                 <td>{{ $a->jam_masuk ?? '-' }}</td>
                 <td>{{ $a->status_masuk ?? '-' }}</td>
                 <td>{{ $a->jam_pulang ?? '-' }}</td>
-                <td>{{ $a->status_pulang ?? '-' }}</td>
+                <td>{{ $a->status_pulang_laporan }}</td>
                 <td>{{ $a->jarak_masuk ?? '-' }}</td>
                 <td>{{ $a->jarak_pulang ?? '-' }}</td>
             </tr>
