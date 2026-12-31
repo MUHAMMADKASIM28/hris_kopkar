@@ -204,7 +204,6 @@
                     </div>
                 </div>
             </div>
-        </div>
 
             <div id="sec-dokumen" class="w-full scroll-mt-32">
                 <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
@@ -231,6 +230,7 @@
                     </div>
                 </div>
             </div>
+        </div>
 
         <div class="px-6 py-5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 w-full mt-4 rounded-b-lg">
             <a href="{{ route('hr.karyawan.index') }}" class="px-6 py-2.5 rounded-md bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 text-sm">Batal</a>
@@ -409,6 +409,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         toggleStatusDates();
         toggleStruktur();
+        toggleDokumenUpload();
         hitungUmur();
 
         // Restore cascading dropdown dari nilai database / old()
