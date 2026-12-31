@@ -317,6 +317,8 @@ Route::middleware(['auth', 'force.password'])->group(function () {
                 Route::get('/',        [PengajuanController::class, 'index'])->name('index');
                 Route::get('/create',  [PengajuanController::class, 'create'])->name('create');
                 Route::post('/',       [PengajuanController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [PengajuanController::class, 'edit'])->name('edit');
+                Route::put('/{id}', [PengajuanController::class, 'update'])->name('update');
                 Route::get('/{id}',    [PengajuanController::class, 'show'])->name('show');
                 Route::delete('/{id}', [PengajuanController::class, 'destroy'])->name('destroy');
             });

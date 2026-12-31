@@ -200,6 +200,81 @@ class PengajuanController extends Controller
     }
 
     /**
+     * Form edit pengajuan yang masih menunggu persetujuan.
+     */
+    public function edit($id)
+    {
+        $karyawan = Auth::user()->karyawan;
+        $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)->findOrFail($id);
+
+        abort_unless($pengajuan->status === 'menunggu', 403, 'Pengajuan yang sudah diproses tidak dapat diubah.');
+
+        return view('karyawan.pengajuan.edit', compact('karyawan', 'pengajuan'));
+    }
+
+    /**
+     * Perbarui pengajuan yang masih menunggu persetujuan.
+     */
+    public function update(Request $request, $id)
+    {
+        $karyawan = Auth::user()->karyawan;
+        $pengajuan = Pengajuan::where('karyawan_id', $karyawan->id)->findOrFail($id);
+        abort_unless($pengajuan->status === 'menunggu', 403, 'Pengajuan yang sudah diproses tidak dapat diubah.');
+
+        $request->validate([
+            'jenis' => 'required|in:izin,sakit,cuti',
+            'tanggal_mulai' => 'required|date|after_or_equal:today',
+            'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
+            'alasan' => 'required|string|min:10|max:1000',
+            'lampiran' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ]);
+
+        if ($request->jenis === 'sakit' && !$request->hasFile('lampiran') && !$pengajuan->lampiran) {
+            return back()->withInput()->withErrors(['lampiran' => 'Pengajuan sakit wajib melampirkan surat dokter.']);
+        }
+
+        $bentrok = Pengajuan::where('karyawan_id', $karyawan->id)->whereKeyNot($pengajuan->id)->aktif()
+            ->whereDate('tanggal_mulai', '<=', $request->tanggal_selesai)
+            ->whereDate('tanggal_selesai', '>=', $request->tanggal_mulai)->exists();
+        if ($bentrok) {
+            return back()->withInput()->with('error', 'Anda sudah memiliki pengajuan aktif yang mencakup tanggal tersebut.');
+        }
+
+        $namaLampiran = $pengajuan->lampiran;
+        $lampiranLama = $pengajuan->lampiran;
+        if ($request->hasFile('lampiran')) {
+            $file = $request->file('lampiran');
+            $ext = strtolower((string) $file->guessExtension());
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'pdf'], true)) {
+                return back()->withInput()->withErrors(['lampiran' => 'Format lampiran tidak valid.']);
+            }
+            $namaLampiran = 'pengajuan_' . Str::uuid() . '.' . $ext;
+            $file->storeAs('pengajuan', $namaLampiran, 'b2');
+        }
+
+        try {
+            $pengajuan->update([
+                'jenis' => $request->jenis,
+                'tanggal_mulai' => $request->tanggal_mulai,
+                'tanggal_selesai' => $request->tanggal_selesai,
+                'alasan' => $request->alasan,
+                'lampiran' => $namaLampiran,
+            ]);
+        } catch (Throwable $e) {
+            if ($request->hasFile('lampiran')) {
+                try { B2FilePurger::delete('pengajuan/' . $namaLampiran); } catch (Throwable $cleanupError) { report($cleanupError); }
+            }
+            throw $e;
+        }
+
+        if ($request->hasFile('lampiran') && $lampiranLama) {
+            try { B2FilePurger::delete('pengajuan/' . basename($lampiranLama)); } catch (Throwable $e) { report($e); }
+        }
+
+        return redirect()->route('karyawan.pengajuan.index')->with('success', 'Pengajuan berhasil diperbarui.');
+    }
+
+    /**
      * Detail pengajuan.
      */
     public function show($id)

@@ -92,7 +92,7 @@
         @else
             <p class="ui-table-hint px-3 pt-3 sm:hidden"><span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span> Geser tabel ke samping untuk melihat semua kolom</p>
             <div class="ui-table-scroll overflow-x-auto" role="region" aria-label="Tabel riwayat pengajuan. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
-                <table class="ui-data-table w-full min-w-[680px] text-sm text-left">
+                <table class="ui-data-table w-full min-w-[780px] text-sm text-left">
                     <thead class="[&_tr]:border-b">
                         <tr class="border-b border-slate-200 bg-slate-50/50">
                             <th class="h-11 px-4 text-left font-medium text-slate-500">Jenis Pengajuan</th>
@@ -110,7 +110,6 @@
                             <tr class="border-b border-slate-200 hover:bg-slate-50 transition-colors">
                                 <td class="p-4">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="material-symbols-outlined text-lg text-slate-500">{{ $p->jenis === 'izin' ? 'event_available' : ($p->jenis === 'sakit' ? 'sick' : 'beach_access') }}</span>
                                         <span class="font-semibold text-slate-800">{{ $badgeJenis['label'] }}</span>
                                     </div>
                                 </td>
@@ -123,10 +122,18 @@
                                 <td class="p-4 text-slate-600">{{ $p->durasi_hari }} hari</td>
                                 <td class="px-4 py-3 text-slate-600">{{ $p->created_at->translatedFormat('d M Y, H:i') }}</td>
                                 <td class="p-4"><span class="inline-flex px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold rounded-full border {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span></td>
-                                <td class="p-4 text-center">
-                                    <a href="{{ route('karyawan.pengajuan.show', $p->id) }}" class="text-blue-600 hover:text-blue-800 font-medium hover:underline transition-colors text-sm">
-                                        Lihat detail <span class="material-symbols-outlined text-sm">chevron_right</span>
-                                    </a>
+                                <td class="p-4">
+                                    <div class="flex items-center justify-center gap-3 whitespace-nowrap">
+                                        <a href="{{ route('karyawan.pengajuan.show', $p->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold hover:underline transition-colors text-sm">Detail</a>
+                                        @if($p->status === 'menunggu')
+                                            <a href="{{ route('karyawan.pengajuan.edit', $p->id) }}" class="text-amber-600 hover:text-amber-800 font-semibold hover:underline transition-colors text-sm">Edit</a>
+                                            <form method="POST" action="{{ route('karyawan.pengajuan.destroy', $p->id) }}" data-confirm="Batalkan pengajuan ini? Data pengajuan dan lampirannya akan dihapus." data-confirm-type="danger" data-confirm-title="Batalkan Pengajuan" data-confirm-text="Ya, Batalkan">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-600 hover:text-red-800 font-semibold hover:underline transition-colors text-sm">Batalkan</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
