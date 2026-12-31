@@ -208,7 +208,6 @@
                     </div>
                 </div>
             </div>
-        </div>
 
             <div id="sec-dokumen" class="w-full scroll-mt-32">
                 <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
@@ -227,6 +226,7 @@
                     </div>
                 </div>
             </div>
+        </div>
 
         <div class="mx-6 mb-6 p-5 rounded-lg border border-amber-200 bg-amber-50">
             <h2 class="text-sm font-bold text-slate-800 mb-1">Kredensial Awal Akun Login</h2>
@@ -455,6 +455,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         toggleStatusDates();
         toggleStruktur();
+        toggleDokumenUpload();
         hitungUmur();
 
         const selectedDivisi = "{{ old('divisi_id') }}";
