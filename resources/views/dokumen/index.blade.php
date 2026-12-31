@@ -35,7 +35,7 @@
         @php
             $documentGroups = [
                 'Pribadi' => $documents->where('kategori', 'Pribadi'),
-                'Kepegawaian' => $documents->where('kategori', 'Kepegawaian'),
+                'Kepegawaian' => $documents->reject(fn ($document) => $document->kategori === 'Pribadi'),
             ];
         @endphp
         @foreach($documentGroups as $kategoriDokumen => $groupDocuments)
