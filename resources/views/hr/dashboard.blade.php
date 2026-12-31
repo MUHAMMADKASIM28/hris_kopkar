@@ -7,17 +7,44 @@
 @section('content')
 
   <!-- Greeting -->
-  <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-2">
-    <div class="flex flex-col gap-1 min-w-0">
-      <h1 class="font-['Plus_Jakarta_Sans'] text-2xl text-slate-900 font-bold tracking-tight">
-        Selamat Datang, {{ Auth::user()->name }}!
-      </h1>
-      <p class="text-sm text-slate-500 max-w-2xl">
-        Ringkasan kehadiran & pengajuan karyawan hari ini —
-        <span class="font-semibold text-[#0b5e35]">{{ now()->translatedFormat('l, d F Y') }}</span>
-      </p>
+  <section class="relative mb-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#063826] via-[#0b5e35] to-[#147a49] p-5 sm:p-6 text-white shadow-sm">
+    <div class="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border-[24px] border-white/5"></div>
+    <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100/80">Dashboard Human Resources</p>
+        <h1 class="mt-1 font-['Plus_Jakarta_Sans'] text-xl sm:text-2xl font-bold tracking-tight">
+          Selamat Datang, {{ Auth::user()->name }}!
+        </h1>
+        <p class="mt-1 text-sm text-emerald-50/90">Ringkasan kehadiran dan pengajuan karyawan.</p>
+      </div>
+      <div class="flex shrink-0 flex-col gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm sm:min-w-[230px]">
+        <div class="flex items-center gap-2 text-xs font-medium text-emerald-50">
+          <span class="material-symbols-outlined text-base">calendar_today</span>
+          <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-xl text-emerald-100">schedule</span>
+          <time id="hr-dashboard-clock" class="font-mono text-2xl font-bold tabular-nums" datetime="{{ now()->toIso8601String() }}">{{ now()->format('H:i:s') }}</time>
+          <span class="text-xs text-emerald-100">WITA</span>
+        </div>
+      </div>
     </div>
   </section>
+  @push('scripts')
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const clock = document.getElementById('hr-dashboard-clock');
+      if (!clock) return;
+      const updateClock = () => {
+        clock.textContent = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(new Date());
+      };
+      updateClock();
+      window.setInterval(updateClock, 1000);
+    });
+  </script>
+  @endpush
 
   {{-- ========================================== --}}
   {{-- GRID ATAS: NOTIFIKASI KONTRAK & WIDGET KPI --}}
