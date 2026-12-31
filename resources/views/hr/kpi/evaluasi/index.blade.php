@@ -126,7 +126,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="5" class="py-12 text-center text-slate-500">Tidak ada data karyawan aktif.</td>
+                <td colspan="5" class="py-12 text-center text-slate-500">Tidak ada data karyawan yang sesuai dengan filter.</td>
               </tr>
             @endforelse
           </tbody>
