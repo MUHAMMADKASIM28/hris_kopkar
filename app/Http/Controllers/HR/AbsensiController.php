@@ -62,7 +62,22 @@ class AbsensiController extends Controller
             });
         }
 
-        $absensis = (clone $query)->orderBy('tanggal', 'desc')->orderBy('jam_masuk', 'desc')
+        $sortColumns = [
+            'tanggal' => 'tanggal',
+            'jam_masuk' => 'jam_masuk',
+            'jam_pulang' => 'jam_pulang',
+            'status_masuk' => 'status_masuk',
+        ];
+        $sort = (string) $request->get('sort', 'tanggal');
+        $direction = strtolower((string) $request->get('direction', 'desc')) === 'asc' ? 'asc' : 'desc';
+        if (!array_key_exists($sort, $sortColumns)) {
+            $sort = 'tanggal';
+        }
+
+        $absensis = (clone $query)
+            ->orderBy($sortColumns[$sort], $direction)
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('jam_masuk', 'desc')
             ->paginate(20)
             ->withQueryString();
 
@@ -112,7 +127,7 @@ class AbsensiController extends Controller
         return view('hr.absensi.index', compact(
             'absensis', 'statistik', 'unitKerjas', 'shifts',
             'startDate', 'endDate', 'tanggalMulaiObj', 'tanggalAkhirObj',
-            'unitKerjaId', 'statusMasuk', 'statusLokasi', 'search'
+            'unitKerjaId', 'statusMasuk', 'statusLokasi', 'search', 'sort', 'direction'
         ));
     }
 
