@@ -108,7 +108,13 @@
 
                                 {{-- Jam Pulang --}}
                                 <td class="p-4 whitespace-nowrap">
-                                    <div class="font-bold text-slate-800 font-mono text-base">{{ $absen->jam_pulang ?? '-' }}</div>
+                                    @if(!$absen->jam_pulang && in_array($absen->status_pulang_laporan, ['Izin', 'Sakit'], true))
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold {{ $absen->status_pulang_laporan === 'Sakit' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-blue-100 text-blue-700 border border-blue-200' }}">
+                                            {{ $absen->status_pulang_laporan }}
+                                        </span>
+                                    @else
+                                        <div class="font-bold text-slate-800 font-mono text-base">{{ $absen->jam_pulang ?? '-' }}</div>
+                                    @endif
                                 </td>
 
                                 {{-- STATUS WAKTU (Masuk & Pulang) --}}
@@ -144,6 +150,10 @@
                                                     <span class="material-symbols-outlined text-[14px]">check_circle</span> Pulang: Tepat
                                                 </div>
                                             @endif
+                                        @elseif(in_array($absen->status_pulang_laporan, ['Izin', 'Sakit'], true))
+                                            <div class="flex items-center gap-1.5 text-[10px] font-semibold {{ $absen->status_pulang_laporan === 'Sakit' ? 'text-red-600' : 'text-blue-600' }}">
+                                                <span class="material-symbols-outlined text-[14px]">event_busy</span> Pulang: {{ $absen->status_pulang_laporan }}
+                                            </div>
                                         @endif
                                     </div>
                                 </td>
