@@ -490,9 +490,22 @@ class AbsensiController extends Controller
             $tanggalAkhir = now()->endOfMonth();
         }
 
+        $sortColumns = [
+            'tanggal' => 'tanggal',
+            'shift' => 'shift_nama',
+            'jam_masuk' => 'jam_masuk',
+            'jam_pulang' => 'jam_pulang',
+        ];
+        $sort = (string) $request->get('sort', 'tanggal');
+        $direction = strtolower((string) $request->get('direction', 'desc')) === 'asc' ? 'asc' : 'desc';
+        if (!array_key_exists($sort, $sortColumns)) {
+            $sort = 'tanggal';
+        }
+
         $riwayat = Absensi::with('shift')
             ->where('karyawan_id', $karyawan->id)
             ->whereBetween('tanggal', [$tanggalMulai->toDateString(), $tanggalAkhir->toDateString()])
+            ->orderBy($sortColumns[$sort], $direction)
             ->orderBy('tanggal', 'desc')
             ->orderBy('jam_masuk', 'desc')
             ->paginate(10)
