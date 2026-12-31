@@ -264,9 +264,13 @@
                 {{-- Kolom Pulang --}}
                 <td class="py-3 px-4 whitespace-nowrap">
                   <div class="font-bold text-slate-800 font-mono text-base mb-1">{{ $a->jam_pulang ?? '-' }}</div>
-                  @if($a->jam_pulang)
+                  @if($a->jam_pulang || in_array($a->status_pulang_laporan, ['Izin', 'Sakit']))
                     <div class="flex flex-col gap-1 items-start">
-                      @if($a->status_pulang === 'lembur')
+                      @if(!$a->jam_pulang && in_array($a->status_pulang_laporan, ['Izin', 'Sakit']))
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold {{ $a->status_pulang_laporan === 'Sakit' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
+                          {{ $a->status_pulang_laporan }}
+                        </span>
+                      @elseif($a->status_pulang === 'lembur')
                         <div class="flex items-center gap-1.5 text-[10px] font-semibold text-purple-600">
                           <span class="material-symbols-outlined text-[14px]">more_time</span> Lembur {{ $a->menit_pulang_selisih }} m
                         </div>
@@ -280,11 +284,11 @@
                         </div>
                       @endif
 
-                      @if($a->status_lokasi_pulang === 'valid')
+                      @if($a->jam_pulang && $a->status_lokasi_pulang === 'valid')
                         <div class="flex items-center gap-1 text-[10px] font-medium text-slate-500">
                           <span class="material-symbols-outlined text-[14px] text-emerald-500">my_location</span> Valid · {{ number_format($a->jarak_pulang ?? 0, 0, ',', '.') }} m
                         </div>
-                      @elseif($a->status_lokasi_pulang === 'luar_radius')
+                      @elseif($a->jam_pulang && $a->status_lokasi_pulang === 'luar_radius')
                         <div class="flex items-center gap-1 text-[10px] font-medium text-slate-500">
                           <span class="material-symbols-outlined text-[14px] text-amber-500">wrong_location</span> Luar · {{ number_format($a->jarak_pulang ?? 0, 0, ',', '.') }} m
                         </div>
