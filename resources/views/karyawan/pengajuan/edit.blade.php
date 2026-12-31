@@ -78,13 +78,13 @@
                     </div>
                 </div>
 
-                {{-- Info Box --}}
+                {{-- Panel Informasi: disamakan dengan halaman Tambah Pengajuan --}}
                 <div class="hidden lg:block mt-auto rounded-xl border border-blue-200 bg-blue-50 p-4">
-                    <div class="flex items-start gap-2">
-                        <span class="material-symbols-outlined text-blue-500 text-[18px]">info</span>
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-blue-600 text-xl">info</span>
                         <div>
-                            <p class="text-[11px] text-blue-800 font-bold mb-0.5">Informasi</p>
-                            <p class="text-[10px] text-blue-600 leading-relaxed">Pastikan tanggal yang Anda pilih tidak bertabrakan dengan jadwal shift atau pengajuan aktif lainnya.</p>
+                            <p class="text-sm font-bold text-blue-900">Informasi Pengajuan</p>
+                            <p class="mt-1 text-xs leading-relaxed text-blue-700">Pastikan jenis pengajuan dan rentang tanggal sudah benar. Untuk pengajuan sakit, lampiran surat dokter wajib disertakan. Periksa kembali alasan sebelum menyimpan perubahan.</p>
                         </div>
                     </div>
                 </div>
@@ -111,7 +111,7 @@
                         
                         {{-- Input File --}}
                         <input type="file" name="lampiran" id="lampiran-input" accept=".jpg,.jpeg,.png,.pdf"
-                            class="w-full h-10 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer mb-2 shrink-0">
+                            class="w-full h-10 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer shrink-0">
                         
                         {{-- Kotak Preview (Mengisi sisa ruang) --}}
                         <div id="preview-container" class="mt-3 flex-1 min-h-[260px] box-border w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
@@ -121,9 +121,9 @@
                                 <span class="text-[11px] font-medium">Belum ada file baru dipilih</span>
                             </div>
                         </div>
-                        <p id="lampiran-hint" class="text-[10px] text-slate-500 mt-1 shrink-0">Kosongkan jika lampiran tidak diganti. Format: JPG, PNG, PDF (Maks 5MB).</p>
+                        <p id="lampiran-hint" class="text-[10px] text-slate-500 mt-2 shrink-0">Kosongkan jika lampiran tidak diganti. Format: JPG, PNG, PDF (Maks 5MB).</p>
                         @if($pengajuan->lampiran_url)
-                            <a href="{{ $pengajuan->lampiran_url }}" target="_blank" rel="noopener" class="mt-2 text-xs font-semibold text-blue-600 hover:underline">Lihat lampiran saat ini</a>
+                            <a href="{{ $pengajuan->lampiran_url }}" target="_blank" rel="noopener" class="mt-1 inline-flex text-[10px] font-semibold text-blue-600 hover:underline">Lihat lampiran saat ini</a>
                         @endif
                         @error('lampiran')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
