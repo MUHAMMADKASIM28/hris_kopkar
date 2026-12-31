@@ -20,16 +20,16 @@
 <script>document.body.classList.add('form-page');</script>
 
 {{-- Container Utama --}}
-<div class="w-full max-w-[1400px] mx-auto min-h-screen flex flex-col gap-3 pb-2">
+<div class="w-full max-w-[1400px] mx-auto flex min-h-[calc(100vh-190px)] flex-col gap-4 pb-6">
 
     {{-- Form Utama --}}
     <form action="{{ route('karyawan.pengajuan.update', $pengajuan->id) }}" method="POST" enctype="multipart/form-data" 
-          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-0">
+          class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-1 flex-col min-h-0">
         @csrf
         @method('PUT')
 
         {{-- Area Grid Utama (Kiri & Kanan) --}}
-        <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="flex-1 p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
             
             {{-- KOLOM KIRI (5 Kolom) --}}
             <div class="lg:col-span-5 flex flex-col gap-4">
@@ -79,7 +79,7 @@
                 </div>
 
                 {{-- Info Box --}}
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-auto hidden lg:block">
+                <div class="hidden lg:block mt-auto rounded-xl border border-blue-200 bg-blue-50 p-4">
                     <div class="flex items-start gap-2">
                         <span class="material-symbols-outlined text-blue-500 text-[18px]">info</span>
                         <div>
@@ -91,14 +91,14 @@
             </div>
 
             {{-- KOLOM KANAN (7 Kolom) - Dibagi 2 (Alasan & Bukti) --}}
-            <div class="lg:col-span-7 flex flex-col min-h-0">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="lg:col-span-7 flex min-h-0 flex-col">
+                <div class="grid flex-1 grid-cols-1 md:grid-cols-2 items-stretch gap-4">
                     
                     {{-- Bagian Alasan --}}
                     <div class="flex flex-col h-full">
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Alasan Pengajuan <span class="text-red-500">*</span></label>
                         <textarea name="alasan" required minlength="10" maxlength="1000"
-                            class="w-full min-h-[180px] lg:min-h-[260px] px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
+                            class="w-full flex-1 min-h-[320px] box-border px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
                             placeholder="Jelaskan alasan pengajuan Anda secara detail (min. 10 karakter)...">{{ old('alasan', $pengajuan->alasan) }}</textarea>
                         @error('alasan')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
@@ -111,10 +111,10 @@
                         
                         {{-- Input File --}}
                         <input type="file" name="lampiran" id="lampiran-input" accept=".jpg,.jpeg,.png,.pdf"
-                            class="w-full h-9 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer mb-2 shrink-0">
+                            class="w-full h-10 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer mb-2 shrink-0">
                         
                         {{-- Kotak Preview (Mengisi sisa ruang) --}}
-                        <div id="preview-container" class="min-h-[180px] lg:min-h-[220px] w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
+                        <div id="preview-container" class="mt-3 flex-1 min-h-[260px] box-border w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
                             {{-- Default Placeholder --}}
                             <div class="text-slate-400 text-center flex flex-col items-center gap-1 p-4">
                                 <span class="material-symbols-outlined text-4xl">upload_file</span>
