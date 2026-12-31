@@ -72,13 +72,6 @@
 
     {{-- Daftar Pengajuan --}}
     <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
-            <div>
-                <h2 class="text-sm font-bold text-slate-800">Daftar Pengajuan</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Riwayat izin, sakit, dan cuti Anda.</p>
-            </div>
-            <span class="text-xs font-semibold text-slate-500">{{ $pengajuans->total() }} data</span>
-        </div>
         @if($pengajuans->count() === 0)
             <div class="py-16 text-center">
                 <div class="flex flex-col items-center justify-center text-slate-400">

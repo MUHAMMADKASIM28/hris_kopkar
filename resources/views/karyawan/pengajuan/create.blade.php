@@ -77,16 +77,7 @@
                     </div>
                 </div>
 
-                {{-- Info Box --}}
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-auto hidden lg:block">
-                    <div class="flex items-start gap-2">
-                        <span class="material-symbols-outlined text-blue-500 text-[18px]">info</span>
-                        <div>
-                            <p class="text-[11px] text-blue-800 font-bold mb-0.5">Informasi</p>
-                            <p class="text-[10px] text-blue-600 leading-relaxed">Pastikan tanggal yang Anda pilih tidak bertabrakan dengan jadwal shift atau pengajuan aktif lainnya.</p>
-                        </div>
-                    </div>
-                </div>
+                <div class="mt-auto"></div>
             </div>
 
             {{-- KOLOM KANAN (7 Kolom) - Dibagi 2 (Alasan & Bukti) --}}

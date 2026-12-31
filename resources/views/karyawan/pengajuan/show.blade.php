@@ -6,7 +6,7 @@
 
 @section('header_actions')
     <a href="{{ route('karyawan.pengajuan.index') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800">
-        <span class="material-symbols-outlined text-lg">arrow_back</span>Kembali ke pengajuan
+Kembali ke pengajuan
     </a>
 @endsection
 
@@ -14,16 +14,12 @@
 @php
     $badgeJenis = $pengajuan->badge_jenis;
     $badgeStatus = $pengajuan->badge_status;
-    $jenisIcon = $pengajuan->jenis === 'izin' ? 'event_available' : ($pengajuan->jenis === 'sakit' ? 'sick' : 'beach_access');
 @endphp
 
 <div class="w-full max-w-5xl mx-auto flex flex-col gap-4 pb-8">
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-xl text-slate-500">{{ $jenisIcon }}</span>
-                <h2 class="text-sm font-bold text-slate-800">Informasi Pengajuan</h2>
-            </div>
+            <h2 class="text-sm font-bold text-slate-800">Informasi Pengajuan</h2>
             <span class="inline-flex px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold rounded-full border {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span>
         </div>
         <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -48,7 +44,7 @@
                 <div class="md:col-span-2">
                     <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-2">Bukti Lampiran</div>
                     <a href="{{ $pengajuan->lampiran_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-[#0b5e35] transition">
-                        <span class="material-symbols-outlined text-lg">attach_file</span>Lihat lampiran<span class="material-symbols-outlined text-base">open_in_new</span>
+Lihat lampiran
                     </a>
                 </div>
             @endif
@@ -70,17 +66,14 @@
 
     @if($pengajuan->status === 'menunggu')
         <div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-blue-600">info</span>
             <p class="text-sm text-blue-800">Pengajuan Anda sedang menunggu pemeriksaan dan keputusan Admin HR.</p>
         </div>
     @elseif($pengajuan->status === 'disetujui')
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-emerald-600">check_circle</span>
             <p class="text-sm text-emerald-800">Pengajuan Anda telah disetujui.</p>
         </div>
     @else
         <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-red-600">info</span>
             <p class="text-sm text-red-800">Pengajuan Anda ditolak. Silakan periksa catatan HR untuk mengetahui alasannya.</p>
         </div>
     @endif
@@ -95,7 +88,7 @@
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700 transition">
-                    <span class="material-symbols-outlined text-lg">delete</span>Batalkan Pengajuan
+Batalkan Pengajuan
                 </button>
             </form>
         </div>
