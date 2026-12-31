@@ -9,23 +9,7 @@
     <div class="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm border border-slate-200 w-full mb-4">
         <h1 class="font-['Plus_Jakarta_Sans'] text-xl text-slate-900 font-bold">Pendaftaran Pegawai Baru</h1>
         <a href="{{ route('hr.karyawan.index') }}" class="px-4 py-2 rounded-md bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors text-sm">Kembali</a>
-    </div>
-
-    @if ($errors->any())
-    <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-lg text-sm w-full mb-4 flex items-start gap-3">
-        <span class="material-symbols-outlined text-red-500">warning</span>
-        <div class="w-full">
-            <p class="font-bold mb-1">Mohon periksa kembali data berikut:</p>
-            <ul class="list-disc list-inside space-y-0.5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    </div>
-    @endif
-
-    <form id="form-karyawan" action="{{ route('hr.karyawan.store') }}" method="POST" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
+    </div>\n<form id="form-karyawan" action="{{ route('hr.karyawan.store') }}" method="POST" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
         @csrf
 
         {{-- TAB NAVIGASI STICKY --}}
@@ -56,12 +40,10 @@
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
                         <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required class="w-full h-10 px-3 rounded-lg border @error('nama_lengkap') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
-                        @error('nama_lengkap')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">NIK KTP <span class="text-red-500">*</span></label>
                         <input type="text" name="nik_ktp" value="{{ old('nik_ktp') }}" required class="w-full h-10 px-3 rounded-lg border @error('nik_ktp') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
-                        @error('nik_ktp')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
 
                     <div class="lg:col-span-4">
@@ -80,12 +62,10 @@
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
                         <x-select name="jenis_kelamin" required placeholder="-- Pilih Jenis Kelamin --" :value="old('jenis_kelamin')" :options="['L' => 'Laki-laki', 'P' => 'Perempuan']" />
-                        @error('jenis_kelamin')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Agama</label>
                         <x-select name="agama" placeholder="-- Pilih Agama --" :value="old('agama')" :options="['Islam' => 'Islam','Kristen' => 'Kristen','Katolik' => 'Katolik','Hindu' => 'Hindu','Buddha' => 'Buddha','Konghucu' => 'Konghucu']" />
-                        @error('agama')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="lg:col-span-4">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Status Pernikahan</label>
@@ -124,7 +104,6 @@
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Email Karyawan <span class="text-red-500">*</span></label>
                         <input type="email" name="email" value="{{ old('email') }}" required class="w-full h-10 px-3 rounded-lg border @error('email') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
-                        @error('email')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
                     <div class="md:col-span-2 lg:col-span-6">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Nomor Handphone (WhatsApp)</label>
@@ -174,7 +153,6 @@
                     <div>
                         <label class="block text-[14px] font-bold text-slate-800 mb-2">Status Karyawan <span class="text-red-500">*</span></label>
                         <x-select name="status_karyawan" id="pilih_status" required onchange="toggleStatusDates()" placeholder="-- Pilih Status --" :value="old('status_karyawan')" :options="['Organik' => 'Organik', 'PKWT' => 'PKWT', 'OS' => 'Outsourcing (OS)']" class="font-bold" />
-                        @error('status_karyawan')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
 
                         <div id="wrap_organik" class="hidden mt-4 p-4 border border-emerald-200 bg-emerald-50 rounded-lg space-y-3">
                             <div><label class="block text-[12px] font-bold text-slate-700 mb-1">TMT Masuk Kerja</label><input type="date" name="tmt_masuk" value="{{ old('tmt_masuk') }}" class="w-full h-9 px-2 border border-slate-300 rounded text-sm"></div>
@@ -191,12 +169,10 @@
                     <div>
                         <label class="block text-[14px] font-bold text-slate-800 mb-2">Tipe Jabatan <span class="text-red-500">*</span></label>
                         <x-select name="tipe_jabatan" id="pilih_jabatan" required onchange="toggleStruktur()" placeholder="-- Pilih Tipe --" :value="old('tipe_jabatan')" :options="['Karyawan' => 'Karyawan / Staf', 'Pengurus' => 'Pengurus (Hanya Direktorat)']" class="font-bold" />
-                        @error('tipe_jabatan')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
 
                         <div id="wrap_pengurus" class="hidden mt-4 space-y-3">
                             <label class="block text-[13px] font-bold text-slate-700 mb-1">Posisi Pengurus (Direktorat)</label>
                             <x-select name="direktorat" placeholder="-- Pilih Direktorat --" :value="old('direktorat')" :options="['Ketua' => 'Ketua', 'Sekretaris' => 'Sekretaris', 'Bendahara' => 'Bendahara']" />
-                            @error('direktorat')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         <div id="wrap_karyawan" class="hidden mt-4 p-4 border border-slate-200 bg-white rounded-lg space-y-4 shadow-sm">
@@ -207,12 +183,10 @@
                             <div>
                                 <label class="block text-[12px] font-bold text-slate-700 mb-1">Unit Kerja / Lokasi <span class="text-red-500">*</span></label>
                                 <x-select name="unit_kerja_id" id="select-unit-kerja" onchange="loadPosisi()" disabled placeholder="-- Pilih Divisi Dulu --" :value="old('unit_kerja_id')" :options="[]" />
-                                @error('unit_kerja_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label class="block text-[12px] font-bold text-slate-700 mb-1">Posisi / Jabatan <span class="text-red-500">*</span></label>
                                 <x-select name="posisi_id" id="select-posisi" disabled placeholder="-- Pilih Unit Kerja Dulu --" :value="old('posisi_id')" :options="[]" />
-                                @error('posisi_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                         </div>
                     </div>
@@ -222,12 +196,10 @@
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">NIK Karyawan (Internal) <span class="text-red-500">*</span></label>
                         <input type="text" name="nik" value="{{ old('nik') }}" required class="w-full h-10 px-3 rounded-lg border @error('nik') border-red-400 bg-red-50/30 @else border-slate-300 @enderror focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
-                        @error('nik')<p class="text-red-500 text-xs mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">error</span>{{ $message }}</p>@enderror
                     </div>
                     <div id="wrap_golongan" class="hidden">
                         <label class="block text-[13px] font-bold text-slate-700 mb-1">Golongan Karyawan <span class="text-red-500">*</span></label>
                         <x-select name="golongan_id" id="pilih_golongan" placeholder="-- Pilih Golongan --" :value="old('golongan_id')" :options="$golongans->pluck('nama_golongan', 'id')->toArray()" />
-                        @error('golongan_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
             </div>
@@ -240,7 +212,6 @@
                 <div>
                     <label class="block text-[13px] font-bold text-slate-700 mb-1">Password Awal <span class="text-red-500">*</span></label>
                     <input type="password" name="password" required minlength="8" autocomplete="new-password" class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm">
-                    @error('password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-[13px] font-bold text-slate-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
