@@ -313,14 +313,64 @@
         }
     }
 
-    function scrollToSection(sectionId, element) {
-        document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function setActiveSection(sectionId) {
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.classList.remove('font-bold', 'text-[#0b5e35]', 'border-[#0b5e35]');
             btn.classList.add('font-medium', 'text-slate-500', 'border-transparent');
         });
-        element.classList.remove('font-medium', 'text-slate-500', 'border-transparent');
-        element.classList.add('font-bold', 'text-[#0b5e35]', 'border-[#0b5e35]');
+
+        const activeButton = document.querySelector('.tab-btn[onclick*="' + sectionId + '"]');
+        if (activeButton) {
+            activeButton.classList.remove('font-medium', 'text-slate-500', 'border-transparent');
+            activeButton.classList.add('font-bold', 'text-[#0b5e35]', 'border-[#0b5e35]');
+            activeButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
+    }
+
+    function scrollToSection(sectionId) {
+        const section = document.getElementById(sectionId);
+        if (!section) return;
+
+        setActiveSection(sectionId);
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function initSectionTracking() {
+        const sections = [
+            'sec-identitas',
+            'sec-legalitas',
+            'sec-kepegawaian',
+            'sec-dokumen'
+        ].map(id => document.getElementById(id)).filter(Boolean);
+
+        if (!sections.length) return;
+
+        let ticking = false;
+        const updateActiveSection = () => {
+            const marker = window.scrollY + 190;
+            let current = sections[0];
+
+            sections.forEach(section => {
+                if (section.getBoundingClientRect().top + window.scrollY <= marker) {
+                    current = section;
+                }
+            });
+
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                current = sections[sections.length - 1];
+            }
+
+            setActiveSection(current.id);
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(updateActiveSection);
+        }, { passive: true });
+
+        updateActiveSection();
     }
 
     function hitungUmur() {
@@ -454,6 +504,7 @@
         toggleStatusDates();
         toggleStruktur();
         hitungUmur();
+        initSectionTracking();
 
         // Restore cascading dropdown dari nilai database / old()
         const selectedDivisi = document.getElementById('select-divisi').value;
