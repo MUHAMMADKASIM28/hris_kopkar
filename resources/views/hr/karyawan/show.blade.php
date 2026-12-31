@@ -454,32 +454,70 @@
     </div>
 
     {{-- ========================================================= --}}
-    {{-- TAB 4: DOKUMEN                                            --}}
-    {{-- ========================================================= --}}
+    {{-- TAB 4: DOKUMEN --}}
     <div id="tab-dokumen" class="tab-content hidden flex flex-col gap-4">
-        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div class="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
-                <h3 class="font-bold text-slate-900">Dokumen Karyawan</h3>
-                <p class="mt-1 text-sm text-slate-500">Daftar dokumen aktif. Klik nama dokumen untuk membuka preview file.</p>
-            </div>
-            @if($documents->isEmpty())
-                <div class="p-10 text-center">
-                    <span class="material-symbols-outlined text-4xl text-slate-300">folder_off</span>
-                    <p class="mt-2 text-sm font-semibold text-slate-700">Belum ada dokumen</p>
-                    <p class="mt-1 text-xs text-slate-500">Dokumen yang diunggah akan ditampilkan di bagian ini.</p>
+        @php
+            $dokumenPribadi = $documents->where('kategori', 'Pribadi');
+            $dokumenAdministrasi = $documents->where('kategori', 'Kepegawaian');
+        @endphp
+
+        <div class="overflow-hidden rounded-xl border border-blue-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-3 border-b border-blue-100 bg-blue-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900">Dokumen Pribadi</h3>
+                    <p class="mt-1 text-sm text-slate-500">Dokumen identitas dan kepemilikan pribadi karyawan, seperti KTP, KK, BPJS, NPWP, dan ijazah.</p>
                 </div>
+                <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">{{ $dokumenPribadi->count() }} dokumen</span>
+            </div>
+            @if($dokumenPribadi->isEmpty())
+                <p class="px-5 py-8 text-center text-sm text-slate-500">Belum ada dokumen pribadi yang diunggah.</p>
             @else
                 <div class="divide-y divide-slate-100">
-                    @foreach($documents as $document)
+                    @foreach($dokumenPribadi as $document)
                         <div class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex min-w-0 items-center gap-3">
-                                <span class="material-symbols-outlined text-xl text-emerald-700">description</span>
+                                <span class="material-symbols-outlined text-xl text-blue-700">person</span>
                                 <div class="min-w-0">
                                     <p class="text-sm font-semibold text-slate-800">{{ $document->jenis_dokumen }}</p>
-                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $document->file_name ?? 'File dokumen' }} · {{ $document->kategori }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $document->file_name ?? 'File dokumen' }}</p>
                                 </div>
                             </div>
-                            <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center justify-center gap-1.5 self-start rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 sm:self-auto">
+                            <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center justify-center gap-1.5 self-start rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100 sm:self-auto">
+                                <span class="material-symbols-outlined text-base">visibility</span> Preview
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-purple-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-3 border-b border-purple-100 bg-purple-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900">Dokumen Administrasi Kepegawaian</h3>
+                    <p class="mt-1 text-sm text-slate-500">Dokumen resmi yang dikelola HR, seperti kontrak kerja, perjanjian, SK pengangkatan, dan surat kepegawaian lainnya.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700">{{ $dokumenAdministrasi->count() }} dokumen</span>
+                    <a href="{{ route('hr.karyawan.dokumen.index', $karyawan->id) }}" class="inline-flex items-center gap-1 rounded-lg bg-purple-700 px-3 py-2 text-xs font-bold text-white hover:bg-purple-800">
+                        <span class="material-symbols-outlined text-sm">folder_managed</span> Kelola
+                    </a>
+                </div>
+            </div>
+            @if($dokumenAdministrasi->isEmpty())
+                <p class="px-5 py-8 text-center text-sm text-slate-500">Belum ada dokumen administrasi kepegawaian.</p>
+            @else
+                <div class="divide-y divide-slate-100">
+                    @foreach($dokumenAdministrasi as $document)
+                        <div class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="material-symbols-outlined text-xl text-purple-700">work</span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-slate-800">{{ $document->jenis_dokumen }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $document->file_name ?? 'File dokumen' }}</p>
+                                </div>
+                            </div>
+                            <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center justify-center gap-1.5 self-start rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-700 hover:bg-purple-100 sm:self-auto">
                                 <span class="material-symbols-outlined text-base">visibility</span> Preview
                             </a>
                         </div>
@@ -488,7 +526,6 @@
             @endif
         </div>
     </div>
-</div>
 
 {{-- ========================================================= --}}
 {{-- MODAL PREVIEW UTJ                                         --}}
