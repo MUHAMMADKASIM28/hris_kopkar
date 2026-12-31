@@ -28,14 +28,22 @@
 
       <div class="flex-1 min-w-[200px]">
         <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase tracking-wider">Filter Jabatan</label>
-        <x-select 
-            name="posisi_id" 
-            onchange="this.form.submit()" 
-            placeholder="Semua Jabatan" 
-            :value="$posisiId" 
-            :options="$posisis->pluck('nama_posisi', 'id')->toArray()" 
+        <x-select
+            name="posisi_id"
+            onchange="this.form.submit()"
+            placeholder="Semua Jabatan"
+            :value="$posisiId"
+            :options="$posisis->pluck('nama_posisi', 'id')->toArray()"
         />
       </div>
+
+      <div class="flex-1 min-w-[200px]">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase tracking-wider">Cari Karyawan</label>
+        <input type="text" name="q" value="{{ $search ?? '' }}" placeholder="Nama atau NIK..."
+          class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm">
+      </div>
+
+      <button type="submit" class="h-10 px-5 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white text-sm font-bold shadow-sm">Cari</button>
 
       {{-- TOMBOL EXPORT (Diperbaiki) --}}
       <div class="ml-auto">
@@ -54,12 +62,16 @@
       <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
         <table class="ui-data-table w-full text-sm text-left">
           <thead>
-            <tr class="bg-[#0b5e35] text-white text-[11px] uppercase tracking-wider border-b border-[#0b5e35]">
-              <th class="py-3.5 px-4 font-bold">Karyawan</th>
-              <th class="py-3.5 px-4 font-bold">Jabatan</th>
-              <th class="py-3.5 px-4 font-bold text-center">Total Skor</th>
-              <th class="py-3.5 px-4 font-bold text-center">Status</th>
-              <th class="py-3.5 px-4 text-center font-bold">Aksi</th>
+            <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] uppercase tracking-wider text-slate-500">
+              <th class="h-11 px-4 font-semibold">
+                <a href="{{ route('hr.kpi.evaluasi.index', array_merge(request()->except('page'), ['sort' => 'nama', 'direction' => ($direction ?? 'asc') === 'asc' ? 'desc' : 'asc'])) }}" class="inline-flex items-center gap-1 hover:text-[#0b5e35]">
+                  Karyawan <span class="material-symbols-outlined text-[14px]">{{ ($direction ?? 'asc') === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</span>
+                </a>
+              </th>
+              <th class="h-11 px-4 font-semibold">Jabatan</th>
+              <th class="h-11 px-4 font-semibold text-center">Total Skor</th>
+              <th class="h-11 px-4 font-semibold text-center">Status</th>
+              <th class="h-11 px-4 text-center font-semibold">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -119,6 +131,10 @@
             @endforelse
           </tbody>
         </table>
+      </div>
+      <div class="px-5 py-4 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs font-medium text-slate-500">Menampilkan <span class="font-bold text-slate-800">{{ $karyawans->firstItem() ?? 0 }}–{{ $karyawans->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $karyawans->total() }}</span> data</div>
+        <div>{{ $karyawans->links() }}</div>
       </div>
   </div>
 @endsection
