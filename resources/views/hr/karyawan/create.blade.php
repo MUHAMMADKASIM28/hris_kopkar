@@ -214,15 +214,17 @@
                 <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
                     <span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Pribadi
                 </h2>
-                <p class="mb-4 text-sm text-slate-500">Unggah dokumen yang tersedia. File akan tersimpan secara privat dan dapat dilihat kembali dari detail karyawan.</p>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya'] as $key => $label)
-                        <div class="rounded-lg border border-slate-200 p-4">
-                            <label for="dokumen_{{ $key }}" class="mb-2 block text-sm font-semibold text-slate-700">{{ $label }}</label>
-                            <input id="dokumen_{{ $key }}" type="file" name="dokumen[{{ $key }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
-                            <p class="mt-2 text-[11px] text-slate-400">PDF/JPG/PNG, maksimal 5 MB.</p>
-                        </div>
-                    @endforeach
+                <p class="mb-4 text-sm text-slate-500">Pilih jenis dokumen yang ingin diunggah. Formulir file akan muncul setelah jenis dokumen dipilih.</p>
+                <div class="max-w-2xl space-y-4">
+                    <div>
+                        <label for="pilih-dokumen-upload" class="mb-1 block text-[13px] font-bold text-slate-700">Jenis Dokumen</label>
+                        <x-select id="pilih-dokumen-upload" placeholder="-- Pilih Jenis Dokumen --" :value="old('dokumen_type')" :options="['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya']" onchange="toggleDokumenUpload()" />
+                    </div>
+                    <div id="wrap-dokumen-upload" class="hidden rounded-lg border border-slate-200 bg-slate-50 p-4">
+                        <label id="label-dokumen-upload" for="file-dokumen-upload" class="mb-2 block text-sm font-semibold text-slate-700">Pilih File</label>
+                        <input id="file-dokumen-upload" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                        <p class="mt-2 text-[11px] text-slate-400">PDF/JPG/PNG, maksimal 5 MB.</p>
+                    </div>
                 </div>
             </div>
 
@@ -258,6 +260,25 @@
     const allPosisi    = @json($posisis);
     const oldUnitKerjaId = "{{ old('unit_kerja_id') }}";
     const oldPosisiId    = "{{ old('posisi_id') }}";
+
+
+    function toggleDokumenUpload() {
+        const select = document.getElementById('pilih-dokumen-upload');
+        const wrap = document.getElementById('wrap-dokumen-upload');
+        const input = document.getElementById('file-dokumen-upload');
+        const label = document.getElementById('label-dokumen-upload');
+        const selected = select.value;
+        const labels = {"ktp":"KTP","kk":"Kartu Keluarga","bpjs_tk":"BPJS Ketenagakerjaan","bpjs_kesehatan":"BPJS Kesehatan","npwp":"NPWP","ijazah":"Ijazah","sertifikat":"Sertifikat","lainnya":"Lainnya"};
+        if (!selected) {
+            wrap.classList.add('hidden');
+            input.removeAttribute('name');
+            input.value = '';
+            return;
+        }
+        wrap.classList.remove('hidden');
+        input.name = 'dokumen[' + selected + ']';
+        label.textContent = 'Unggah ' + labels[selected];
+    }
 
     function scrollToSection(sectionId, element) {
         document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth', block: 'start' });
