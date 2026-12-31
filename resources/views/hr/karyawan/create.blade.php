@@ -31,9 +31,7 @@
             <button type="button" onclick="scrollToSection('sec-dokumen', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">folder</span> Dokumen
             </button>
-            <button type="button" onclick="scrollToSection('sec-dokumen-kepegawaian', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
-                <span class="material-symbols-outlined text-[18px]">work</span> Administrasi
-            </button>
+
         </div>
 
         <div class="p-6 md:p-8 space-y-10">
@@ -213,22 +211,20 @@
             </div>
 
             <div id="sec-dokumen" class="w-full scroll-mt-32">
-                <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Pribadi
-                </h2>
-                <p class="mb-4 text-sm text-slate-500">Pilih jenis dokumen yang ingin diunggah. Formulir file akan muncul setelah jenis dokumen dipilih.</p>
-                <div class="max-w-2xl space-y-4">
-                    <div>
-                        <label for="pilih-dokumen-upload" class="mb-1 block text-[13px] font-bold text-slate-700">Jenis Dokumen</label>
-                        <x-select id="pilih-dokumen-upload" placeholder="-- Pilih Jenis Dokumen --" :value="old('dokumen_type')" :options="['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya']" onchange="toggleDokumenUpload()" />
-                    </div>
-                    <div id="wrap-dokumen-upload" class="hidden rounded-lg border border-slate-200 bg-slate-50 p-4">
-                        <label id="label-dokumen-upload" for="file-dokumen-upload" class="mb-2 block text-sm font-semibold text-slate-700">Pilih File</label>
-                        <input id="file-dokumen-upload" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
-                        <p class="mt-2 text-[11px] text-slate-400">PDF/JPG/PNG, maksimal 5 MB.</p>
-                    </div>
-                </div>
-            </div>
+<h2 class="mb-3 flex items-center gap-2 border-b border-slate-200 pb-3 text-lg font-bold text-slate-800"><span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Karyawan</h2>
+<div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+<section class="overflow-hidden rounded-xl border border-emerald-200 bg-white">
+<div class="border-b border-emerald-100 bg-emerald-50 px-4 py-3"><h3 class="text-sm font-bold text-emerald-900">Dokumen Pribadi</h3></div>
+<div class="space-y-3 p-4"><label class="block text-[11px] font-semibold text-slate-700">Pilih jenis dokumen</label>
+<x-select id="pilih-dokumen-upload" placeholder="-- Pilih Dokumen Pribadi --" :options="['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya']" onchange="toggleDokumenUpload()" />
+<div id="wrap-dokumen-upload" class="hidden rounded-lg border border-emerald-200 bg-emerald-50/40 p-3"><label id="label-dokumen-upload" for="file-dokumen-upload" class="mb-2 block text-xs font-semibold">Pilih file</label><input id="file-dokumen-upload" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs"><p class="mt-1 text-[10px] text-slate-500">PDF/JPG/PNG, maksimal 5 MB.</p></div>
+<div class="max-h-72 overflow-y-auto rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">Dokumen yang dipilih akan tersimpan setelah data karyawan disimpan.</div></div></section>
+<section class="overflow-hidden rounded-xl border border-violet-200 bg-white">
+<div class="border-b border-violet-100 bg-violet-50 px-4 py-3"><h3 class="text-sm font-bold text-violet-900">Dokumen Administrasi</h3></div>
+<div class="space-y-3 p-4"><label class="block text-[11px] font-semibold text-slate-700">Pilih jenis dokumen</label>
+<x-select id="pilih-dokumen-kepegawaian" placeholder="-- Pilih Dokumen Administrasi --" :options="['kontrak_kerja' => 'Kontrak Kerja', 'perjanjian_kerja' => 'Perjanjian Kerja', 'sk_pengangkatan' => 'SK Pengangkatan', 'surat_mutasi' => 'Surat Mutasi', 'surat_peringatan' => 'Surat Peringatan', 'lainnya' => 'Dokumen Kepegawaian Lainnya']" onchange="toggleDokumenKepegawaian()" />
+<div id="wrap-dokumen-kepegawaian" class="hidden rounded-lg border border-violet-200 bg-violet-50/40 p-3"><label id="label-dokumen-kepegawaian" for="file-dokumen-kepegawaian" class="mb-2 block text-xs font-semibold">Pilih file</label><input id="file-dokumen-kepegawaian" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs"><p class="mt-1 text-[10px] text-slate-500">PDF/JPG/PNG, maksimal 5 MB.</p></div>
+<div class="max-h-72 overflow-y-auto rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">Dokumen yang dipilih akan tersimpan setelah data karyawan disimpan.</div></div></section></div></div>
         </div>
 
         <div class="mx-6 mb-6 p-5 rounded-lg border border-amber-200 bg-amber-50">
@@ -245,30 +241,6 @@
                 </div>
             </div>
         </div>
-
-            
-            <div id="sec-dokumen-kepegawaian" class="w-full scroll-mt-32">
-                <h2 class="text-lg font-bold text-slate-800 border-b border-purple-200 pb-2 mb-3 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-purple-700">work</span> 5. Dokumen Administrasi Kepegawaian
-                </h2>
-                <p class="mb-4 text-xs text-slate-500">Unggah dokumen resmi yang dikelola HR, seperti kontrak kerja, perjanjian, SK pengangkatan, dan surat kepegawaian lainnya.</p>
-                <div class="max-w-2xl rounded-lg border border-purple-200 bg-purple-50/40 p-3">
-                    <label class="mb-1 block text-[11px] font-semibold text-slate-700">Pilih jenis dokumen administrasi</label>
-                    <x-select id="pilih-dokumen-kepegawaian" placeholder="-- Pilih Jenis Dokumen --" :options="[
-                    'kontrak_kerja' => 'Kontrak Kerja',
-                    'perjanjian_kerja' => 'Perjanjian Kerja',
-                    'sk_pengangkatan' => 'SK Pengangkatan',
-                    'surat_mutasi' => 'Surat Mutasi',
-                    'surat_peringatan' => 'Surat Peringatan',
-                    'lainnya' => 'Dokumen Kepegawaian Lainnya',
-                ]" onchange="toggleDokumenKepegawaian()" />
-                    <div id="wrap-dokumen-kepegawaian" class="mt-3 hidden">
-                        <label id="label-dokumen-kepegawaian" for="file-dokumen-kepegawaian" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Pilih file</label>
-                        <input id="file-dokumen-kepegawaian" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-purple-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-purple-700 hover:file:bg-purple-100">
-                        <p class="mt-1 text-[10px] text-slate-500">PDF/JPG/PNG, maksimal 5 MB.</p>
-                    </div>
-                </div>
-            </div>
 
         <div class="px-6 py-5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 w-full mt-4 rounded-b-lg">
             <a href="{{ route('hr.karyawan.index') }}" class="px-6 py-2.5 rounded-md bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 text-sm">Batal</a>
@@ -291,30 +263,14 @@
 
     
 function toggleDokumenKepegawaian() {
-    const select = document.getElementById('pilih-dokumen-kepegawaian');
-    const wrap = document.getElementById('wrap-dokumen-kepegawaian');
-    const input = document.getElementById('file-dokumen-kepegawaian');
-    const label = document.getElementById('label-dokumen-kepegawaian');
-    const labels = {"kontrak_kerja":"Kontrak Kerja","perjanjian_kerja":"Perjanjian Kerja","sk_pengangkatan":"SK Pengangkatan","surat_mutasi":"Surat Mutasi","surat_peringatan":"Surat Peringatan","lainnya":"Dokumen Kepegawaian Lainnya"};
-    if (!select || !wrap || !input || !label) return;
-    const selected = select.value;
-    if (!selected) { wrap.classList.add('hidden'); input.removeAttribute('name'); input.value = ''; return; }
-    wrap.classList.remove('hidden');
-    input.name = 'dokumen_kepegawaian[' + selected + ']';
-    label.textContent = 'Unggah ' + labels[selected];
+ const select=document.getElementById('pilih-dokumen-kepegawaian'),wrap=document.getElementById('wrap-dokumen-kepegawaian'),input=document.getElementById('file-dokumen-kepegawaian'),label=document.getElementById('label-dokumen-kepegawaian');
+ const labels={"kontrak_kerja":"Kontrak Kerja","perjanjian_kerja":"Perjanjian Kerja","sk_pengangkatan":"SK Pengangkatan","surat_mutasi":"Surat Mutasi","surat_peringatan":"Surat Peringatan","lainnya":"Dokumen Kepegawaian Lainnya"};
+ if(!select||!wrap||!input||!label)return;if(!select.value){wrap.classList.add('hidden');input.removeAttribute('name');input.value='';return;}wrap.classList.remove('hidden');input.name='dokumen_kepegawaian['+select.value+']';label.textContent='Unggah '+labels[select.value];
 }
 function toggleDokumenKepegawaianBaru() {
-    const select = document.getElementById('pilih-dokumen-kepegawaian-baru');
-    const wrap = document.getElementById('wrap-dokumen-kepegawaian-baru');
-    const input = document.getElementById('file-dokumen-kepegawaian-baru');
-    const label = document.getElementById('label-dokumen-kepegawaian-baru');
-    const labels = {"kontrak_kerja":"Kontrak Kerja","perjanjian_kerja":"Perjanjian Kerja","sk_pengangkatan":"SK Pengangkatan","surat_mutasi":"Surat Mutasi","surat_peringatan":"Surat Peringatan","lainnya":"Dokumen Kepegawaian Lainnya"};
-    if (!select || !wrap || !input || !label) return;
-    const selected = select.value;
-    if (!selected) { wrap.classList.add('hidden'); input.removeAttribute('name'); input.value = ''; return; }
-    wrap.classList.remove('hidden');
-    input.name = 'dokumen_kepegawaian[' + selected + ']';
-    label.textContent = 'Unggah ' + labels[selected];
+ const select=document.getElementById('pilih-dokumen-kepegawaian-baru'),wrap=document.getElementById('wrap-dokumen-kepegawaian-baru'),input=document.getElementById('file-dokumen-kepegawaian-baru'),label=document.getElementById('label-dokumen-kepegawaian-baru');
+ const labels={"kontrak_kerja":"Kontrak Kerja","perjanjian_kerja":"Perjanjian Kerja","sk_pengangkatan":"SK Pengangkatan","surat_mutasi":"Surat Mutasi","surat_peringatan":"Surat Peringatan","lainnya":"Dokumen Kepegawaian Lainnya"};
+ if(!select||!wrap||!input||!label)return;if(!select.value){wrap.classList.add('hidden');input.removeAttribute('name');input.value='';return;}wrap.classList.remove('hidden');input.name='dokumen_kepegawaian['+select.value+']';label.textContent='Unggah '+labels[select.value];
 }
 
 function toggleDokumenUpload() {
