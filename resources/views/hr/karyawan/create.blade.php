@@ -6,12 +6,12 @@
 
 @section('content')
 <div class="w-full pb-10">
-    <div class="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm border border-slate-200 w-full mb-4">
+    <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between w-full mb-4">
         <h1 class="font-['Plus_Jakarta_Sans'] text-xl text-slate-900 font-bold">Pendaftaran Pegawai Baru</h1>
-        <a href="{{ route('hr.karyawan.index') }}" class="px-4 py-2 rounded-md bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors text-sm">Kembali</a>
+        <a href="{{ route('hr.karyawan.index') }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:w-auto"><span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali</a>
     </div>
 
-    <form id="form-karyawan" action="{{ route('hr.karyawan.store') }}" method="POST" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
+    <form id="form-karyawan" action="{{ route('hr.karyawan.store') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
         @csrf
 
         {{-- TAB NAVIGASI STICKY --}}
@@ -27,6 +27,9 @@
             <button type="button" onclick="scrollToSection('sec-kepegawaian', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">corporate_fare</span>
                 Data Kepegawaian
+            </button>
+            <button type="button" onclick="scrollToSection('sec-dokumen', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">folder</span> Dokumen
             </button>
         </div>
 
@@ -206,6 +209,22 @@
                 </div>
             </div>
         </div>
+
+            <div id="sec-dokumen" class="w-full scroll-mt-32">
+                <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Pribadi
+                </h2>
+                <p class="mb-4 text-sm text-slate-500">Unggah dokumen yang tersedia. File akan tersimpan secara privat dan dapat dilihat kembali dari detail karyawan.</p>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah'] as $key => $label)
+                        <div class="rounded-lg border border-slate-200 p-4">
+                            <label for="dokumen_{{ $key }}" class="mb-2 block text-sm font-semibold text-slate-700">{{ $label }}</label>
+                            <input id="dokumen_{{ $key }}" type="file" name="dokumen[{{ $key }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                            <p class="mt-2 text-[11px] text-slate-400">PDF/JPG/PNG, maksimal 5 MB.</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
 
         <div class="mx-6 mb-6 p-5 rounded-lg border border-amber-200 bg-amber-50">
             <h2 class="text-sm font-bold text-slate-800 mb-1">Kredensial Awal Akun Login</h2>
