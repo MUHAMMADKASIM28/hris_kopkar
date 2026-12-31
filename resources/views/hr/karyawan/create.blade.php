@@ -216,7 +216,7 @@
                 </h2>
                 <p class="mb-4 text-sm text-slate-500">Unggah dokumen yang tersedia. File akan tersimpan secara privat dan dapat dilihat kembali dari detail karyawan.</p>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah'] as $key => $label)
+                    @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya'] as $key => $label)
                         <div class="rounded-lg border border-slate-200 p-4">
                             <label for="dokumen_{{ $key }}" class="mb-2 block text-sm font-semibold text-slate-700">{{ $label }}</label>
                             <input id="dokumen_{{ $key }}" type="file" name="dokumen[{{ $key }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
