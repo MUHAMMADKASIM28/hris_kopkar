@@ -224,64 +224,7 @@
                     ->mapWithKeys(fn ($item, $jenis) => [$item['input'] => $item['label']])
                     ->all();
             @endphp
-            <div id="sec-dokumen" class="w-full scroll-mt-32">
-                <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Pribadi
-                </h2>
-                <p class="mb-4 text-xs text-slate-500">Dokumen tersimpan bisa dilihat atau diganti. Tambahkan jenis dokumen lain melalui dropdown.</p>
-
-                @if ($dokumenPribadiAktif->isNotEmpty())
-                    <div class="mb-3 grid grid-cols-1 gap-2 lg:grid-cols-2">
-                        @foreach ($dokumenPribadiAktif as $dokumenSaatIni)
-                            @php
-                                $inputDokumen = $jenisDokumenPribadi[$dokumenSaatIni->jenis_dokumen]['input'] ?? null;
-                                $labelDokumen = $jenisDokumenPribadi[$dokumenSaatIni->jenis_dokumen]['label'] ?? $dokumenSaatIni->jenis_dokumen;
-                            @endphp
-                            @if ($inputDokumen)
-                                <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
-                                    <div class="mb-1.5 flex items-center justify-between gap-2">
-                                        <div class="min-w-0">
-                                            <h3 class="text-xs font-bold text-slate-800">{{ $labelDokumen }}</h3>
-                                            <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
-                                                <span class="material-symbols-outlined text-sm">check_circle</span> Sudah tersimpan
-                                            </span>
-                                            <p class="truncate text-[10px] text-slate-500">{{ $dokumenSaatIni->file_name }}</p>
-                                        </div>
-                                        <a href="{{ route('files.legal', [$dokumenSaatIni->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-200 px-2 py-1 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50">
-                                            <span class="material-symbols-outlined text-sm">visibility</span> Lihat
-                                        </a>
-                                    </div>
-                                    <label for="dokumen-tersimpan-{{ $dokumenSaatIni->id }}" class="mb-1 block text-[10px] font-semibold text-slate-700">Ganti file</label>
-                                    <input id="dokumen-tersimpan-{{ $dokumenSaatIni->id }}" type="file" name="dokumen[{{ $inputDokumen }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-emerald-50 file:px-2 file:py-1 file:text-[10px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
-                                    <p class="mt-0.5 text-[9px] text-slate-500">Biarkan kosong jika tidak diganti. PDF/JPG/PNG, maks. 5 MB.</p>
-                                </div>
-                            @endif
-                        @endforeach
-                    </div>
-                @else
-                    <p class="mb-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-500">Belum ada dokumen pribadi yang tersimpan.</p>
-                @endif
-
-                @if (count($dokumenBelumAda))
-                    <div class="max-w-2xl rounded-lg border border-slate-200 bg-slate-50 p-3">
-                        <h3 class="mb-2 text-xs font-bold text-slate-800">Tambah Dokumen</h3>
-                        <label for="pilih-dokumen-baru" class="mb-1 block text-[11px] font-semibold text-slate-700">Pilih jenis dokumen yang belum tersedia</label>
-                        <x-select id="pilih-dokumen-baru" placeholder="-- Pilih Jenis Dokumen --" :options="$dokumenBelumAda" onchange="toggleDokumenBaru()" />
-                        <div id="wrap-dokumen-baru" class="mt-3 hidden">
-                            <label id="label-dokumen-baru" for="file-dokumen-baru" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Pilih file</label>
-                            <input id="file-dokumen-baru" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
-                            <p class="mt-1 text-[10px] text-slate-500">PDF/JPG/PNG, maksimal 5 MB.</p>
-                        </div>
-                    </div>
-                @endif
-            </div>        </div>
-
-            
             @php
-$jenisDokumenPribadi = ['KTP' => ['label' => 'KTP', 'input' => 'ktp'], 'Kartu Keluarga' => ['label' => 'Kartu Keluarga', 'input' => 'kk'], 'BPJS Ketenagakerjaan' => ['label' => 'BPJS Ketenagakerjaan', 'input' => 'bpjs_tk'], 'BPJS Kesehatan' => ['label' => 'BPJS Kesehatan', 'input' => 'bpjs_kesehatan'], 'NPWP' => ['label' => 'NPWP', 'input' => 'npwp'], 'Ijazah' => ['label' => 'Ijazah', 'input' => 'ijazah'], 'Sertifikat' => ['label' => 'Sertifikat', 'input' => 'sertifikat'], 'Lainnya' => ['label' => 'Lainnya', 'input' => 'lainnya']];
-$dokumenPribadiAktif = $documents->where('kategori', 'Pribadi');
-$jenisDokumenTersedia = $dokumenPribadiAktif->pluck('jenis_dokumen')->all();
-$dokumenBelumAda = collect($jenisDokumenPribadi)->reject(fn ($item, $jenis) => in_array($jenis, $jenisDokumenTersedia, true))->mapWithKeys(fn ($item, $jenis) => [$item['input'] => $item['label']])->all();
 $jenisDokumenKepegawaian = ['kontrak_kerja' => 'Kontrak Kerja', 'perjanjian_kerja' => 'Perjanjian Kerja', 'sk_pengangkatan' => 'SK Pengangkatan', 'surat_mutasi' => 'Surat Mutasi', 'surat_peringatan' => 'Surat Peringatan', 'lainnya' => 'Dokumen Kepegawaian Lainnya'];
 $dokumenKepegawaianAktif = $documents->where('kategori', 'Kepegawaian');
 $jenisDokumenKepegawaianTersedia = $dokumenKepegawaianAktif->pluck('jenis_dokumen')->all();
@@ -289,7 +232,7 @@ $dokumenKepegawaianBelumAda = collect($jenisDokumenKepegawaian)->reject(fn ($jen
 @endphp
 <div id="sec-dokumen" class="w-full scroll-mt-32">
 <h2 class="mb-3 flex items-center gap-2 border-b border-slate-200 pb-3 text-lg font-bold text-slate-800"><span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Karyawan</h2>
-<p class="mb-4 text-xs text-slate-500">Pilih jenis dokumen di atas. Daftar dokumen tersimpan berada di bawah dan memiliki scroll masing-masing.</p>
+<p class="mb-4 text-xs text-slate-500">Pilih jenis dokumen di bagian atas panel. Daftar dokumen yang sudah tersimpan tersusun di bawah dan memiliki scroll masing-masing.</p>
 <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 <section class="overflow-hidden rounded-xl border border-emerald-200 bg-white">
 <div class="border-b border-emerald-100 bg-emerald-50 px-4 py-3"><h3 class="text-sm font-bold text-emerald-900">Dokumen Pribadi</h3></div>
