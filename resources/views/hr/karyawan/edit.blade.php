@@ -275,6 +275,67 @@
                 @endif
             </div>        </div>
 
+            
+            @php
+                $jenisDokumenKepegawaian = [
+                    'kontrak_kerja' => 'Kontrak Kerja',
+                    'perjanjian_kerja' => 'Perjanjian Kerja',
+                    'sk_pengangkatan' => 'SK Pengangkatan',
+                    'surat_mutasi' => 'Surat Mutasi',
+                    'surat_peringatan' => 'Surat Peringatan',
+                    'lainnya' => 'Dokumen Kepegawaian Lainnya',
+                ];
+                $dokumenKepegawaianAktif = $documents->where('kategori', 'Kepegawaian');
+                $jenisDokumenKepegawaianTersedia = $dokumenKepegawaianAktif->pluck('jenis_dokumen')->all();
+                $dokumenKepegawaianBelumAda = collect($jenisDokumenKepegawaian)
+                    ->reject(fn ($jenis) => in_array($jenis, $jenisDokumenKepegawaianTersedia, true))
+                    ->all();
+            @endphp
+            <div id="sec-dokumen-kepegawaian" class="w-full scroll-mt-32">
+                <h2 class="text-lg font-bold text-slate-800 border-b border-purple-200 pb-2 mb-3 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-purple-700">work</span> 5. Dokumen Administrasi Kepegawaian
+                </h2>
+                <p class="mb-4 text-xs text-slate-500">Dokumen resmi HR tersimpan di sini. Berkas lama dapat diganti tanpa mengubah data pribadi karyawan.</p>
+                @if ($dokumenKepegawaianAktif->isNotEmpty())
+                    <div class="mb-3 grid grid-cols-1 gap-2 lg:grid-cols-2">
+                        @foreach ($dokumenKepegawaianAktif as $dokumenSaatIni)
+                            @php
+                                $inputDokumen = array_search($dokumenSaatIni->jenis_dokumen, $jenisDokumenKepegawaian, true);
+                            @endphp
+                            @if ($inputDokumen !== false)
+                                <div class="rounded-lg border border-purple-200 bg-white px-3 py-2">
+                                    <div class="mb-1.5 flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <h3 class="text-xs font-bold text-slate-800">{{ $dokumenSaatIni->jenis_dokumen }}</h3>
+                                            <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700"><span class="material-symbols-outlined text-sm">check_circle</span> Sudah tersimpan</span>
+                                            <p class="truncate text-[10px] text-slate-500">{{ $dokumenSaatIni->file_name }}</p>
+                                        </div>
+                                        <a href="{{ route('files.legal', [$dokumenSaatIni->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-purple-200 px-2 py-1 text-[10px] font-semibold text-purple-700 hover:bg-purple-50"><span class="material-symbols-outlined text-sm">visibility</span> Lihat</a>
+                                    </div>
+                                    <label for="dokumen-kepegawaian-tersimpan-{{ $dokumenSaatIni->id }}" class="mb-1 block text-[10px] font-semibold text-slate-700">Ganti file</label>
+                                    <input id="dokumen-kepegawaian-tersimpan-{{ $dokumenSaatIni->id }}" type="file" name="dokumen_kepegawaian[{{ $inputDokumen }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-purple-50 file:px-2 file:py-1 file:text-[10px] file:font-semibold file:text-purple-700 hover:file:bg-purple-100">
+                                    <p class="mt-0.5 text-[9px] text-slate-500">Kosongkan jika tidak diganti. PDF/JPG/PNG, maks. 5 MB.</p>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                @else
+                    <p class="mb-4 rounded-lg border border-dashed border-purple-200 bg-purple-50/40 p-3 text-xs text-slate-500">Belum ada dokumen administrasi kepegawaian.</p>
+                @endif
+                @if (count($dokumenKepegawaianBelumAda))
+                    <div class="max-w-2xl rounded-lg border border-purple-200 bg-purple-50/40 p-3">
+                        <h3 class="mb-2 text-xs font-bold text-slate-800">Tambah Dokumen Administrasi</h3>
+                        <label class="mb-1 block text-[11px] font-semibold text-slate-700">Pilih jenis dokumen yang belum tersedia</label>
+                        <x-select id="pilih-dokumen-kepegawaian-baru" placeholder="-- Pilih Jenis Dokumen --" :options="$dokumenKepegawaianBelumAda" onchange="toggleDokumenKepegawaianBaru()" />
+                        <div id="wrap-dokumen-kepegawaian-baru" class="mt-3 hidden">
+                            <label id="label-dokumen-kepegawaian-baru" for="file-dokumen-kepegawaian-baru" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Pilih file</label>
+                            <input id="file-dokumen-kepegawaian-baru" type="file" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-purple-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-purple-700 hover:file:bg-purple-100">
+                            <p class="mt-1 text-[10px] text-slate-500">PDF/JPG/PNG, maksimal 5 MB.</p>
+                        </div>
+                    </div>
+                @endif
+            </div>
+
         <div class="px-6 py-5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 w-full mt-4 rounded-b-lg">
             <a href="{{ route('hr.karyawan.index') }}" class="px-6 py-2.5 rounded-md bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 text-sm">Batal</a>
             <button type="submit" id="btn-submit" class="px-8 py-2.5 rounded-md bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-sm flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
@@ -294,7 +355,35 @@
     const oldPosisiId    = "{{ old('posisi_id', $karyawan->posisi_id) }}";
 
 
-    function toggleDokumenBaru() {
+    
+function toggleDokumenKepegawaian() {
+    const select = document.getElementById('pilih-dokumen-kepegawaian');
+    const wrap = document.getElementById('wrap-dokumen-kepegawaian');
+    const input = document.getElementById('file-dokumen-kepegawaian');
+    const label = document.getElementById('label-dokumen-kepegawaian');
+    const labels = {"kontrak_kerja":"Kontrak Kerja","perjanjian_kerja":"Perjanjian Kerja","sk_pengangkatan":"SK Pengangkatan","surat_mutasi":"Surat Mutasi","surat_peringatan":"Surat Peringatan","lainnya":"Dokumen Kepegawaian Lainnya"};
+    if (!select || !wrap || !input || !label) return;
+    const selected = select.value;
+    if (!selected) { wrap.classList.add('hidden'); input.removeAttribute('name'); input.value = ''; return; }
+    wrap.classList.remove('hidden');
+    input.name = 'dokumen_kepegawaian[' + selected + ']';
+    label.textContent = 'Unggah ' + labels[selected];
+}
+function toggleDokumenKepegawaianBaru() {
+    const select = document.getElementById('pilih-dokumen-kepegawaian-baru');
+    const wrap = document.getElementById('wrap-dokumen-kepegawaian-baru');
+    const input = document.getElementById('file-dokumen-kepegawaian-baru');
+    const label = document.getElementById('label-dokumen-kepegawaian-baru');
+    const labels = {"kontrak_kerja":"Kontrak Kerja","perjanjian_kerja":"Perjanjian Kerja","sk_pengangkatan":"SK Pengangkatan","surat_mutasi":"Surat Mutasi","surat_peringatan":"Surat Peringatan","lainnya":"Dokumen Kepegawaian Lainnya"};
+    if (!select || !wrap || !input || !label) return;
+    const selected = select.value;
+    if (!selected) { wrap.classList.add('hidden'); input.removeAttribute('name'); input.value = ''; return; }
+    wrap.classList.remove('hidden');
+    input.name = 'dokumen_kepegawaian[' + selected + ']';
+    label.textContent = 'Unggah ' + labels[selected];
+}
+
+function toggleDokumenBaru() {
         const select = document.getElementById('pilih-dokumen-baru');
         const wrap = document.getElementById('wrap-dokumen-baru');
         const input = document.getElementById('file-dokumen-baru');
