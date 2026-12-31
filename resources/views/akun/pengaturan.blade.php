@@ -10,7 +10,7 @@
                 <h2 class="text-base font-bold text-slate-900">Email login</h2>
                 <p class="mt-1 text-xs text-slate-500">Ubah email yang digunakan untuk masuk.</p>
             </div>
-            <form method="POST" action="{{ route('akun.email.update') }}" class="flex flex-1 flex-col p-4 sm:p-5">
+            <form method="POST" action="{{ route('akun.email.update') }}" class="flex flex-1 flex-col gap-6 p-4 sm:p-5">
                 @csrf
                 @method('PUT')
                 <div class="flex-1 space-y-4 pb-5">
@@ -23,7 +23,7 @@
                         <input id="email_current_password" name="current_password" type="password" required autocomplete="current-password" class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10">
                     </div>
                 </div>
-                <button type="submit" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0b5e35] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#08482b]">Simpan email</button>
+                <button type="submit" class="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-lg bg-[#0b5e35] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#08482b]">Simpan email</button>
             </form>
         </section>
 
