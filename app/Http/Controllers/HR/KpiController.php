@@ -122,7 +122,7 @@ class KpiController extends Controller
         }
 
         $karyawans = $query->orderBy('nama_lengkap', $direction)
-            ->paginate(15)
+            ->paginate(10)
             ->withQueryString();
 
         $evaluations = KpiEvaluation::where('periode', $periode)
