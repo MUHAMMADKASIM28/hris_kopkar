@@ -543,6 +543,16 @@ class AbsensiController extends Controller
             ->where('karyawan_id', $karyawan->id)
             ->findOrFail($id);
 
-        return view('karyawan.absensi.show', compact('absensi'));
+        $pengajuanHariIni = null;
+        if ($absensi->jam_masuk) {
+            $pengajuanHariIni = Pengajuan::query()
+                ->where('karyawan_id', $karyawan->id)
+                ->whereIn('jenis', ['izin', 'sakit'])
+                ->disetujuiPada($absensi->tanggal->toDateString())
+                ->orderByDesc('approved_at')
+                ->first();
+        }
+
+        return view('karyawan.absensi.show', compact('absensi', 'pengajuanHariIni'));
     }
 }
