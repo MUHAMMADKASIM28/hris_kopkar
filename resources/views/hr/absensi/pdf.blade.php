@@ -25,7 +25,8 @@
                 <th>Unit</th>
                 <th>Shift</th>
                 <th>Masuk</th>
-                <th>Pulang</th>
+                <th>Jam Pulang</th>
+                <th>Status Pulang</th>
             </tr>
         </thead>
         <tbody>
@@ -39,6 +40,7 @@
                     <td>{{ $a->shift_label }}</td>
                     <td>{{ $a->jam_masuk ?? '-' }}</td>
                     <td>{{ $a->jam_pulang ?? '-' }}</td>
+                    <td>{{ $a->status_pulang_laporan }}</td>
                 </tr>
             @endforeach
         </tbody>
