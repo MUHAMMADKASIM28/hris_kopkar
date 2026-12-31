@@ -359,6 +359,8 @@ class KaryawanController extends Controller
             'bpjs_kesehatan' => 'BPJS Kesehatan',
             'npwp' => 'NPWP',
             'ijazah' => 'Ijazah',
+            'sertifikat' => 'Sertifikat',
+            'lainnya' => 'Lainnya',
         ];
 
         foreach ($documentTypes as $key => $type) {
