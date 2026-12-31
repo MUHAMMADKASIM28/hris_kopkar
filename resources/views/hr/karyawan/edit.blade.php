@@ -212,7 +212,7 @@
                 </h2>
                 <p class="mb-4 text-sm text-slate-500">Dokumen aktif ditampilkan di bawah. Pilih file baru untuk mengganti dokumen yang sudah ada; dokumen lama akan digantikan setelah file baru berhasil disimpan.</p>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah'] as $key => $label)
+                    @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah', 'sertifikat' => 'Sertifikat', 'lainnya' => 'Lainnya'] as $key => $label)
                         @php $currentDocument = $documents->firstWhere('jenis_dokumen', $label); @endphp
                         <div class="rounded-lg border border-slate-200 p-4">
                             <div class="mb-2 flex items-center justify-between gap-2">
