@@ -429,7 +429,8 @@ function toggleDokumenBaru() {
             'sec-identitas',
             'sec-legalitas',
             'sec-kepegawaian',
-            'sec-dokumen'
+            'sec-dokumen',
+            'sec-dokumen-kepegawaian'
         ].map(id => document.getElementById(id)).filter(Boolean);
 
         if (!sections.length) return;
