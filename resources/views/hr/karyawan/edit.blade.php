@@ -9,7 +9,9 @@
     <div class="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm border border-slate-200 w-full mb-4">
         <h1 class="font-['Plus_Jakarta_Sans'] text-xl text-slate-900 font-bold">Edit Pegawai: <span class="text-[#0b5e35]">{{ $karyawan->nama_lengkap }}</span></h1>
         <a href="{{ route('hr.karyawan.index') }}" class="px-4 py-2 rounded-md bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors text-sm">Kembali</a>
-    </div>\n<form id="form-karyawan" action="{{ route('hr.karyawan.update', $karyawan->id) }}" method="POST" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
+    </div>
+
+    <form id="form-karyawan" action="{{ route('hr.karyawan.update', $karyawan->id) }}" method="POST" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
         @csrf
         @method('PUT')
 
