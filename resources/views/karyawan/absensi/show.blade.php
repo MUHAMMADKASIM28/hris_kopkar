@@ -21,6 +21,24 @@
 
     <p class="text-sm font-semibold text-slate-500">{{ $absensi->tanggal->translatedFormat('l, d F Y') }}</p>
 
+    @if($pengajuanHariIni)
+        <div class="rounded-xl border {{ $pengajuanHariIni->jenis === 'sakit' ? 'border-red-200 bg-red-50' : 'border-blue-200 bg-blue-50' }} p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider {{ $pengajuanHariIni->jenis === 'sakit' ? 'text-red-700' : 'text-blue-700' }}">Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }}</p>
+                    <p class="mt-1 text-sm font-semibold text-slate-800">Disetujui untuk tanggal {{ $pengajuanHariIni->tanggal_mulai->translatedFormat('d M Y') }}{{ $pengajuanHariIni->tanggal_selesai->ne($pengajuanHariIni->tanggal_mulai) ? ' – ' . $pengajuanHariIni->tanggal_selesai->translatedFormat('d M Y') : '' }}</p>
+                </div>
+                <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">Disetujui</span>
+            </div>
+            @if($pengajuanHariIni->alasan)
+                <p class="mt-3 text-xs leading-relaxed text-slate-700"><span class="font-semibold">Alasan:</span> {{ $pengajuanHariIni->alasan }}</p>
+            @endif
+            @if($pengajuanHariIni->catatan_hr)
+                <p class="mt-1 text-xs leading-relaxed text-slate-700"><span class="font-semibold">Catatan HR:</span> {{ $pengajuanHariIni->catatan_hr }}</p>
+            @endif
+        </div>
+    @endif
+
     {{-- 3 KOLOM SEJAJAR --}}
     <div class="grid grid-cols-1 lg:grid-cols-10 gap-4">
 
@@ -253,17 +271,23 @@
                     </div>
                 </div>
             @else
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden h-full flex flex-col opacity-60">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden h-full flex flex-col">
                     <div class="px-4 py-3 border-b border-slate-200 bg-slate-50">
-                        <h3 class="font-bold text-slate-500 text-sm flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-slate-400 text-[18px]">logout</span>
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <span class="material-symbols-outlined {{ $pengajuanHariIni ? ($pengajuanHariIni->jenis === 'sakit' ? 'text-red-500' : 'text-blue-500') : 'text-slate-400' }} text-[18px]">logout</span>
                             Absen Pulang
                         </h3>
                     </div>
                     <div class="flex-1 flex items-center justify-center p-6">
                         <div class="text-center">
-                            <span class="material-symbols-outlined text-4xl text-slate-300">event_busy</span>
-                            <p class="mt-2 text-sm font-medium text-slate-400">Belum absen pulang</p>
+                            @if($pengajuanHariIni)
+                                <span class="material-symbols-outlined text-4xl {{ $pengajuanHariIni->jenis === 'sakit' ? 'text-red-400' : 'text-blue-400' }}">event_busy</span>
+                                <p class="mt-2 text-lg font-bold {{ $pengajuanHariIni->jenis === 'sakit' ? 'text-red-700' : 'text-blue-700' }}">{{ ucfirst($pengajuanHariIni->jenis) }}</p>
+                                <p class="mt-1 text-xs font-medium text-slate-500">Status pulang mengikuti pengajuan yang disetujui.</p>
+                            @else
+                                <span class="material-symbols-outlined text-4xl text-slate-300">event_busy</span>
+                                <p class="mt-2 text-sm font-medium text-slate-400">Belum absen pulang</p>
+                            @endif
                         </div>
                     </div>
                 </div>
