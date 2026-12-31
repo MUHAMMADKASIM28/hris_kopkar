@@ -56,7 +56,22 @@ class PengajuanController extends Controller
             });
         }
 
-        $pengajuans = $query->orderBy('created_at', 'desc')
+        $sortColumns = [
+            'jenis' => 'jenis',
+            'tanggal_mulai' => 'tanggal_mulai',
+            'tanggal_selesai' => 'tanggal_selesai',
+            'status' => 'status',
+            'diajukan' => 'created_at',
+        ];
+        $sort = (string) $request->get('sort', 'diajukan');
+        $direction = strtolower((string) $request->get('direction', 'desc')) === 'asc' ? 'asc' : 'desc';
+        if (!array_key_exists($sort, $sortColumns)) {
+            $sort = 'diajukan';
+        }
+
+        $pengajuans = $query
+            ->orderBy($sortColumns[$sort], $direction)
+            ->orderBy('created_at', 'desc')
             ->paginate(15)
             ->withQueryString();
 
@@ -73,7 +88,7 @@ class PengajuanController extends Controller
 
         return view('hr.pengajuan.index', compact(
             'pengajuans', 'statistik', 'startDate', 'endDate', 'tanggalMulaiObj', 'tanggalAkhirObj',
-            'filterStatus', 'filterJenis', 'search'
+            'filterStatus', 'filterJenis', 'search', 'sort', 'direction'
         ));
     }
 
