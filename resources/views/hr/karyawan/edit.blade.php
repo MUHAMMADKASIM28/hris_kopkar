@@ -230,29 +230,29 @@
                 <p class="mb-4 text-xs text-slate-500">Dokumen tersimpan bisa dilihat atau diganti. Tambahkan jenis dokumen lain melalui dropdown.</p>
 
                 @if ($dokumenPribadiAktif->isNotEmpty())
-                    <div class="mb-4 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+                    <div class="mb-3 grid grid-cols-1 gap-2 lg:grid-cols-2">
                         @foreach ($dokumenPribadiAktif as $dokumenSaatIni)
                             @php
                                 $inputDokumen = $jenisDokumenPribadi[$dokumenSaatIni->jenis_dokumen]['input'] ?? null;
                                 $labelDokumen = $jenisDokumenPribadi[$dokumenSaatIni->jenis_dokumen]['label'] ?? $dokumenSaatIni->jenis_dokumen;
                             @endphp
                             @if ($inputDokumen)
-                                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                                    <div class="mb-2 flex items-center justify-between gap-2">
+                                <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                                    <div class="mb-1.5 flex items-center justify-between gap-2">
                                         <div class="min-w-0">
-                                            <h3 class="text-sm font-bold text-slate-800">{{ $labelDokumen }}</h3>
+                                            <h3 class="text-xs font-bold text-slate-800">{{ $labelDokumen }}</h3>
                                             <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                                                 <span class="material-symbols-outlined text-sm">check_circle</span> Sudah tersimpan
                                             </span>
-                                            <p class="mt-0.5 truncate text-[11px] text-slate-500">{{ $dokumenSaatIni->file_name }}</p>
+                                            <p class="truncate text-[10px] text-slate-500">{{ $dokumenSaatIni->file_name }}</p>
                                         </div>
-                                        <a href="{{ route('files.legal', [$dokumenSaatIni->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-200 px-2 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50">
-                                            <span class="material-symbols-outlined text-base">visibility</span> Lihat
+                                        <a href="{{ route('files.legal', [$dokumenSaatIni->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-200 px-2 py-1 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50">
+                                            <span class="material-symbols-outlined text-sm">visibility</span> Lihat
                                         </a>
                                     </div>
-                                    <label for="dokumen-tersimpan-{{ $dokumenSaatIni->id }}" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Ganti file {{ $labelDokumen }}</label>
-                                    <input id="dokumen-tersimpan-{{ $dokumenSaatIni->id }}" type="file" name="dokumen[{{ $inputDokumen }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
-                                    <p class="mt-1 text-[10px] text-slate-500">Kosongkan jika tidak ingin mengubah file. PDF/JPG/PNG, maksimal 5 MB.</p>
+                                    <label for="dokumen-tersimpan-{{ $dokumenSaatIni->id }}" class="mb-1 block text-[10px] font-semibold text-slate-700">Ganti file</label>
+                                    <input id="dokumen-tersimpan-{{ $dokumenSaatIni->id }}" type="file" name="dokumen[{{ $inputDokumen }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-emerald-50 file:px-2 file:py-1 file:text-[10px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                                    <p class="mt-0.5 text-[9px] text-slate-500">Biarkan kosong jika tidak diganti. PDF/JPG/PNG, maks. 5 MB.</p>
                                 </div>
                             @endif
                         @endforeach
