@@ -149,7 +149,7 @@ class LegalDocumentController extends Controller
         set_time_limit(120);
         $document = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->findOrFail($documentId);
         abort_unless($document->status === 'Aktif', 422, 'Dokumen ini sudah tidak aktif.');
-        abort_unless($isHr || $document->kategori === 'Pribadi', 403);
+        abort_unless($isHr || ($document->kategori === 'Pribadi' && in_array($document->jenis_dokumen, self::PERSONAL_TYPES, true)), 403);
 
         $data = $request->validate([
             'nomor_dokumen' => ['nullable', 'string', 'max:100'],
@@ -225,7 +225,7 @@ class LegalDocumentController extends Controller
     {
         $document = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)->findOrFail($documentId);
         abort_unless($document->status === 'Aktif', 422, 'Dokumen ini sudah tidak aktif.');
-        abort_unless($isHr || $document->kategori === 'Pribadi', 403);
+        abort_unless($isHr || ($document->kategori === 'Pribadi' && in_array($document->jenis_dokumen, self::PERSONAL_TYPES, true)), 403);
 
         $path = $document->file_path;
         if ($path) {
