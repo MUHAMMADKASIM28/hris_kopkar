@@ -87,7 +87,7 @@
                     <div class="flex flex-col h-full">
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Alasan Pengajuan <span class="text-red-500">*</span></label>
                         <textarea name="alasan" required minlength="10" maxlength="1000"
-                            class="w-full h-[220px] min-h-[220px] px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
+                            class="w-full h-[260px] min-h-[260px] shrink-0 box-border px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none font-medium text-slate-800 text-sm leading-relaxed"
                             placeholder="Jelaskan alasan pengajuan Anda secara detail (min. 10 karakter)...">{{ old('alasan') }}</textarea>
                         @error('alasan')<p class="text-red-500 text-[10px] mt-1 font-medium">{{ $message }}</p>@enderror
                     </div>
@@ -103,7 +103,7 @@
                             class="w-full h-10 px-2 pt-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-[11px] text-slate-700 bg-white file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-[#0b5e35] file:text-white file:font-bold file:text-[10px] hover:file:bg-[#063826] cursor-pointer shrink-0">
                         
                         {{-- Kotak Preview (Mengisi sisa ruang) --}}
-                        <div id="preview-container" class="mt-2 h-[168px] w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
+                        <div id="preview-container" class="mt-2 h-[196px] min-h-[196px] shrink-0 box-border w-full border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 flex flex-col items-center justify-center overflow-hidden relative">
                             {{-- Default Placeholder --}}
                             <div class="text-slate-400 text-center flex flex-col items-center gap-1 p-4">
                                 <span class="material-symbols-outlined text-4xl">upload_file</span>
