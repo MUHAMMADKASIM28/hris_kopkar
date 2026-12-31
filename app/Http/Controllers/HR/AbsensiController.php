@@ -226,7 +226,9 @@ class AbsensiController extends Controller
                 ->get();
 
             $hadir             = $absensis->whereNotNull('jam_masuk')->count();
-            $masukTanpaPulang  = $absensis->whereNotNull('jam_masuk')->whereNull('jam_pulang')->count();
+            $masukTanpaPulang  = $absensis->filter(fn ($absensi) =>
+                $absensi->jam_masuk && !$absensi->jam_pulang && $absensi->status_pulang_laporan === '-'
+            )->count();
             $pulangTanpaMasuk  = $absensis->whereNull('jam_masuk')->whereNotNull('jam_pulang')->count();
 
             $pengajuans = Pengajuan::where('karyawan_id', $k->id)
