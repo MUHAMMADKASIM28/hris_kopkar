@@ -98,11 +98,6 @@
                     @else Belum dipilih @endif
                 </p>
                 <p class="mt-1 text-xs text-slate-500">{{ $shiftHariIni?->nama_shift ?? 'Shift ditentukan saat check-in' }}</p>
-                <a href="{{ route('karyawan.absen.riwayat') }}" class="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
-                    <span class="material-symbols-outlined text-base">history</span>
-                    Riwayat Absensi
-                    <span class="material-symbols-outlined text-base">arrow_forward</span>
-                </a>
             </div>
             <div class="order-2 px-5 py-5 sm:order-3 sm:px-6">
                 <p class="text-xs font-medium text-slate-500">Jam pulang</p>
