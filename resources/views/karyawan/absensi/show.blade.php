@@ -63,8 +63,8 @@
                     </div>
                     <div>
                         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</div>
-                        <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $pengajuanHariIni ? ($pengajuanHariIni->jenis === 'sakit' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-700 border-blue-200') : 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $pengajuanHariIni ? ($pengajuanHariIni->jenis === 'sakit' ? 'bg-red-500' : 'bg-blue-500') : 'bg-emerald-500' }}"></span>
                             {{ $pengajuanHariIni ? ucfirst($pengajuanHariIni->jenis) : ($absensi->status ?? '-') }}
                         </span>
                     </div>
