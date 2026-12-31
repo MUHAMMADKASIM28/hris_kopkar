@@ -67,15 +67,6 @@
                     @elseif($sedangIzin) Sedang {{ ucfirst($pengajuanHariIni->jenis) }}
                     @else Belum check-in @endif
                 </h2>
-                @if($sedangIzin && $sudahMasuk)
-                    <p class="mt-1 text-xs font-medium text-amber-700">
-                        Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} disetujui untuk hari ini. Catatan check-in Anda tetap tercatat.
-                    </p>
-                @elseif($sedangIzin)
-                    <p class="mt-1 text-xs font-medium text-emerald-700">
-                        Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} disetujui. Anda tidak perlu melakukan absensi hari ini.
-                    </p>
-                @endif
             </div>
             <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
                 @if(!$sedangIzin && !$sudahMasuk)
@@ -111,7 +102,7 @@
             <div class="order-2 px-5 py-5 sm:order-3 sm:px-6">
                 <p class="text-xs font-medium text-slate-500">Jam pulang</p>
                 <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ $sudahPulang ? $formatJam($absenHariIni->jam_pulang) : '—:—' }}</p>
-                <p class="mt-1 text-xs text-slate-500">{{ $sudahPulang ? 'Check-out tercatat' : 'Belum check-out' }}</p>
+                <p class="mt-1 text-xs font-medium {{ !$sudahPulang && $sedangIzin ? 'text-amber-700' : 'text-slate-500' }}">{{ $sudahPulang ? 'Check-out tercatat' : ($sedangIzin ? ucfirst($pengajuanHariIni->jenis) : 'Belum check-out') }}</p>
             </div>
         </div>
 
