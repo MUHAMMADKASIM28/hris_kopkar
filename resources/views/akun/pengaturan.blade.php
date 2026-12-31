@@ -13,7 +13,7 @@
             <form method="POST" action="{{ route('akun.email.update') }}" class="flex flex-1 flex-col p-4 sm:p-5">
                 @csrf
                 @method('PUT')
-                <div class="flex-1 space-y-4">
+                <div class="flex-1 space-y-4 pb-5">
                     <div>
                         <label for="email" class="mb-1.5 block min-h-[18px] text-xs font-semibold text-slate-600">Email baru</label>
                         <input id="email" name="email" type="email" required autocomplete="email" value="{{ old('email',auth()->user()->email) }}" class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10">
