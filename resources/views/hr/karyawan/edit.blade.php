@@ -6,12 +6,12 @@
 
 @section('content')
 <div class="w-full pb-10">
-    <div class="flex items-center justify-between bg-white p-4 rounded-lg shadow-sm border border-slate-200 w-full mb-4">
+    <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between w-full mb-4">
         <h1 class="font-['Plus_Jakarta_Sans'] text-xl text-slate-900 font-bold">Edit Pegawai: <span class="text-[#0b5e35]">{{ $karyawan->nama_lengkap }}</span></h1>
-        <a href="{{ route('hr.karyawan.index') }}" class="px-4 py-2 rounded-md bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors text-sm">Kembali</a>
+        <a href="{{ route('hr.karyawan.index') }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:w-auto"><span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali</a>
     </div>
 
-    <form id="form-karyawan" action="{{ route('hr.karyawan.update', $karyawan->id) }}" method="POST" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
+    <form id="form-karyawan" action="{{ route('hr.karyawan.update', $karyawan->id) }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-lg shadow-sm border border-slate-200 w-full">
         @csrf
         @method('PUT')
 
@@ -24,6 +24,9 @@
             </button>
             <button type="button" onclick="scrollToSection('sec-kepegawaian', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">corporate_fare</span> Data Kepegawaian
+            </button>
+            <button type="button" onclick="scrollToSection('sec-dokumen', this)" class="tab-btn px-6 py-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">folder</span> Dokumen
             </button>
         </div>
 
@@ -202,6 +205,30 @@
                 </div>
             </div>
         </div>
+
+            <div id="sec-dokumen" class="w-full scroll-mt-32">
+                <h2 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2 mb-5 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Pribadi
+                </h2>
+                <p class="mb-4 text-sm text-slate-500">Dokumen aktif ditampilkan di bawah. Pilih file baru untuk mengganti dokumen yang sudah ada; dokumen lama akan digantikan setelah file baru berhasil disimpan.</p>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach(['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'bpjs_tk' => 'BPJS Ketenagakerjaan', 'bpjs_kesehatan' => 'BPJS Kesehatan', 'npwp' => 'NPWP', 'ijazah' => 'Ijazah'] as $key => $label)
+                        @php $currentDocument = $documents->firstWhere('jenis_dokumen', $label); @endphp
+                        <div class="rounded-lg border border-slate-200 p-4">
+                            <div class="mb-2 flex items-center justify-between gap-2">
+                                <label for="dokumen_{{ $key }}" class="text-sm font-semibold text-slate-700">{{ $label }}</label>
+                                @if($currentDocument)
+                                    <a href="{{ route('files.legal', [$currentDocument->id, 'preview']) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">Lihat file</a>
+                                @else
+                                    <span class="text-[11px] text-slate-400">Belum ada</span>
+                                @endif
+                            </div>
+                            <input id="dokumen_{{ $key }}" type="file" name="dokumen[{{ $key }}]" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                            <p class="mt-2 text-[11px] text-slate-400">Kosongkan jika tidak ingin mengganti. PDF/JPG/PNG, maksimal 5 MB.</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
 
         <div class="px-6 py-5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 w-full mt-4 rounded-b-lg">
             <a href="{{ route('hr.karyawan.index') }}" class="px-6 py-2.5 rounded-md bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 text-sm">Batal</a>
