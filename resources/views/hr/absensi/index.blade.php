@@ -180,15 +180,22 @@
       <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
         <table class="ui-data-table w-full text-sm text-left">
           <thead>
-            <tr class="bg-[#0b5e35] text-white text-[11px] uppercase tracking-wider border-b border-[#0b5e35]">
-              <th class="py-3.5 px-4 font-bold">Tanggal</th>
-              <th class="py-3.5 px-4 font-bold">Karyawan</th>
-              <th class="py-3.5 px-4 font-bold">Unit</th>
-              <th class="py-3.5 px-4 font-bold">Jabatan</th>
-              <th class="py-3.5 px-4 font-bold">Shift</th>
-              <th class="py-3.5 px-4 font-bold">Masuk</th>
-              <th class="py-3.5 px-4 font-bold">Pulang</th>
-              <th class="py-3.5 px-4 text-center font-bold">Aksi</th>
+            <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] uppercase tracking-wider text-slate-500">
+              @foreach(['tanggal' => 'Tanggal', 'jam_masuk' => 'Masuk', 'jam_pulang' => 'Pulang', 'status_masuk' => 'Status Masuk'] as $column => $label)
+                <th class="h-11 px-4 text-left font-semibold whitespace-nowrap">
+                  <a href="{{ route('hr.absensi.index', array_merge(request()->except('page'), ['sort' => $column, 'direction' => ($sort ?? 'tanggal') === $column && ($direction ?? 'desc') === 'asc' ? 'desc' : 'asc'])) }}" class="inline-flex items-center gap-1 hover:text-[#0b5e35]">
+                    {{ $label }}
+                    <span class="material-symbols-outlined text-[14px]">{{ ($sort ?? 'tanggal') === $column ? (($direction ?? 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                  </a>
+                </th>
+                @if($column === 'tanggal')
+                  <th class="h-11 px-4 text-left font-semibold">Karyawan</th>
+                  <th class="h-11 px-4 text-left font-semibold">Unit</th>
+                  <th class="h-11 px-4 text-left font-semibold">Jabatan</th>
+                  <th class="h-11 px-4 text-left font-semibold">Shift</th>
+                @endif
+              @endforeach
+              <th class="h-11 px-4 text-center font-semibold">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -307,8 +314,9 @@
           </tbody>
         </table>
       </div>
-      <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-        {{ $absensis->links() }}
+      <div class="px-5 py-4 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs font-medium text-slate-500">Menampilkan <span class="font-bold text-slate-800">{{ $absensis->firstItem() ?? 0 }}–{{ $absensis->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $absensis->total() }}</span> data</div>
+        <div>{{ $absensis->links() }}</div>
       </div>
     @endif
   </div>
