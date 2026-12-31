@@ -40,7 +40,13 @@ class PengajuanController extends Controller
             $query->where('status', $filterStatus);
         }
 
-        $pengajuans = $query->orderBy('created_at', 'desc')
+        $sortColumns = ['jenis' => 'jenis', 'durasi' => 'tanggal_mulai', 'tanggal_mulai' => 'tanggal_mulai', 'tanggal_selesai' => 'tanggal_selesai', 'status' => 'status'];
+        $sort = $request->get('sort', 'tanggal_mulai');
+        $direction = strtolower((string) $request->get('direction', 'desc')) === 'asc' ? 'asc' : 'desc';
+        if (!array_key_exists($sort, $sortColumns)) $sort = 'tanggal_mulai';
+
+        $pengajuans = $query->orderBy($sortColumns[$sort], $direction)
+            ->orderBy('created_at', 'desc')
             ->paginate(10)
             ->withQueryString();
 

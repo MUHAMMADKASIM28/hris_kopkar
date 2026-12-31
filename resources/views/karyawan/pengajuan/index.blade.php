@@ -95,11 +95,36 @@
                 <table class="ui-data-table w-full min-w-[780px] text-sm text-left">
                     <thead class="[&_tr]:border-b">
                         <tr class="border-b border-slate-200 bg-slate-50/50">
-                            <th class="h-11 px-4 text-left font-medium text-slate-500">Jenis Pengajuan</th>
-                            <th class="h-11 px-4 text-left font-medium text-slate-500">Periode</th>
-                            <th class="h-11 px-4 text-left font-medium text-slate-500">Durasi</th>
-                            <th class="h-11 px-4 text-left font-medium text-slate-500">Tanggal Diajukan</th>
-                            <th class="h-11 px-4 text-left font-medium text-slate-500">Status</th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">
+                                <a href="{{ request()->fullUrlWithQuery(['sort' => 'jenis', 'direction' => request('sort') === 'jenis' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800 transition-colors">
+                                    Jenis Pengajuan
+                                    <span class="material-symbols-outlined text-[15px] {{ request('sort', 'tanggal_mulai') === 'jenis' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort', 'tanggal_mulai') === 'jenis' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                                </a>
+                            </th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">
+                                <a href="{{ request()->fullUrlWithQuery(['sort' => 'durasi', 'direction' => request('sort') === 'durasi' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800 transition-colors">
+                                    Durasi
+                                    <span class="material-symbols-outlined text-[15px] {{ request('sort', 'tanggal_mulai') === 'durasi' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort', 'tanggal_mulai') === 'durasi' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                                </a>
+                            </th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">
+                                <a href="{{ request()->fullUrlWithQuery(['sort' => 'tanggal_mulai', 'direction' => request('sort') === 'tanggal_mulai' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800 transition-colors">
+                                    Tanggal Mulai
+                                    <span class="material-symbols-outlined text-[15px] {{ request('sort', 'tanggal_mulai') === 'tanggal_mulai' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort', 'tanggal_mulai') === 'tanggal_mulai' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                                </a>
+                            </th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">
+                                <a href="{{ request()->fullUrlWithQuery(['sort' => 'tanggal_selesai', 'direction' => request('sort') === 'tanggal_selesai' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800 transition-colors">
+                                    Tanggal Selesai
+                                    <span class="material-symbols-outlined text-[15px] {{ request('sort', 'tanggal_mulai') === 'tanggal_selesai' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort', 'tanggal_mulai') === 'tanggal_selesai' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                                </a>
+                            </th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">
+                                <a href="{{ request()->fullUrlWithQuery(['sort' => 'status', 'direction' => request('sort') === 'status' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800 transition-colors">
+                                    Status
+                                    <span class="material-symbols-outlined text-[15px] {{ request('sort', 'tanggal_mulai') === 'status' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort', 'tanggal_mulai') === 'status' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                                </a>
+                            </th>
                             <th class="h-11 px-4 text-center font-medium text-slate-500">Aksi</th>
                         </tr>
                     </thead>
@@ -113,14 +138,9 @@
                                         <span class="font-semibold text-slate-800">{{ $badgeJenis['label'] }}</span>
                                     </div>
                                 </td>
-                                <td class="p-4 text-slate-700 font-medium">
-                                    {{ $p->tanggal_mulai->translatedFormat('d M Y') }}
-                                    @if(!$p->tanggal_mulai->equalTo($p->tanggal_selesai))
-                                        <span class="text-slate-400 mx-1">—</span>{{ $p->tanggal_selesai->translatedFormat('d M Y') }}
-                                    @endif
-                                </td>
-                                <td class="p-4 text-slate-600">{{ $p->durasi_hari }} hari</td>
-                                <td class="px-4 py-3 text-slate-600">{{ $p->created_at->translatedFormat('d M Y, H:i') }}</td>
+                                <td class="p-4 text-slate-600 font-medium">{{ $p->durasi_hari }} hari</td>
+                                <td class="p-4 text-slate-700 font-medium">{{ $p->tanggal_mulai->translatedFormat('d M Y') }}</td>
+                                <td class="p-4 text-slate-700 font-medium">{{ $p->tanggal_selesai->translatedFormat('d M Y') }}</td>
                                 <td class="p-4"><span class="inline-flex px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold rounded-full border {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span></td>
                                 <td class="p-4">
                                     <div class="flex items-center justify-center gap-3 whitespace-nowrap">
@@ -140,8 +160,9 @@
                     </tbody>
                 </table>
             </div>
-            <div class="p-4 border-t border-slate-200 bg-slate-50/50">
-                {{ $pengajuans->links() }}
+            <div class="px-5 py-4 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p class="text-xs text-slate-500 font-medium">Menampilkan <span class="font-bold text-slate-800">{{ $pengajuans->firstItem() ?? 0 }}</span>–<span class="font-bold text-slate-800">{{ $pengajuans->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $pengajuans->total() }}</span> data</p>
+                <div>{{ $pengajuans->onEachSide(1)->links() }}</div>
             </div>
         @endif
     </div>
