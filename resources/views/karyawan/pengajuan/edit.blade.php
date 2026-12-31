@@ -135,7 +135,7 @@
 
         {{-- FOOTER: Tombol Aksi --}}
         <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 shrink-0">
-            <a href="{{ route('karyawan.pengajuan.index') }}" class="w-full sm:w-auto px-5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[12px] hover:bg-slate-100 transition-colors">
+            <a href="{{ route('karyawan.pengajuan.index') }}" class="inline-flex min-h-10 w-full sm:w-auto items-center justify-center text-center px-5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[12px] leading-none hover:bg-slate-100 transition-colors">
                 Batal
             </a>
             <button type="submit" class="w-full sm:w-auto justify-center px-6 py-2 rounded-lg bg-[#0b5e35] hover:bg-[#063826] text-white font-bold text-[12px] shadow-sm transition-colors flex items-center gap-1.5">
