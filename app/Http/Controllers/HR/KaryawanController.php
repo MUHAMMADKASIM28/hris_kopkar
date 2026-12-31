@@ -52,6 +52,8 @@ class KaryawanController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'dokumen' => ['sometimes', 'array'],
             'dokumen.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'dokumen_kepegawaian' => ['sometimes', 'array'],
+            'dokumen_kepegawaian.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'nik' => 'required|string|unique:karyawans,nik',
             'nik_ktp' => 'required|string|unique:karyawans,nik_ktp',
             'nama_lengkap' => 'required|string|max:255',
@@ -141,6 +143,7 @@ class KaryawanController extends Controller
             });
 
             $this->savePersonalDocuments($request, $karyawan);
+            $this->saveEmploymentDocuments($request, $karyawan);
 
             return redirect()->route('hr.karyawan.index')
                 ->with('success', 'Data Karyawan dan Akun Login berhasil dibuat!');
@@ -409,6 +412,71 @@ class KaryawanController extends Controller
                     try {
                         B2FilePurger::deleteIfPresent($oldDocument->file_path);
                     } catch (\Throwable $exception) {
+                        report($exception);
+                    }
+                }
+            }
+        }
+    }
+
+
+    private function saveEmploymentDocuments(Request $request, Karyawan $karyawan): void
+    {
+        $documentTypes = [
+            'kontrak_kerja' => 'Kontrak Kerja',
+            'perjanjian_kerja' => 'Perjanjian Kerja',
+            'sk_pengangkatan' => 'SK Pengangkatan',
+            'surat_mutasi' => 'Surat Mutasi',
+            'surat_peringatan' => 'Surat Peringatan',
+            'lainnya' => 'Dokumen Kepegawaian Lainnya',
+        ];
+
+        foreach ($documentTypes as $key => $type) {
+            if (!$request->hasFile("dokumen_kepegawaian.{$key}")) {
+                continue;
+            }
+
+            $file = $request->file("dokumen_kepegawaian.{$key}");
+            $directory = 'legal/' . $karyawan->id;
+            $storedName = Str::uuid() . '.' . strtolower($file->getClientOriginalExtension());
+            $path = $directory . '/' . $storedName;
+            Storage::disk('b2')->putFileAs($directory, $file, $storedName, ['visibility' => 'private']);
+
+            try {
+                $oldDocuments = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)
+                    ->where('kategori', 'Kepegawaian')
+                    ->where('jenis_dokumen', $type)
+                    ->where('status', 'Aktif')
+                    ->get();
+
+                DB::transaction(function () use ($oldDocuments, $karyawan, $type, $file, $path, $request) {
+                    foreach ($oldDocuments as $oldDocument) {
+                        $oldDocument->update(['status' => 'Digantikan']);
+                    }
+
+                    LegalKetenagakerjaan::create([
+                        'kategori' => 'Kepegawaian',
+                        'jenis_dokumen' => $type,
+                        'karyawan_id' => $karyawan->id,
+                        'jabatan' => $karyawan->posisi->nama_posisi ?? null,
+                        'status' => 'Aktif',
+                        'file_path' => $path,
+                        'file_name' => $file->getClientOriginalName(),
+                        'file_size' => $file->getSize(),
+                        'file_mime' => $file->getMimeType(),
+                        'uploaded_by' => $request->user()->id,
+                    ]);
+                });
+            } catch (\\Throwable $exception) {
+                Storage::disk('b2')->delete($path);
+                throw $exception;
+            }
+
+            foreach ($oldDocuments as $oldDocument) {
+                if ($oldDocument->file_path && str_starts_with($oldDocument->file_path, 'legal/' . $karyawan->id . '/')) {
+                    try {
+                        B2FilePurger::deleteIfPresent($oldDocument->file_path);
+                    } catch (\\Throwable $exception) {
                         report($exception);
                     }
                 }
