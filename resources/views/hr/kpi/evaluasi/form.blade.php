@@ -51,11 +51,11 @@
           <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
               <table class="ui-data-table w-full text-sm text-left">
                   <thead>
-                      <tr class="bg-[#0b5e35] text-white text-[11px] uppercase tracking-wider border-b border-[#0b5e35]">
-                          <th class="py-3.5 px-4 font-bold w-1/2">Indikator KPI & Target</th>
-                          <th class="py-3.5 px-4 font-bold text-center w-16">Bobot</th>
-                          <th class="py-3.5 px-4 font-bold text-center w-32">Realisasi (0-100)</th>
-                          <th class="py-3.5 px-4 font-bold text-center w-24">Skor Akhir</th>
+                      <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] uppercase tracking-wider text-slate-500">
+                          <th class="h-11 px-4 font-semibold w-1/2">Indikator KPI & Target</th>
+                          <th class="h-11 px-4 font-semibold text-center w-16">Bobot</th>
+                          <th class="h-11 px-4 font-semibold text-center w-32">Realisasi (0-100)</th>
+                          <th class="h-11 px-4 font-semibold text-center w-24">Skor Akhir</th>
                       </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100" id="kpi-table-body">
