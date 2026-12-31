@@ -71,8 +71,8 @@
     </div>
 
     {{-- Daftar Pengajuan --}}
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+    <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
             <div>
                 <h2 class="text-sm font-bold text-slate-800">Daftar Pengajuan</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Riwayat izin, sakit, dan cuti Anda.</p>
@@ -90,40 +90,41 @@
                 </div>
             </div>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[680px] text-left">
-                    <thead class="bg-slate-50 border-b border-slate-200">
-                        <tr class="text-[10px] uppercase tracking-wider text-slate-500">
-                            <th class="px-4 py-3 font-bold">Jenis Pengajuan</th>
-                            <th class="px-4 py-3 font-bold">Periode</th>
-                            <th class="px-4 py-3 font-bold">Durasi</th>
-                            <th class="px-4 py-3 font-bold">Tanggal Diajukan</th>
-                            <th class="px-4 py-3 font-bold">Status</th>
-                            <th class="px-4 py-3 text-right font-bold">Detail</th>
+            <p class="ui-table-hint px-3 pt-3 sm:hidden"><span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span> Geser tabel ke samping untuk melihat semua kolom</p>
+            <div class="ui-table-scroll overflow-x-auto" role="region" aria-label="Tabel riwayat pengajuan. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
+                <table class="ui-data-table w-full min-w-[680px] text-sm text-left">
+                    <thead class="[&_tr]:border-b">
+                        <tr class="border-b border-slate-200 bg-slate-50/50">
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">Jenis Pengajuan</th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">Periode</th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">Durasi</th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">Tanggal Diajukan</th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">Status</th>
+                            <th class="h-11 px-4 text-center font-medium text-slate-500">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach($pengajuans as $p)
                             @php($badgeJenis = $p->badge_jenis)
                             @php($badgeStatus = $p->badge_status)
-                            <tr class="text-sm hover:bg-slate-50/80 transition-colors">
-                                <td class="px-4 py-3">
+                            <tr class="border-b border-slate-200 hover:bg-slate-50 transition-colors">
+                                <td class="p-4">
                                     <div class="flex items-center gap-2.5">
                                         <span class="material-symbols-outlined text-lg text-slate-500">{{ $p->jenis === 'izin' ? 'event_available' : ($p->jenis === 'sakit' ? 'sick' : 'beach_access') }}</span>
                                         <span class="font-semibold text-slate-800">{{ $badgeJenis['label'] }}</span>
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-slate-700 font-medium">
+                                <td class="p-4 text-slate-700 font-medium">
                                     {{ $p->tanggal_mulai->translatedFormat('d M Y') }}
                                     @if(!$p->tanggal_mulai->equalTo($p->tanggal_selesai))
                                         <span class="text-slate-400 mx-1">—</span>{{ $p->tanggal_selesai->translatedFormat('d M Y') }}
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">{{ $p->durasi_hari }} hari</td>
+                                <td class="p-4 text-slate-600">{{ $p->durasi_hari }} hari</td>
                                 <td class="px-4 py-3 text-slate-600">{{ $p->created_at->translatedFormat('d M Y, H:i') }}</td>
-                                <td class="px-4 py-3"><span class="inline-flex px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold rounded-full border {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span></td>
-                                <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('karyawan.pengajuan.show', $p->id) }}" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-[#0b5e35] transition">
+                                <td class="p-4"><span class="inline-flex px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold rounded-full border {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span></td>
+                                <td class="p-4 text-center">
+                                    <a href="{{ route('karyawan.pengajuan.show', $p->id) }}" class="text-blue-600 hover:text-blue-800 font-medium hover:underline transition-colors text-sm">
                                         Lihat detail <span class="material-symbols-outlined text-sm">chevron_right</span>
                                     </a>
                                 </td>
@@ -132,7 +133,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+            <div class="p-4 border-t border-slate-200 bg-slate-50/50">
                 {{ $pengajuans->links() }}
             </div>
         @endif
