@@ -6,6 +6,12 @@
 
 @section('content')
 <div class="w-full pb-10">
+    @php
+        $documentKtp = $documents->firstWhere('jenis_dokumen', 'KTP');
+        $documentIjazah = $documents->firstWhere('jenis_dokumen', 'Ijazah');
+        $documentBpjsTk = $documents->firstWhere('jenis_dokumen', 'BPJS Ketenagakerjaan');
+        $documentBpjsKesehatan = $documents->firstWhere('jenis_dokumen', 'BPJS Kesehatan');
+    @endphp
 
     {{-- ========================================================= --}}
     {{-- HEADER + PROFIL (COMPACT)                                 --}}
@@ -138,7 +144,13 @@
             <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 flex-1">
                 <div>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">NOMOR INDUK KEPENDUDUKAN</p>
-                    <p class="text-sm font-semibold text-slate-800 font-mono">{{ $karyawan->nik_ktp ?? '-' }}</p>
+                    <p class="text-sm font-semibold font-mono">
+                        @if($documentKtp && $karyawan->nik_ktp)
+                            <a href="{{ route('files.legal', [$documentKtp->id, 'preview']) }}" target="_blank" rel="noopener" class="text-emerald-700 hover:text-emerald-900 hover:underline">{{ $karyawan->nik_ktp }} <span class="material-symbols-outlined align-middle text-sm">open_in_new</span></a>
+                        @else
+                            <span class="text-slate-800">{{ $karyawan->nik_ktp ?? '-' }}</span>
+                        @endif
+                    </p>
                 </div>
                 <div>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Jenis Kelamin</p>
@@ -167,7 +179,11 @@
                 <div>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Pendidikan Terakhir</p>
                     <p class="text-sm font-semibold text-slate-800">
-                        {{ $karyawan->jenjang_pendidikan ?? '-' }} @if($karyawan->jurusan) - {{ $karyawan->jurusan }} @endif
+                        @if($documentIjazah && $karyawan->jenjang_pendidikan)
+                            <a href="{{ route('files.legal', [$documentIjazah->id, 'preview']) }}" target="_blank" rel="noopener" class="text-emerald-700 hover:underline">{{ $karyawan->jenjang_pendidikan }} @if($karyawan->jurusan) - {{ $karyawan->jurusan }} @endif <span class="material-symbols-outlined align-middle text-sm">open_in_new</span></a>
+                        @else
+                            {{ $karyawan->jenjang_pendidikan ?? '-' }} @if($karyawan->jurusan) - {{ $karyawan->jurusan }} @endif
+                        @endif
                     </p>
                 </div>
             </div>
@@ -372,11 +388,23 @@
             <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
                 <div>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">BPJS Ketenagakerjaan</p>
-                    <p class="text-sm font-semibold text-slate-800 font-mono">{{ $karyawan->no_bpjs_tk ?? '-' }}</p>
+                    <p class="text-sm font-semibold font-mono">
+                        @if($documentBpjsTk && $karyawan->no_bpjs_tk)
+                            <a href="{{ route('files.legal', [$documentBpjsTk->id, 'preview']) }}" target="_blank" rel="noopener" class="text-emerald-700 hover:underline">{{ $karyawan->no_bpjs_tk }} <span class="material-symbols-outlined align-middle text-sm">open_in_new</span></a>
+                        @else
+                            <span class="text-slate-800">{{ $karyawan->no_bpjs_tk ?? '-' }}</span>
+                        @endif
+                    </p>
                 </div>
                 <div>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">BPJS Kesehatan</p>
-                    <p class="text-sm font-semibold text-slate-800 font-mono">{{ $karyawan->no_bpjs_kesehatan ?? '-' }}</p>
+                    <p class="text-sm font-semibold font-mono">
+                        @if($documentBpjsKesehatan && $karyawan->no_bpjs_kesehatan)
+                            <a href="{{ route('files.legal', [$documentBpjsKesehatan->id, 'preview']) }}" target="_blank" rel="noopener" class="text-emerald-700 hover:underline">{{ $karyawan->no_bpjs_kesehatan }} <span class="material-symbols-outlined align-middle text-sm">open_in_new</span></a>
+                        @else
+                            <span class="text-slate-800">{{ $karyawan->no_bpjs_kesehatan ?? '-' }}</span>
+                        @endif
+                    </p>
                 </div>
                 <div>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Nama Bank</p>
@@ -429,10 +457,35 @@
     {{-- TAB 4: DOKUMEN                                            --}}
     {{-- ========================================================= --}}
     <div id="tab-dokumen" class="tab-content hidden flex flex-col gap-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 class="font-bold text-slate-900">Dokumen pribadi & administrasi kepegawaian</h3>
-            <p class="mt-1 text-sm text-slate-500">KTP, KK, BPJS, NPWP, ijazah, serta kontrak kerja dan dokumen resmi HR.</p>
-            <a href="{{ route('hr.karyawan.dokumen.index', $karyawan->id) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0b5e35] px-4 py-2.5 text-sm font-bold text-white"><span class="material-symbols-outlined">folder_open</span>Kelola dokumen karyawan</a>
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
+                <h3 class="font-bold text-slate-900">Dokumen Karyawan</h3>
+                <p class="mt-1 text-sm text-slate-500">Daftar dokumen aktif. Klik nama dokumen untuk membuka preview file.</p>
+            </div>
+            @if($documents->isEmpty())
+                <div class="p-10 text-center">
+                    <span class="material-symbols-outlined text-4xl text-slate-300">folder_off</span>
+                    <p class="mt-2 text-sm font-semibold text-slate-700">Belum ada dokumen</p>
+                    <p class="mt-1 text-xs text-slate-500">Dokumen yang diunggah akan ditampilkan di bagian ini.</p>
+                </div>
+            @else
+                <div class="divide-y divide-slate-100">
+                    @foreach($documents as $document)
+                        <div class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="material-symbols-outlined text-xl text-emerald-700">description</span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-slate-800">{{ $document->jenis_dokumen }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-slate-500">{{ $document->file_name ?? 'File dokumen' }} · {{ $document->kategori }}</p>
+                                </div>
+                            </div>
+                            <a href="{{ route('files.legal', [$document->id, 'preview']) }}" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center justify-center gap-1.5 self-start rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 sm:self-auto">
+                                <span class="material-symbols-outlined text-base">visibility</span> Preview
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 </div>
