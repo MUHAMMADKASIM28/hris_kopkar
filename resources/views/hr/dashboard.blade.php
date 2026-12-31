@@ -20,11 +20,11 @@
       <div class="flex shrink-0 flex-col gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm sm:min-w-[230px]">
         <div class="flex items-center gap-2 text-xs font-medium text-emerald-50">
           <span class="material-symbols-outlined text-base">calendar_today</span>
-          <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+          <span>{{ now('Asia/Makassar')->translatedFormat('l, d F Y') }}</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-xl text-emerald-100">schedule</span>
-          <time id="hr-dashboard-clock" class="font-mono text-2xl font-bold tabular-nums" datetime="{{ now()->toIso8601String() }}">{{ now()->format('H:i:s') }}</time>
+          <time id="hr-dashboard-clock" class="font-mono text-2xl font-bold tabular-nums" datetime="{{ now('Asia/Makassar')->toIso8601String() }}">{{ now('Asia/Makassar')->format('H:i:s') }}</time>
           <span class="text-xs text-emerald-100">WITA</span>
         </div>
       </div>
