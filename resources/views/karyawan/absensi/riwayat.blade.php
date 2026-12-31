@@ -31,7 +31,7 @@
 
 @section('content')
 
-<div class="w-full max-w-7xl mx-auto flex flex-col gap-4 pb-10">
+<div class="w-full flex flex-col gap-4 pb-10">
 
     {{-- STATISTIK (5 Kartu) --}}
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -71,47 +71,48 @@
                 </div>
             </div>
         @else
-            <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel data. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
-                <table class="ui-data-table w-full text-sm text-left">
-                    <thead>
-                        <tr class="bg-[#0b5e35] text-white text-[11px] uppercase tracking-wider border-b border-[#0b5e35]">
-                            <th class="py-3.5 px-4 font-bold">Tanggal</th>
-                            <th class="py-3.5 px-4 font-bold">Shift</th>
-                            <th class="py-3.5 px-4 font-bold">Jam Masuk</th>
-                            <th class="py-3.5 px-4 font-bold">Jam Pulang</th>
-                            <th class="py-3.5 px-4 font-bold">Status Waktu</th>
-                            <th class="py-3.5 px-4 font-bold">Lokasi</th>
-                            <th class="py-3.5 px-4 text-center font-bold">Aksi</th>
+            <p class="ui-table-hint px-3 pt-3 sm:hidden"><span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span> Geser tabel ke samping untuk melihat semua kolom</p>
+            <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel riwayat absensi. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
+                <table class="ui-data-table w-full min-w-[900px] text-sm text-left">
+                    <thead class="[&_tr]:border-b">
+                        <tr class="border-b border-slate-200 bg-slate-50/50">
+                            <th class="h-11 px-4 text-left font-medium text-slate-500"><a href="{{ request()->fullUrlWithQuery(['sort' => 'tanggal', 'direction' => request('sort', 'tanggal') === 'tanggal' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800">Tanggal <span class="material-symbols-outlined text-[15px] {{ request('sort', 'tanggal') === 'tanggal' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort', 'tanggal') === 'tanggal' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span></a></th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500"><a href="{{ request()->fullUrlWithQuery(['sort' => 'shift', 'direction' => request('sort') === 'shift' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800">Shift <span class="material-symbols-outlined text-[15px] {{ request('sort') === 'shift' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort') === 'shift' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span></a></th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500"><a href="{{ request()->fullUrlWithQuery(['sort' => 'jam_masuk', 'direction' => request('sort') === 'jam_masuk' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800">Jam Masuk <span class="material-symbols-outlined text-[15px] {{ request('sort') === 'jam_masuk' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort') === 'jam_masuk' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span></a></th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500"><a href="{{ request()->fullUrlWithQuery(['sort' => 'jam_pulang', 'direction' => request('sort') === 'jam_pulang' && request('direction', 'desc') === 'asc' ? 'desc' : 'asc', 'page' => 1]) }}" class="inline-flex items-center gap-1.5 hover:text-slate-800">Jam Pulang <span class="material-symbols-outlined text-[15px] {{ request('sort') === 'jam_pulang' ? 'text-emerald-700' : 'text-slate-300' }}">{{ request('sort') === 'jam_pulang' ? (request('direction', 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span></a></th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">Status Waktu</th>
+                            <th class="h-11 px-4 text-left font-medium text-slate-500">Lokasi</th>
+                            <th class="h-11 px-4 text-center font-medium text-slate-500">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach($riwayat as $absen)
                             <tr class="hover:bg-slate-50 transition-colors">
                                 {{-- Tanggal --}}
-                                <td class="py-3 px-4 whitespace-nowrap">
+                                <td class="p-4 whitespace-nowrap">
                                     <div class="font-bold text-slate-800">{{ \Carbon\Carbon::parse($absen->tanggal)->translatedFormat('d M Y') }}</div>
                                     <div class="text-[11px] text-slate-500">{{ \Carbon\Carbon::parse($absen->tanggal)->translatedFormat('l') }}</div>
                                 </td>
 
                                 {{-- Shift --}}
-                                <td class="py-3 px-4 whitespace-nowrap">
+                                <td class="p-4 whitespace-nowrap">
                                     <span class="px-2.5 py-1 text-[10px] font-bold rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                                         {{ $absen->shift_label }}
                                     </span>
                                 </td>
 
                                 {{-- Jam Masuk --}}
-                                <td class="py-3 px-4 whitespace-nowrap">
+                                <td class="p-4 whitespace-nowrap">
                                     <div class="font-bold text-slate-800 font-mono text-base">{{ $absen->jam_masuk ?? '-' }}</div>
                                 </td>
 
                                 {{-- Jam Pulang --}}
-                                <td class="py-3 px-4 whitespace-nowrap">
+                                <td class="p-4 whitespace-nowrap">
                                     <div class="font-bold text-slate-800 font-mono text-base">{{ $absen->jam_pulang ?? '-' }}</div>
                                 </td>
 
                                 {{-- STATUS WAKTU (Masuk & Pulang) --}}
-                                <td class="py-3 px-4 whitespace-nowrap">
+                                <td class="p-4 whitespace-nowrap">
                                     <div class="flex flex-col gap-1.5 items-start">
                                         {{-- Status Masuk --}}
                                         @if($absen->status_masuk === 'telat')
@@ -148,7 +149,7 @@
                                 </td>
 
                                 {{-- LOKASI (Masuk & Pulang) --}}
-                                <td class="py-3 px-4 whitespace-nowrap">
+                                <td class="p-4 whitespace-nowrap">
                                     <div class="flex flex-col gap-1.5 items-start">
                                         {{-- Lokasi Masuk --}}
                                         @if($absen->status_lokasi_masuk === 'valid')
@@ -177,7 +178,7 @@
                                 </td>
 
                                 {{-- Aksi --}}
-                                <td class="py-3 px-4 text-center">
+                                <td class="p-4 text-center">
                                     <a href="{{ route('karyawan.absen.show', $absen->id) }}" class="text-blue-600 hover:text-blue-800 font-bold hover:underline transition-colors text-xs">
                                         Detail
                                     </a>
@@ -189,8 +190,9 @@
             </div>
 
             {{-- Pagination --}}
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-                {{ $riwayat->links() }}
+            <div class="px-5 py-4 border-t border-slate-200 bg-slate-50/50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs font-medium text-slate-500">Menampilkan <span class="font-bold text-slate-800">{{ $riwayat->firstItem() ?? 0 }}</span>–<span class="font-bold text-slate-800">{{ $riwayat->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $riwayat->total() }}</span> data</p>
+                <div>{{ $riwayat->onEachSide(1)->links() }}</div>
             </div>
         @endif
     </div>
