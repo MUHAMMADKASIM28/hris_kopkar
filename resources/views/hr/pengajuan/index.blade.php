@@ -118,73 +118,65 @@
   <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mt-4">
     @if($pengajuans->count() === 0)
       <div class="py-16 text-center">
-          <div class="flex flex-col items-center justify-center text-slate-400">
-              <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-3 border border-slate-200">
-                  <span class="material-symbols-outlined text-3xl text-slate-300">search_off</span>
-              </div>
-              <p class="text-sm font-bold text-slate-700">Tidak ada pengajuan</p>
-              <p class="text-xs mt-1 text-slate-500">Belum ada data pengajuan dengan filter ini.</p>
+        <div class="flex flex-col items-center justify-center text-slate-400">
+          <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-3 border border-slate-200">
+            <span class="material-symbols-outlined text-3xl text-slate-300">search_off</span>
           </div>
+          <p class="text-sm font-bold text-slate-700">Tidak ada pengajuan</p>
+          <p class="text-xs mt-1 text-slate-500">Belum ada data pengajuan dengan filter ini.</p>
+        </div>
       </div>
     @else
-      <div class="divide-y divide-slate-100">
-        @foreach($pengajuans as $p)
-          @php
-            $badgeJenis  = $p->badge_jenis;
-            $badgeStatus = $p->badge_status;
-            $borderColor = 'border-l-amber-400'; 
-            if($p->status === 'disetujui') $borderColor = 'border-l-emerald-500';
-            if($p->status === 'ditolak') $borderColor = 'border-l-red-500';
-          @endphp
-          <a href="{{ route('hr.pengajuan.show', $p->id) }}" 
-             class="block p-4 sm:p-5 hover:bg-slate-50 transition-colors group border-l-4 {{ $borderColor }}">
-            <div class="flex flex-col gap-3">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0 font-bold text-slate-600 border border-slate-200">
-                    {{ strtoupper(substr($p->karyawan->nama_lengkap ?? '?', 0, 1)) }}
-                  </div>
-                  <div>
-                    <div class="font-bold text-slate-800 text-sm leading-tight">{{ $p->karyawan->nama_lengkap ?? '-' }}</div>
-                    <div class="text-[11px] text-slate-500 font-mono mt-0.5">{{ $p->karyawan->nik ?? '-' }}</div>
-                  </div>
-                </div>
-                <div class="text-left sm:text-right">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Diajukan</div>
-                  <div class="text-xs text-slate-600 font-medium">{{ $p->created_at->translatedFormat('d M Y, H:i') }}</div>
-                </div>
-              </div>
-
-              <div class="mt-1 pl-[52px]">
-                <div class="flex flex-wrap items-center gap-2 mb-2">
-                  <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded border {{ $badgeJenis['class'] }}">{{ $badgeJenis['label'] }}</span>
-                  <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded border {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span>
-                  <span class="text-slate-300">|</span>
-                  <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">{{ $p->durasi_hari }} hari</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-                  <div class="flex items-center gap-2 text-sm">
-                    <span class="material-symbols-outlined text-[16px] text-slate-400">calendar_month</span>
-                    <span class="font-bold text-slate-800">
-                      {{ $p->tanggal_mulai->translatedFormat('d M Y') }}
-                      @if(!$p->tanggal_mulai->equalTo($p->tanggal_selesai))
-                        <span class="text-slate-400 mx-1">—</span> {{ $p->tanggal_selesai->translatedFormat('d M Y') }}
-                      @endif
-                    </span>
-                  </div>
-                  <div class="flex items-start gap-2 text-sm">
-                    <span class="material-symbols-outlined text-[16px] text-slate-400 mt-0.5">chat</span>
-                    <span class="text-slate-600 italic line-clamp-1">"{{ $p->alasan }}"</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </a>
-        @endforeach
+      <p class="ui-table-hint px-3 pt-3 sm:hidden"><span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span> Geser tabel ke samping untuk melihat semua kolom</p>
+      <div class="ui-table-scroll overflow-x-auto" data-scroll-hint role="region" aria-label="Tabel pengajuan. Geser secara horizontal untuk melihat semua kolom." tabindex="0">
+        <table class="ui-data-table w-full min-w-[1000px] text-sm text-left">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] uppercase tracking-wider text-slate-500">
+              <th class="h-11 px-4 font-semibold">Karyawan</th>
+              @foreach(['jenis' => 'Jenis', 'tanggal_mulai' => 'Tanggal Mulai', 'tanggal_selesai' => 'Tanggal Selesai', 'status' => 'Status', 'diajukan' => 'Diajukan'] as $column => $label)
+                <th class="h-11 px-4 font-semibold whitespace-nowrap">
+                  <a href="{{ route('hr.pengajuan.index', array_merge(request()->except('page'), ['sort' => $column, 'direction' => ($sort ?? 'diajukan') === $column && ($direction ?? 'desc') === 'asc' ? 'desc' : 'asc'])) }}" class="inline-flex items-center gap-1 hover:text-[#0b5e35]">
+                    {{ $label }}
+                    <span class="material-symbols-outlined text-[14px]">{{ ($sort ?? 'diajukan') === $column ? (($direction ?? 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                  </a>
+                </th>
+              @endforeach
+              <th class="h-11 px-4 text-center font-semibold">Durasi</th>
+              <th class="h-11 px-4 text-center font-semibold">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @foreach($pengajuans as $p)
+              @php
+                $badgeJenis = $p->badge_jenis;
+                $badgeStatus = $p->badge_status;
+              @endphp
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-semibold text-slate-800">{{ $p->karyawan->nama_lengkap ?? '-' }}</div>
+                  <div class="mt-0.5 text-[11px] font-mono text-slate-500">{{ $p->karyawan->nik ?? '-' }}</div>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="inline-flex rounded-md border px-2 py-1 text-[10px] font-bold {{ $badgeJenis['class'] }}">{{ $badgeJenis['label'] }}</span>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-slate-700">{{ $p->tanggal_mulai->translatedFormat('d M Y') }}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-slate-700">{{ $p->tanggal_selesai->translatedFormat('d M Y') }}</td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="inline-flex rounded-md border px-2 py-1 text-[10px] font-bold {{ $badgeStatus['class'] }}">{{ $badgeStatus['label'] }}</span>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-slate-600">{{ $p->created_at->translatedFormat('d M Y, H:i') }}</td>
+                <td class="px-4 py-3 text-center whitespace-nowrap font-semibold text-slate-700">{{ $p->durasi_hari }} hari</td>
+                <td class="px-4 py-3 text-center">
+                  <a href="{{ route('hr.pengajuan.show', $p->id) }}" class="inline-flex items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100">Detail</a>
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
       </div>
-      <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-        {{ $pengajuans->links() }}
+      <div class="px-5 py-4 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs font-medium text-slate-500">Menampilkan <span class="font-bold text-slate-800">{{ $pengajuans->firstItem() ?? 0 }}–{{ $pengajuans->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $pengajuans->total() }}</span> data</div>
+        <div>{{ $pengajuans->links() }}</div>
       </div>
     @endif
   </div>
