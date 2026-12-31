@@ -181,19 +181,21 @@
         <table class="ui-data-table w-full text-sm text-left">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] uppercase tracking-wider text-slate-500">
-              @foreach(['tanggal' => 'Tanggal', 'jam_masuk' => 'Masuk', 'jam_pulang' => 'Pulang', 'status_masuk' => 'Status Masuk'] as $column => $label)
+              <th class="h-11 px-4 text-left font-semibold whitespace-nowrap">
+                <a href="{{ route('hr.absensi.index', array_merge(request()->except('page'), ['sort' => 'tanggal', 'direction' => ($sort ?? 'tanggal') === 'tanggal' && ($direction ?? 'desc') === 'asc' ? 'desc' : 'asc'])) }}" class="inline-flex items-center gap-1 hover:text-[#0b5e35]">
+                  Tanggal <span class="material-symbols-outlined text-[14px]">{{ ($sort ?? 'tanggal') === 'tanggal' ? (($direction ?? 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                </a>
+              </th>
+              <th class="h-11 px-4 text-left font-semibold">Karyawan</th>
+              <th class="h-11 px-4 text-left font-semibold">Unit</th>
+              <th class="h-11 px-4 text-left font-semibold">Jabatan</th>
+              <th class="h-11 px-4 text-left font-semibold">Shift</th>
+              @foreach(['jam_masuk' => 'Masuk', 'jam_pulang' => 'Pulang'] as $column => $label)
                 <th class="h-11 px-4 text-left font-semibold whitespace-nowrap">
                   <a href="{{ route('hr.absensi.index', array_merge(request()->except('page'), ['sort' => $column, 'direction' => ($sort ?? 'tanggal') === $column && ($direction ?? 'desc') === 'asc' ? 'desc' : 'asc'])) }}" class="inline-flex items-center gap-1 hover:text-[#0b5e35]">
-                    {{ $label }}
-                    <span class="material-symbols-outlined text-[14px]">{{ ($sort ?? 'tanggal') === $column ? (($direction ?? 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
+                    {{ $label }} <span class="material-symbols-outlined text-[14px]">{{ ($sort ?? 'tanggal') === $column ? (($direction ?? 'desc') === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</span>
                   </a>
                 </th>
-                @if($column === 'tanggal')
-                  <th class="h-11 px-4 text-left font-semibold">Karyawan</th>
-                  <th class="h-11 px-4 text-left font-semibold">Unit</th>
-                  <th class="h-11 px-4 text-left font-semibold">Jabatan</th>
-                  <th class="h-11 px-4 text-left font-semibold">Shift</th>
-                @endif
               @endforeach
               <th class="h-11 px-4 text-center font-semibold">Aksi</th>
             </tr>
