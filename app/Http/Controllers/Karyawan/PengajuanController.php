@@ -233,7 +233,7 @@ class PengajuanController extends Controller
             return back()->withInput()->withErrors(['lampiran' => 'Pengajuan sakit wajib melampirkan surat dokter.']);
         }
 
-        $bentrok = Pengajuan::where('karyawan_id', $karyawan->id)->whereKeyNot($pengajuan->id)->aktif()
+        $bentrok = Pengajuan::where('karyawan_id', $karyawan->id)->where('id', '!=', $pengajuan->id)->aktif()
             ->whereDate('tanggal_mulai', '<=', $request->tanggal_selesai)
             ->whereDate('tanggal_selesai', '>=', $request->tanggal_mulai)->exists();
         if ($bentrok) {
