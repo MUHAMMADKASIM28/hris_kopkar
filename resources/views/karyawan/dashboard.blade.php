@@ -67,6 +67,15 @@
                     @elseif($sedangIzin) Sedang {{ ucfirst($pengajuanHariIni->jenis) }}
                     @else Belum check-in @endif
                 </h2>
+                @if($sedangIzin && $sudahMasuk)
+                    <p class="mt-1 text-xs font-medium text-amber-700">
+                        Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} disetujui untuk hari ini. Catatan check-in Anda tetap tercatat.
+                    </p>
+                @elseif($sedangIzin)
+                    <p class="mt-1 text-xs font-medium text-emerald-700">
+                        Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} disetujui. Anda tidak perlu melakukan absensi hari ini.
+                    </p>
+                @endif
             </div>
             <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
                 @if(!$sedangIzin && !$sudahMasuk)
@@ -108,7 +117,17 @@
 
         <div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div class="hidden items-center gap-2 text-sm sm:flex">
-                <span class="font-semibold text-slate-700">{{ $sudahPulang ? 'Absensi hari ini sudah lengkap' : ($sudahMasuk ? 'Absensi berjalan' : ($sedangIzin ? 'Pengajuan disetujui untuk hari ini' : '')) }}</span>
+                <span class="font-semibold text-slate-700">
+                    @if($sudahPulang)
+                        Absensi hari ini sudah lengkap
+                    @elseif($sudahMasuk && $sedangIzin)
+                        Check-in sudah tercatat; pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} juga disetujui
+                    @elseif($sudahMasuk)
+                        Absensi berjalan
+                    @elseif($sedangIzin)
+                        Pengajuan {{ ucfirst($pengajuanHariIni->jenis) }} disetujui untuk hari ini
+                    @endif
+                </span>
             </div>
 
         </div>
