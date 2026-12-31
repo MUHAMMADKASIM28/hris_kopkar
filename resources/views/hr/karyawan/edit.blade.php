@@ -232,7 +232,6 @@ $dokumenKepegawaianBelumAda = collect($jenisDokumenKepegawaian)->reject(fn ($jen
 @endphp
 <div id="sec-dokumen" class="w-full scroll-mt-32">
 <h2 class="mb-3 flex items-center gap-2 border-b border-slate-200 pb-3 text-lg font-bold text-slate-800"><span class="material-symbols-outlined text-[#0b5e35]">folder</span> 4. Dokumen Karyawan</h2>
-<p class="mb-4 text-xs text-slate-500">Pilih jenis dokumen di bagian atas panel. Daftar dokumen yang sudah tersimpan tersusun di bawah dan memiliki scroll masing-masing.</p>
 <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 <section class="overflow-hidden rounded-xl border border-emerald-200 bg-white">
 <div class="border-b border-emerald-100 bg-emerald-50 px-4 py-3"><h3 class="text-sm font-bold text-emerald-900">Dokumen Pribadi</h3></div>
