@@ -139,11 +139,11 @@
                                     <div class="flex items-center justify-center gap-3 whitespace-nowrap">
                                         <a href="{{ route('karyawan.pengajuan.show', $p->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold hover:underline transition-colors text-sm">Detail</a>
                                         @if($p->status === 'menunggu')
-                                            <a href="{{ route('karyawan.pengajuan.edit', $p->id) }}" class="text-amber-600 hover:text-amber-800 font-semibold hover:underline transition-colors text-sm">Edit</a>
+                                            <a href="{{ route('karyawan.pengajuan.edit', $p->id) }}" class="inline-flex min-h-9 min-w-[56px] items-center justify-center rounded-lg px-3 text-center text-sm font-semibold leading-none text-amber-600 transition-colors hover:bg-amber-50 hover:text-amber-800">Edit</a>
                                             <form method="POST" action="{{ route('karyawan.pengajuan.destroy', $p->id) }}" data-confirm="Batalkan pengajuan ini? Data pengajuan dan lampirannya akan dihapus." data-confirm-type="danger" data-confirm-title="Batalkan Pengajuan" data-confirm-text="Ya, Batalkan">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-red-600 hover:text-red-800 font-semibold hover:underline transition-colors text-sm">Batalkan</button>
+                                                <button type="submit" class="inline-flex min-h-9 min-w-[76px] items-center justify-center rounded-lg px-3 text-center text-sm font-semibold leading-none text-red-600 transition-colors hover:bg-red-50 hover:text-red-800">Batalkan</button>
                                             </form>
                                         @endif
                                     </div>
