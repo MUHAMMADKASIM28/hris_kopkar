@@ -109,15 +109,26 @@
             <form method="POST" enctype="multipart/form-data" action="{{ $isHr ? route('hr.karyawan.dokumen.store', $karyawan->id) : route('karyawan.dokumen.store') }}" class="p-6">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @if($isHr)
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Dokumen <span class="text-red-500">*</span></label>
+                        <x-select
+                            id="kategori-dokumen-baru"
+                            placeholder="-- Pilih Kategori --"
+                            required
+                            :options="['Pribadi' => 'Dokumen Pribadi', 'Kepegawaian' => 'Administrasi Kepegawaian']"
+                        />
+                    </div>
+                    @endif
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dokumen <span class="text-red-500">*</span></label>
                         <x-select
+                            id="jenis-dokumen-baru"
                             name="jenis_dokumen"
                             required
-                            :options="array_merge(
-                                ['KTP', 'Kartu Keluarga', 'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'NPWP', 'Ijazah', 'Sertifikat', 'Lainnya'],
-                                $isHr ? ['Kontrak Kerja', 'Perjanjian Kerja', 'SK Pengangkatan', 'Surat Mutasi', 'Surat Peringatan', 'Dokumen Kepegawaian Lainnya'] : []
-                            )"
+                            placeholder="{{ $isHr ? '-- Pilih Kategori Terlebih Dahulu --' : '-- Pilih Jenis Dokumen --' }}"
+                            :options="$isHr ? [] : ['KTP', 'Kartu Keluarga', 'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'NPWP', 'Ijazah', 'Sertifikat', 'Lainnya']"
+                            :disabled="$isHr"
                         />
                     </div>
                     <div><label class="block text-xs font-bold text-slate-700 mb-1">Nomor Dokumen</label><input type="text" name="nomor_dokumen" class="w-full h-9 px-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#0b5e35] outline-none text-sm"></div>
@@ -176,4 +187,38 @@
             </div>
         @endif
     @endforeach
+
+@if($isHr)
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const kategori = document.querySelector('[data-select-wrapper] select#kategori-dokumen-baru');
+    const jenis = document.querySelector('[data-select-wrapper] select#jenis-dokumen-baru');
+    if (!kategori || !jenis) return;
+
+    const pilihanJenis = {
+        Pribadi: ['KTP', 'Kartu Keluarga', 'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'NPWP', 'Ijazah', 'Sertifikat', 'Lainnya'],
+        Kepegawaian: ['Kontrak Kerja', 'Perjanjian Kerja', 'SK Pengangkatan', 'Surat Mutasi', 'Surat Peringatan', 'Dokumen Kepegawaian Lainnya']
+    };
+
+    kategori.addEventListener('change', function () {
+        const daftar = pilihanJenis[kategori.value] || [];
+        jenis.innerHTML = '<option value="">-- Pilih Jenis Dokumen --</option>';
+        daftar.forEach(function (nama) {
+            const option = document.createElement('option');
+            option.value = nama;
+            option.textContent = nama;
+            jenis.appendChild(option);
+        });
+        jenis.value = '';
+        jenis.disabled = daftar.length === 0;
+        jenis.dispatchEvent(new Event('change', { bubbles: true }));
+        const wrapper = jenis.closest('[data-select-wrapper]');
+        if (typeof wrapper?.__refreshSelect === 'function') wrapper.__refreshSelect();
+    });
+});
+</script>
+@endpush
+@endif
+
 @endpush
