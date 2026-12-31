@@ -101,8 +101,10 @@
             </div>
             <div class="order-2 px-5 py-5 sm:order-3 sm:px-6">
                 <p class="text-xs font-medium text-slate-500">Jam pulang</p>
-                <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ $sudahPulang ? $formatJam($absenHariIni->jam_pulang) : '—:—' }}</p>
-                <p class="mt-1 text-xs font-medium {{ !$sudahPulang && $sedangIzin ? 'text-amber-700' : 'text-slate-500' }}">{{ $sudahPulang ? 'Check-out tercatat' : ($sedangIzin ? ucfirst($pengajuanHariIni->jenis) : 'Belum check-out') }}</p>
+                <p class="mt-2 text-3xl font-bold tracking-tight {{ !$sudahPulang && $sedangIzin ? 'text-amber-700' : 'text-slate-900' }}">{{ $sudahPulang ? $formatJam($absenHariIni->jam_pulang) : ($sedangIzin ? ucfirst($pengajuanHariIni->jenis) : '—:—') }}</p>
+                @if($sudahPulang || !$sedangIzin)
+                    <p class="mt-1 text-xs text-slate-500">{{ $sudahPulang ? 'Check-out tercatat' : 'Belum check-out' }}</p>
+                @endif
             </div>
         </div>
 
