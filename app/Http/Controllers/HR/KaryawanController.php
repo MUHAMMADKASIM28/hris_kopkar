@@ -6,6 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\Karyawan;
+use App\Models\LegalKetenagakerjaan;
+use App\Support\B2FilePurger;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use App\Models\User;
 use App\Models\Divisi;
 use App\Models\UnitKerja;
@@ -46,6 +50,8 @@ class KaryawanController extends Controller
             'email' => 'required|email|unique:users,email|unique:karyawans,email',
             ...$this->employeeProfileRules(),
             'password' => 'required|string|min:8|confirmed',
+            'dokumen' => ['sometimes', 'array'],
+            'dokumen.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'nik' => 'required|string|unique:karyawans,nik',
             'nik_ktp' => 'required|string|unique:karyawans,nik_ktp',
             'nama_lengkap' => 'required|string|max:255',
@@ -87,7 +93,7 @@ class KaryawanController extends Controller
         // 3. TRANSAKSI DATABASE
         // ==========================================
         try {
-            DB::transaction(function () use ($request) {
+            $karyawan = DB::transaction(function () use ($request) {
                 // A. Buat Akun Login
                 $user = User::create([
                     'name' => $request->nama_lengkap,
@@ -131,8 +137,10 @@ class KaryawanController extends Controller
                     $dataKaryawan['direktorat'] = null;
                 }
 
-                Karyawan::create($dataKaryawan);
+                return Karyawan::create($dataKaryawan);
             });
+
+            $this->savePersonalDocuments($request, $karyawan);
 
             return redirect()->route('hr.karyawan.index')
                 ->with('success', 'Data Karyawan dan Akun Login berhasil dibuat!');
@@ -160,19 +168,28 @@ class KaryawanController extends Controller
     public function show($id)
     {
         $karyawan = Karyawan::with(['unitKerja.divisi', 'posisi', 'golongan', 'user'])->findOrFail($id);
-        return view('hr.karyawan.show', compact('karyawan'));
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)
+            ->where('status', 'Aktif')
+            ->latest()
+            ->get();
+
+        return view('hr.karyawan.show', compact('karyawan', 'documents'));
     }
 
     public function edit($id)
     {
         $karyawan = Karyawan::findOrFail($id);
+        $documents = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)
+            ->where('status', 'Aktif')
+            ->latest()
+            ->get();
 
         $divisis    = Divisi::orderBy('nama_divisi')->get();
         $unitKerjas = UnitKerja::with('divisi')->orderBy('nama_unit')->get();
         $posisis    = Posisi::with('unitKerja')->orderBy('nama_posisi', 'asc')->get();
         $golongans  = Golongan::orderBy('nama_golongan')->get();
 
-        return view('hr.karyawan.edit', compact('karyawan', 'divisis', 'unitKerjas', 'posisis', 'golongans'));
+        return view('hr.karyawan.edit', compact('karyawan', 'documents', 'divisis', 'unitKerjas', 'posisis', 'golongans'));
     }
 
     public function update(Request $request, $id)
@@ -188,6 +205,8 @@ class KaryawanController extends Controller
             'email' => 'required|email|unique:users,email,' . $karyawan->user_id . '|unique:karyawans,email,' . $karyawan->id,
             ...$this->employeeProfileRules(),
             'password' => 'nullable|string|min:8|confirmed',
+            'dokumen' => ['sometimes', 'array'],
+            'dokumen.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'nama_lengkap' => 'required|string|max:255',
             'status_karyawan' => 'required|in:Organik,PKWT,OS',
             'tipe_jabatan' => 'required|in:Pengurus,Karyawan',
@@ -269,6 +288,8 @@ class KaryawanController extends Controller
                 $karyawan->update($dataKaryawan);
             });
 
+            $this->savePersonalDocuments($request, $karyawan);
+
             return redirect()->route('hr.karyawan.index')
                 ->with('success', 'Data Karyawan berhasil diperbarui!');
 
@@ -327,6 +348,70 @@ class KaryawanController extends Controller
             
         $pdf = Pdf::loadView('hr.karyawan.pdf', compact('karyawans'))->setPaper('a4', 'landscape');
         return $pdf->download('Data_Semua_Karyawan_' . date('Ymd') . '.pdf');
+    }
+
+    private function savePersonalDocuments(Request $request, Karyawan $karyawan): void
+    {
+        $documentTypes = [
+            'ktp' => 'KTP',
+            'kk' => 'Kartu Keluarga',
+            'bpjs_tk' => 'BPJS Ketenagakerjaan',
+            'bpjs_kesehatan' => 'BPJS Kesehatan',
+            'npwp' => 'NPWP',
+            'ijazah' => 'Ijazah',
+        ];
+
+        foreach ($documentTypes as $key => $type) {
+            if (!$request->hasFile("dokumen.{$key}")) {
+                continue;
+            }
+
+            $file = $request->file("dokumen.{$key}");
+            $directory = 'legal/' . $karyawan->id;
+            $storedName = Str::uuid() . '.' . strtolower($file->getClientOriginalExtension());
+            $path = $directory . '/' . $storedName;
+            Storage::disk('b2')->putFileAs($directory, $file, $storedName, ['visibility' => 'private']);
+
+            try {
+                $oldDocuments = LegalKetenagakerjaan::where('karyawan_id', $karyawan->id)
+                    ->where('kategori', 'Pribadi')
+                    ->where('jenis_dokumen', $type)
+                    ->where('status', 'Aktif')
+                    ->get();
+
+                DB::transaction(function () use ($oldDocuments, $karyawan, $type, $file, $path, $request) {
+                    foreach ($oldDocuments as $oldDocument) {
+                        $oldDocument->update(['status' => 'Digantikan']);
+                    }
+
+                    LegalKetenagakerjaan::create([
+                        'kategori' => 'Pribadi',
+                        'jenis_dokumen' => $type,
+                        'karyawan_id' => $karyawan->id,
+                        'jabatan' => $karyawan->posisi->nama_posisi ?? null,
+                        'status' => 'Aktif',
+                        'file_path' => $path,
+                        'file_name' => $file->getClientOriginalName(),
+                        'file_size' => $file->getSize(),
+                        'file_mime' => $file->getMimeType(),
+                        'uploaded_by' => $request->user()->id,
+                    ]);
+                });
+            } catch (\\Throwable $exception) {
+                Storage::disk('b2')->delete($path);
+                throw $exception;
+            }
+
+            foreach ($oldDocuments ?? [] as $oldDocument) {
+                if ($oldDocument->file_path && str_starts_with($oldDocument->file_path, 'legal/' . $karyawan->id . '/')) {
+                    try {
+                        B2FilePurger::deleteIfPresent($oldDocument->file_path);
+                    } catch (\\Throwable $exception) {
+                        report($exception);
+                    }
+                }
+            }
+        }
     }
 
     private function employeeProfileRules(): array
