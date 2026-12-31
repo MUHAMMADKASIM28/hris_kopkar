@@ -78,7 +78,7 @@ class AbsensiController extends Controller
             ->orderBy($sortColumns[$sort], $direction)
             ->orderBy('tanggal', 'desc')
             ->orderBy('jam_masuk', 'desc')
-            ->paginate(20)
+            ->paginate(10)
             ->withQueryString();
 
         // ==========================================
