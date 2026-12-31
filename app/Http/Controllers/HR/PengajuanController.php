@@ -72,7 +72,7 @@ class PengajuanController extends Controller
         $pengajuans = $query
             ->orderBy($sortColumns[$sort], $direction)
             ->orderBy('created_at', 'desc')
-            ->paginate(15)
+            ->paginate(10)
             ->withQueryString();
 
         // Statistik dihitung berdasarkan rentang tanggal yang difilter
