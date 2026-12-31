@@ -131,7 +131,7 @@ class KpiController extends Controller
 
         $posisis = Posisi::orderBy('nama_posisi')->get();
 
-        return view('hr.kpi.evaluasi.index', compact('karyawans', 'evaluations', 'periode', 'posisis', 'posisiId'));
+        return view('hr.kpi.evaluasi.index', compact('karyawans', 'evaluations', 'periode', 'posisis', 'posisiId', 'search', 'sort', 'direction'));
     }
 
     public function evaluasiForm($karyawan_id, Request $request)
